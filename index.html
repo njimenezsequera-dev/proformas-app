@@ -254,32 +254,62 @@
       </div>
     </header>
 
+    <!-- VIEW SWITCHER: ACTIVAS / HISTÓRICO / TODAS -->
+    <nav id="view-tabs" aria-label="Vista de proformas" class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="inline-flex items-center gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+        <button type="button" data-view="active" class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+          <span>Activas</span>
+          <span id="count-active" class="px-1.5 py-0.5 rounded-md text-[11px] tabular-nums badge-primary">0</span>
+        </button>
+        <button type="button" data-view="history" class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Histórico</span>
+          <span id="count-history" class="px-1.5 py-0.5 rounded-md text-[11px] tabular-nums badge-muted">0</span>
+        </button>
+        <button type="button" data-view="all" class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+          <span>Todas</span>
+          <span id="count-all" class="px-1.5 py-0.5 rounded-md text-[11px] tabular-nums badge-muted">0</span>
+        </button>
+      </div>
+      <span id="view-subtitle" class="text-xs text-[var(--muted-foreground)] hidden sm:inline">Proformas en curso</span>
+    </nav>
+
     <!-- COMPACT SUMMARY STRIP (Optimized for mobile & desktop) -->
-    <section aria-label="Resumen en dólares" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:px-5 sm:py-4">
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-0 sm:divide-x sm:divide-[var(--border)]">
-        <!-- Total: spans 2 cols on mobile for breathing room -->
-        <div class="col-span-2 sm:col-span-1 pb-2.5 sm:pb-0 border-b sm:border-b-0 border-[var(--border)] sm:pr-5 flex sm:block items-baseline justify-between gap-2">
-          <div>
-            <div class="text-xs text-[var(--muted-foreground)]">Total en Proformas (USD)</div>
-            <div id="sum-total" class="text-xl font-semibold tabular-nums text-[var(--foreground)] mt-0.5">$0.00</div>
-          </div>
-          <div id="sum-count" class="text-xs text-[var(--muted-foreground)] sm:mt-0.5">0 PI · 0 SKUs</div>
+    <section aria-label="Resumen en dólares y duración" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:px-5 sm:py-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-0 lg:divide-x lg:divide-[var(--border)]">
+        <div class="pb-2.5 lg:pb-0 border-b lg:border-b-0 border-[var(--border)] lg:pr-5">
+          <div id="sum-total-lbl" class="text-xs text-[var(--muted-foreground)]">Total en Proformas (USD)</div>
+          <div id="sum-total" class="text-lg sm:text-xl font-semibold tabular-nums text-[var(--foreground)] mt-0.5">$0.00</div>
+          <div id="sum-count" class="text-xs text-[var(--muted-foreground)] mt-0.5">0 PI · 0 SKUs</div>
         </div>
 
-        <div class="sm:px-5">
+        <div class="pb-2.5 lg:pb-0 border-b lg:border-b-0 border-[var(--border)] lg:px-5">
           <div class="text-xs text-[var(--muted-foreground)]">Depósitos / Pagado</div>
           <div class="flex items-baseline gap-1.5 mt-0.5 flex-wrap">
             <span id="sum-paid" class="text-base sm:text-xl font-semibold tabular-nums" style="color: var(--success);">$0.00</span>
             <span id="sum-paid-pct" class="text-xs font-mono text-[var(--muted-foreground)]">0%</span>
           </div>
+          <div id="sum-paid-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Cobertura de pago</div>
         </div>
 
-        <div class="sm:pl-5">
+        <div class="lg:px-5">
           <div class="text-xs text-[var(--muted-foreground)]">Balance Pendiente</div>
           <div class="flex items-baseline gap-1.5 mt-0.5 flex-wrap">
             <span id="sum-balance" class="text-base sm:text-xl font-semibold tabular-nums text-[var(--foreground)]">$0.00</span>
             <span id="sum-alerts" class="text-xs text-[var(--muted-foreground)]">Al día</span>
           </div>
+          <div id="sum-bal-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Por liquidar</div>
+        </div>
+
+        <div class="lg:pl-5">
+          <div id="sum-dur-lbl" class="text-xs text-[var(--muted-foreground)]">Duración Promedio</div>
+          <div class="flex items-baseline gap-1.5 mt-0.5 flex-wrap">
+            <span id="sum-duration" class="text-base sm:text-xl font-semibold tabular-nums text-[var(--foreground)]">—</span>
+            <span id="sum-eta-rate" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="sum-dur-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Tiempo de ciclo</div>
         </div>
       </div>
     </section>
@@ -327,6 +357,7 @@
             <option value="Lista p/ embarque">Lista p/ embarque</option>
             <option value="En tránsito">En tránsito</option>
             <option value="Recibida">Recibida</option>
+            <option value="Cancelada">Cancelada</option>
           </select>
 
           <select id="filter-payment" aria-label="Estatus de pago" class="input-field flex-1 sm:flex-none px-2.5 py-2 sm:py-1.5 rounded-lg text-xs">
@@ -354,7 +385,8 @@
               <th class="py-2.5 px-4">Proforma / Proveedor</th>
               <th class="py-2.5 px-3">SKUs</th>
               <th class="py-2.5 px-3 text-right">Total USD &amp; Condición</th>
-              <th class="py-2.5 px-3 min-w-[175px]">Depósito / Balance</th>
+              <th class="py-2.5 px-3 min-w-[155px]">Depósito / Balance</th>
+              <th class="py-2.5 px-3 min-w-[135px]">Ciclo / Duración</th>
               <th class="py-2.5 px-3">Estatus</th>
               <th class="py-2.5 px-4 text-right">Acciones</th>
             </tr>
@@ -394,6 +426,7 @@
           <h2 id="sheet-title" class="text-sm sm:text-base font-semibold text-[var(--foreground)] truncate">Proforma</h2>
           <div id="sheet-tabs" class="hidden inline-flex rounded-lg p-0.5 border border-[var(--border)] bg-[var(--background)] shrink-0">
             <button id="tab-detail" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Detalle</button>
+            <button id="tab-history" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Historial</button>
             <button id="tab-doc" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Ver PI</button>
           </div>
         </div>
@@ -427,6 +460,7 @@
       const THEME_KEY = 'proformaflow_v1_theme';
 
       const DEFAULT_BUYERS = ['María González', 'Carlos Mendoza', 'Sofía Herrera', 'Diego Ramírez'];
+      const ALL_STATUSES = ['Pendiente', 'Aprobada', 'En producción', 'Lista p/ embarque', 'En tránsito', 'Recibida', 'Cancelada'];
 
       const DEMO_PROFORMAS = [
         {
@@ -434,6 +468,8 @@
           number: 'PI-2026-0148',
           date: '2026-11-28',
           eta: '2027-01-12',
+          closedDate: '',
+          archived: false,
           buyer: 'María González',
           supplier: 'Shenzhen Luminex Electronics Co.',
           origin: 'China',
@@ -446,6 +482,11 @@
           freight: 0,
           notes: 'Producción al 65%. Inspección SGS antes de liberar balance.',
           attachment: null,
+          statusHistory: [
+            { status: 'Pendiente', date: '2026-11-28', note: 'Proforma emitida por proveedor' },
+            { status: 'Aprobada', date: '2026-11-30', note: 'Aprobación de gerencia y transferencia 30%' },
+            { status: 'En producción', date: '2026-12-02', note: 'Fábrica confirmó inicio de línea LED' }
+          ],
           items: [
             { sku: 'LED-HB-150W', name: 'Luminaria High Bay LED 150W IP65', qty: 400, unit: 'pcs', unitPrice: 54.00 },
             { sku: 'LED-PNL-48W', name: 'Panel LED 60x60cm 48W Aluminio', qty: 1200, unit: 'pcs', unitPrice: 14.50 },
@@ -457,6 +498,8 @@
           number: 'PI-2026-0142',
           date: '2026-11-18',
           eta: '2026-12-19',
+          closedDate: '',
+          archived: false,
           buyer: 'Carlos Mendoza',
           supplier: 'Ningbo Apex Hardware Corp.',
           origin: 'China',
@@ -469,6 +512,13 @@
           freight: 3200,
           notes: 'Contenedor 40HC en tránsito (MSC Aurora).',
           attachment: null,
+          statusHistory: [
+            { status: 'Pendiente', date: '2026-11-18', note: 'Proforma recibida' },
+            { status: 'Aprobada', date: '2026-11-19', note: 'Depósito 30% enviado' },
+            { status: 'En producción', date: '2026-11-21', note: 'Ensamble de kits brushless' },
+            { status: 'Lista p/ embarque', date: '2026-11-29', note: 'Balance 70% liberado' },
+            { status: 'En tránsito', date: '2026-12-01', note: 'Zarpó en buque MSC Aurora' }
+          ],
           items: [
             { sku: 'HT-DRL-20V', name: 'Taladro Brushless 20V Kit', qty: 600, unit: 'sets', unitPrice: 48.00 },
             { sku: 'HT-GRD-900', name: 'Amoladora Angular 4.5" 900W', qty: 800, unit: 'pcs', unitPrice: 23.50 },
@@ -480,6 +530,8 @@
           number: 'PI-2026-0151',
           date: '2026-12-02',
           eta: '2027-01-25',
+          closedDate: '',
+          archived: false,
           buyer: 'Sofía Herrera',
           supplier: 'Kwangju PolyPack Industries',
           origin: 'Corea del Sur',
@@ -492,6 +544,9 @@
           freight: 0,
           notes: 'Pendiente aprobación para transferir depósito del 50%.',
           attachment: null,
+          statusHistory: [
+            { status: 'Pendiente', date: '2026-12-02', note: 'Proforma cargada para revisión de presupuesto' }
+          ],
           items: [
             { sku: 'PKG-STR-23M', name: 'Film Stretch Automático 23 Micras', qty: 1100, unit: 'rollos', unitPrice: 24.50 },
             { sku: 'PKG-TAP-48C', name: 'Cinta Acrílica 48mm (Caja 36u)', qty: 300, unit: 'cajas', unitPrice: 19.8333 }
@@ -502,6 +557,8 @@
           number: 'PI-2026-0136',
           date: '2026-11-05',
           eta: '2026-12-14',
+          closedDate: '',
+          archived: false,
           buyer: 'Diego Ramírez',
           supplier: 'Bursa TexHome Weaving S.A.',
           origin: 'Turquía',
@@ -514,9 +571,106 @@
           freight: 1600,
           notes: 'Urge transferir balance para confirmar espacio en buque.',
           attachment: null,
+          statusHistory: [
+            { status: 'Pendiente', date: '2026-11-05', note: 'Proforma emitida' },
+            { status: 'Aprobada', date: '2026-11-08', note: 'Depósito 30% confirmado' },
+            { status: 'En producción', date: '2026-11-11', note: 'Tejido y empaque en Bursa' },
+            { status: 'Lista p/ embarque', date: '2026-12-01', note: 'Packing list recibido; balance pendiente' }
+          ],
           items: [
             { sku: 'TX-TWL-600G', name: 'Toalla Algodón Turco 600gsm', qty: 3000, unit: 'pcs', unitPrice: 6.40 },
             { sku: 'TX-SHT-300Q', name: 'Juego Sábanas Percal 300 Hilos', qty: 950, unit: 'sets', unitPrice: 19.7895 }
+          ]
+        },
+        {
+          id: 'pi-091',
+          number: 'PI-2026-0119',
+          date: '2026-09-10',
+          eta: '2026-10-25',
+          closedDate: '2026-10-22',
+          archived: false,
+          buyer: 'María González',
+          supplier: 'Shenzhen Luminex Electronics Co.',
+          origin: 'China',
+          incoterm: 'FOB',
+          status: 'Recibida',
+          paymentStatus: 'Pagado 100%',
+          paymentTerms: '30% Depósito / 70% contra copia B/L',
+          depositPaid: 38400,
+          balanceDueDate: '2026-10-10',
+          freight: 1400,
+          notes: 'Recibida en almacén sin incidencias. Calidad validada 100%.',
+          attachment: null,
+          statusHistory: [
+            { status: 'Pendiente', date: '2026-09-10', note: 'Proforma recibida y cotización validada' },
+            { status: 'Aprobada', date: '2026-09-13', note: 'Orden confirmada con anticipo del 30%' },
+            { status: 'En producción', date: '2026-09-16', note: 'Fabricación lote Q3' },
+            { status: 'Lista p/ embarque', date: '2026-10-04', note: 'Inspección SGS aprobada' },
+            { status: 'En tránsito', date: '2026-10-08', note: 'Embarque marítimo confirmado (B/L liberado)' },
+            { status: 'Recibida', date: '2026-10-22', note: 'Mercancía recibida en bodega 3 días antes de ETA' }
+          ],
+          items: [
+            { sku: 'LED-STR-50W', name: 'Reflector LED Exterior 50W IP66', qty: 900, unit: 'pcs', unitPrice: 18.00 },
+            { sku: 'LED-TUB-18W', name: 'Tubo LED T8 18W 120cm (Caja 25u)', qty: 520, unit: 'cajas', unitPrice: 40.00 }
+          ]
+        },
+        {
+          id: 'pi-087',
+          number: 'PI-2026-0104',
+          date: '2026-08-04',
+          eta: '2026-09-15',
+          closedDate: '2026-09-20',
+          archived: false,
+          buyer: 'Carlos Mendoza',
+          supplier: 'Ningbo Apex Hardware Corp.',
+          origin: 'China',
+          incoterm: 'CIF',
+          status: 'Recibida',
+          paymentStatus: 'Pagado 100%',
+          paymentTerms: '30% Depósito / 70% antes de embarque',
+          depositPaid: 45900,
+          balanceDueDate: '2026-08-26',
+          freight: 2900,
+          notes: 'Retraso de 5 días por congestión portuaria en transbordo. Mercancía completa.',
+          attachment: null,
+          statusHistory: [
+            { status: 'Pendiente', date: '2026-08-04', note: 'Proforma emitida' },
+            { status: 'Aprobada', date: '2026-08-06', note: 'Depósito transferido' },
+            { status: 'En producción', date: '2026-08-09', note: 'Producción en planta Ningbo' },
+            { status: 'Lista p/ embarque', date: '2026-08-25', note: 'Balance 70% liquidado' },
+            { status: 'En tránsito', date: '2026-08-29', note: 'Zarpó contenedor 40ft' },
+            { status: 'Recibida', date: '2026-09-20', note: 'Desaduanada y recibida en almacén central' }
+          ],
+          items: [
+            { sku: 'HT-WRN-24P', name: 'Juego Llaves Combinadas Cr-V 24 pzs', qty: 1000, unit: 'sets', unitPrice: 24.50 },
+            { sku: 'HT-SAW-185', name: 'Sierra Circular 7-1/4" 1400W', qty: 500, unit: 'pcs', unitPrice: 37.00 }
+          ]
+        },
+        {
+          id: 'pi-082',
+          number: 'PI-2026-0095',
+          date: '2026-07-14',
+          eta: '2026-08-30',
+          closedDate: '2026-07-23',
+          archived: false,
+          buyer: 'Sofía Herrera',
+          supplier: 'Guangzhou PackTech Ltd.',
+          origin: 'China',
+          incoterm: 'FOB',
+          status: 'Cancelada',
+          paymentStatus: 'Sin pagar',
+          paymentTerms: '50% Depósito / 50% contra B/L',
+          depositPaid: 0,
+          balanceDueDate: '2026-07-25',
+          freight: 0,
+          notes: 'Cancelada antes de depósito por cambio a proveedor coreano con mejor lead time.',
+          attachment: null,
+          statusHistory: [
+            { status: 'Pendiente', date: '2026-07-14', note: 'Cotización inicial recibida' },
+            { status: 'Cancelada', date: '2026-07-23', note: 'Cancelada sin cargos; reasignada a Kwangju PolyPack' }
+          ],
+          items: [
+            { sku: 'PKG-STR-23M', name: 'Film Stretch Automático 23 Micras', qty: 800, unit: 'rollos', unitPrice: 26.00 }
           ]
         }
       ];
@@ -524,6 +678,7 @@
       let state = {
         proformas: [],
         buyers: [],
+        view: 'active', // 'active' | 'history' | 'all'
         search: '',
         filterBuyer: '',
         filterStatus: '',
@@ -585,6 +740,152 @@
       }
 
       // =====================================================================
+      // DATE, DURATION & HISTORY HELPERS
+      // =====================================================================
+      function todayISO() {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      }
+
+      function parseISODate(d) {
+        if (!d) return null;
+        const parts = String(d).slice(0, 10).split('-').map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function diffDays(fromISO, toISO) {
+        const a = parseISODate(fromISO);
+        const b = parseISODate(toISO);
+        if (!a || !b) return null;
+        return Math.round((b.getTime() - a.getTime()) / 86400000);
+      }
+
+      function isClosedStatus(status) {
+        return status === 'Recibida' || status === 'Cancelada';
+      }
+
+      function isHistorical(pi) {
+        return Boolean(pi && (pi.archived || isClosedStatus(pi.status)));
+      }
+
+      function normalizeProforma(raw) {
+        const pi = { ...raw };
+        pi.archived = Boolean(pi.archived);
+        pi.closedDate = pi.closedDate || '';
+        const baseDate = pi.date || todayISO();
+
+        if (!Array.isArray(pi.statusHistory) || pi.statusHistory.length === 0) {
+          const hist = [];
+          if (pi.status && pi.status !== 'Pendiente') {
+            hist.push({ status: 'Pendiente', date: baseDate, note: 'Registro inicial' });
+            hist.push({
+              status: pi.status,
+              date: isClosedStatus(pi.status) ? (pi.closedDate || todayISO()) : baseDate,
+              note: 'Estatus registrado'
+            });
+          } else {
+            hist.push({ status: pi.status || 'Pendiente', date: baseDate, note: 'Registro inicial' });
+          }
+          pi.statusHistory = hist;
+        } else {
+          pi.statusHistory = pi.statusHistory
+            .filter(h => h && h.status)
+            .map(h => ({ status: h.status, date: h.date || baseDate, note: h.note || '' }));
+        }
+
+        if (isClosedStatus(pi.status) && !pi.closedDate) {
+          const last = pi.statusHistory[pi.statusHistory.length - 1];
+          pi.closedDate = last?.date || todayISO();
+        }
+        return pi;
+      }
+
+      function recordStatusTransition(pi, newStatus, dateStr = '', note = '') {
+        const d = dateStr || todayISO();
+        if (!Array.isArray(pi.statusHistory)) pi.statusHistory = [];
+        const last = pi.statusHistory[pi.statusHistory.length - 1];
+        if (!last || last.status !== newStatus) {
+          pi.statusHistory.push({ status: newStatus, date: d, note: note || '' });
+        } else if (note) {
+          last.note = note;
+        }
+        pi.status = newStatus;
+        if (isClosedStatus(newStatus)) {
+          if (!pi.closedDate) pi.closedDate = d;
+        } else if (!pi.archived) {
+          pi.closedDate = '';
+        }
+      }
+
+      function getEndDateRef(pi) {
+        if (isHistorical(pi)) {
+          if (pi.closedDate) return pi.closedDate;
+          const hist = pi.statusHistory || [];
+          if (hist.length) return hist[hist.length - 1].date;
+        }
+        return todayISO();
+      }
+
+      function calcDurationDays(pi) {
+        const start = pi.date || pi.statusHistory?.[0]?.date;
+        const end = getEndDateRef(pi);
+        const d = diffDays(start, end);
+        return d === null ? null : Math.max(0, d);
+      }
+
+      function calcEtaDelta(pi) {
+        if (!pi.eta || pi.status !== 'Recibida') return null;
+        const end = getEndDateRef(pi);
+        return diffDays(pi.eta, end);
+      }
+
+      function computeStageTimeline(pi) {
+        const raw = (pi.statusHistory || []).map((h, idx) => ({ ...h, _idx: idx }));
+        raw.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || a._idx - b._idx);
+        const closed = isHistorical(pi);
+        const refEnd = getEndDateRef(pi);
+
+        return raw.map((entry, idx) => {
+          const next = raw[idx + 1];
+          const isLast = idx === raw.length - 1;
+          let days = null;
+          let ongoing = false;
+          if (next) {
+            const d = diffDays(entry.date, next.date);
+            days = d === null ? 0 : Math.max(0, d);
+          } else if (isLast && !closed) {
+            const d = diffDays(entry.date, refEnd);
+            days = d === null ? 0 : Math.max(0, d);
+            ongoing = true;
+          }
+          return { ...entry, days, isLast, ongoing };
+        });
+      }
+
+      function fmtDays(n) {
+        if (n === null || n === undefined || Number.isNaN(n)) return '—';
+        return `${n} día${n === 1 ? '' : 's'}`;
+      }
+
+      function fmtDateShort(d) {
+        if (!d) return '—';
+        const p = String(d).split('-');
+        if (p.length !== 3) return d;
+        const m = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][parseInt(p[1], 10) - 1] || p[1];
+        return `${parseInt(p[2], 10)} ${m}`;
+      }
+
+      function etaDeltaMeta(delta) {
+        if (delta === null || delta === undefined) return null;
+        if (delta < 0) return { text: `${Math.abs(delta)}d antes de ETA`, cls: 'badge-success' };
+        if (delta === 0) return { text: 'En fecha ETA', cls: 'badge-success' };
+        if (delta <= 5) return { text: `+${delta}d vs ETA`, cls: 'badge-warning' };
+        return { text: `+${delta}d vs ETA`, cls: 'badge-error' };
+      }
+
+      // =====================================================================
       // STORAGE
       // =====================================================================
       function loadData() {
@@ -601,9 +902,24 @@
 
         try {
           const p = localStorage.getItem(STORAGE_KEY);
-          state.proformas = p ? JSON.parse(p) : structuredClone(DEMO_PROFORMAS);
-          if (!Array.isArray(state.proformas)) state.proformas = structuredClone(DEMO_PROFORMAS);
-        } catch { state.proformas = structuredClone(DEMO_PROFORMAS); }
+          if (p) {
+            const parsed = JSON.parse(p);
+            state.proformas = Array.isArray(parsed) ? parsed.map(normalizeProforma) : structuredClone(DEMO_PROFORMAS);
+            // Upgrade untouched v1 demo dataset gently by adding the historical demo entries
+            const hasAnyHist = state.proformas.some(isHistorical);
+            const isOriginalDemo = !hasAnyHist && state.proformas.length === 4 &&
+              ['pi-101','pi-102','pi-103','pi-104'].every(id => state.proformas.some(x => x.id === id));
+            if (isOriginalDemo) {
+              const histDemos = DEMO_PROFORMAS.filter(isHistorical).map(x => structuredClone(x));
+              state.proformas = [...state.proformas, ...histDemos];
+              saveData();
+            }
+          } else {
+            state.proformas = structuredClone(DEMO_PROFORMAS);
+          }
+        } catch {
+          state.proformas = structuredClone(DEMO_PROFORMAS);
+        }
       }
 
       function saveData() {
@@ -676,6 +992,7 @@
 
       function stClass(s) {
         if (s === 'Recibida') return 'badge-success';
+        if (s === 'Cancelada') return 'badge-error';
         if (s === 'En tránsito' || s === 'En producción' || s === 'Aprobada') return 'badge-primary';
         if (s === 'Lista p/ embarque') return 'badge-warning';
         return 'badge-muted';
@@ -692,20 +1009,31 @@
         toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
       }
 
+      function getViewScopedProformas() {
+        if (state.view === 'active') return state.proformas.filter(pi => !isHistorical(pi));
+        if (state.view === 'history') return state.proformas.filter(pi => isHistorical(pi));
+        return state.proformas;
+      }
+
       function getFiltered() {
         const q = state.search.trim().toLowerCase();
-        return state.proformas.filter(pi => {
+        return getViewScopedProformas().filter(pi => {
           if (state.filterBuyer && pi.buyer !== state.filterBuyer) return false;
           if (state.filterStatus && pi.status !== state.filterStatus) return false;
           if (state.filterPayment && pi.paymentStatus !== state.filterPayment) return false;
           if (q) {
-            const hay = [pi.number, pi.supplier, pi.buyer, pi.origin, pi.paymentTerms,
-              ...(pi.items || []).flatMap(i => [i.sku, i.name])
+            const hay = [pi.number, pi.supplier, pi.buyer, pi.origin, pi.paymentTerms, pi.notes,
+              ...(pi.items || []).flatMap(i => [i.sku, i.name]),
+              ...(pi.statusHistory || []).flatMap(h => [h.status, h.note])
             ].join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
-        }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        }).sort((a, b) => {
+          const da = state.view === 'history' ? (a.closedDate || a.date || '') : (a.date || '');
+          const db = state.view === 'history' ? (b.closedDate || b.date || '') : (b.date || '');
+          return String(db).localeCompare(String(da));
+        });
       }
 
       // =====================================================================
@@ -779,13 +1107,18 @@
         const paidPct = totalUSD > 0 ? Math.round((paidUSD / totalUSD) * 100) : 0;
         const totalSKUs = list.reduce((s, p) => s + (p.items?.length || 0), 0);
         const overdueCount = list.filter(p => p.paymentStatus === 'Vencido').length;
+        const durs = list.map(calcDurationDays).filter(d => d !== null);
+        const avgDur = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : null;
+        const receivedWithEta = list.filter(p => p.status === 'Recibida' && p.eta);
+        const onTimeCount = receivedWithEta.filter(p => (calcEtaDelta(p) ?? 1) <= 0).length;
 
-        const filterNotes = [];
+        const viewLabel = state.view === 'history' ? 'Histórico (anteriores)' : state.view === 'active' ? 'Proformas activas' : 'Todas las proformas';
+        const filterNotes = [`Vista: ${viewLabel}`];
         if (state.filterBuyer) filterNotes.push(`Comprador: ${state.filterBuyer}`);
         if (state.filterStatus) filterNotes.push(`Estatus: ${state.filterStatus}`);
         if (state.filterPayment) filterNotes.push(`Pago: ${state.filterPayment}`);
         if (state.search.trim()) filterNotes.push(`Búsqueda: "${state.search.trim()}"`);
-        const scopeLabel = filterNotes.length ? `Filtro activo: ${filterNotes.join(' · ')}` : 'Alcance: Todas las proformas registradas';
+        const scopeLabel = filterNotes.join(' · ');
 
         // Column definitions (total usable width = 792 - 72 = 720)
         const cols = [
@@ -796,7 +1129,7 @@
           { label: 'TOTAL USD',  x: M + 408, w: 66,  align: 'right' },
           { label: 'DEPOSITO',   x: M + 476, w: 66,  align: 'right' },
           { label: 'BALANCE',    x: M + 544, w: 66,  align: 'right' },
-          { label: 'CONDICION',  x: M + 552, w: 94,  align: 'left' },
+          { label: 'CICLO / COND.', x: M + 552, w: 94,  align: 'left' },
           { label: 'ESTATUS',    x: M + 648, w: 70,  align: 'left' }
         ];
 
@@ -818,9 +1151,14 @@
           setFill(0.11, 0.30, 0.84);
           rect(0, H - 5, W, 5, 'f');
 
+          const pdfTitle = state.view === 'history' ? 'HISTÓRICO DE PROFORMAS ANTERIORES' : 'RESUMEN EJECUTIVO DE PROFORMAS';
+          const pdfSub = state.view === 'history'
+            ? 'Compras Internacionales · Registro histórico, estatus y duración de ciclo'
+            : 'Compras Internacionales · Estado actual de procesos';
+
           if (isFirst) {
-            text('RESUMEN EJECUTIVO DE PROFORMAS', M, H - 30, 14, true, [0.06, 0.09, 0.16]);
-            text('Compras Internacionales · Estado actual de procesos', M, H - 44, 8.5, false, [0.39, 0.45, 0.55]);
+            text(pdfTitle, M, H - 30, 14, true, [0.06, 0.09, 0.16]);
+            text(pdfSub, M, H - 44, 8.5, false, [0.39, 0.45, 0.55]);
             textRight(`Fecha del reporte: ${dateLong}`, W - M, H - 30, 8.5, true, [0.11, 0.30, 0.84]);
             textRight(trunc(scopeLabel, 75), W - M, H - 44, 7.5, false, [0.39, 0.45, 0.55]);
 
@@ -832,11 +1170,25 @@
             const kpiH = 44;
             const gap = 10;
             const kpiW = (W - 2 * M - 3 * gap) / 4;
+            const kpi4 = state.view === 'history'
+              ? {
+                  lbl: 'DURACIÓN PROMEDIO',
+                  val: avgDur !== null ? fmtDays(avgDur) : '—',
+                  sub: receivedWithEta.length ? `${onTimeCount}/${receivedWithEta.length} recibidas en ETA` : `${list.filter(p => p.status === 'Recibida').length} recibidas`,
+                  col: [0.11, 0.30, 0.84]
+                }
+              : {
+                  lbl: 'ALERTAS / CICLO PROM.',
+                  val: overdueCount > 0 ? `${overdueCount} vencida${overdueCount > 1 ? 's' : ''}` : (avgDur !== null ? `${fmtDays(avgDur)} prom.` : 'Sin vencidos'),
+                  sub: `${list.filter(p => !isHistorical(p)).length} activas · ${list.filter(isHistorical).length} en histórico`,
+                  col: overdueCount > 0 ? [0.82, 0.14, 0.14] : [0.08, 0.50, 0.24]
+                };
+
             const kpis = [
               { lbl: 'MONTO TOTAL (USD)', val: usd(totalUSD), sub: `${list.length} proformas · ${totalSKUs} SKUs`, col: [0.06, 0.09, 0.16] },
               { lbl: 'DEPOSITADO / PAGADO', val: usd(paidUSD), sub: `${paidPct}% del total cubierto`, col: [0.08, 0.50, 0.24] },
               { lbl: 'BALANCE PENDIENTE', val: usd(balUSD), sub: `${100 - paidPct}% por pagar`, col: [0.70, 0.33, 0.04] },
-              { lbl: 'ALERTAS / VENCIDOS', val: overdueCount > 0 ? `${overdueCount} vencida${overdueCount > 1 ? 's' : ''}` : 'Sin vencidos', sub: `${list.filter(p => p.status !== 'Recibida').length} procesos en curso`, col: overdueCount > 0 ? [0.82, 0.14, 0.14] : [0.08, 0.50, 0.24] }
+              kpi4
             ];
 
             kpis.forEach((k, idx) => {
@@ -868,7 +1220,7 @@
 
             return drawTableHeader(H - 138);
           } else {
-            text('RESUMEN EJECUTIVO DE PROFORMAS (Continuación)', M, H - 28, 10, true, [0.06, 0.09, 0.16]);
+            text(`${pdfTitle} (Continuación)`, M, H - 28, 10, true, [0.06, 0.09, 0.16]);
             textRight(dateLong, W - M, H - 28, 8, false, [0.39, 0.45, 0.55]);
             return drawTableHeader(H - 42);
           }
@@ -893,6 +1245,8 @@
           const bal = calcBalance(pi);
           const skuCount = (pi.items || []).length;
           const skuShort = (pi.items || []).slice(0, 2).map(i => i.sku).join(', ');
+          const durDays = calcDurationDays(pi);
+          const etaMeta = etaDeltaMeta(calcEtaDelta(pi));
 
           const payCol = pi.paymentStatus === 'Pagado 100%'
             ? [0.08, 0.50, 0.24]
@@ -908,13 +1262,17 @@
           textRight(usd(total), cols[4].x, y - 9, 8, true, [0.06, 0.09, 0.16]);
           textRight(usd(paid), cols[5].x, y - 9, 8, false, [0.08, 0.50, 0.24]);
           textRight(usd(bal), cols[6].x, y - 9, 8, true, bal > 0 ? [0.70, 0.33, 0.04] : [0.42, 0.48, 0.58]);
-          text(trunc(pi.paymentTerms, 20), cols[7].x, y - 9, 7.2, false, [0.22, 0.27, 0.36]);
+          text(trunc(durDays !== null ? `${fmtDays(durDays)}${etaMeta ? ' · ' + etaMeta.text : ''}` : pi.paymentTerms, 22), cols[7].x, y - 9, 7.2, true, [0.22, 0.27, 0.36]);
           text(trunc(pi.paymentStatus, 15), cols[8].x, y - 9, 7.2, true, payCol);
 
           // Line 2 of row (subtle details)
-          text(`${fmtDate(pi.date)} · ${pi.incoterm || 'FOB'}`, cols[0].x, y - 19.5, 6.8, false, [0.45, 0.51, 0.60]);
+          const dateSpan = isHistorical(pi) && pi.closedDate
+            ? `${fmtDateShort(pi.date)} - ${fmtDateShort(pi.closedDate)}`
+            : `${fmtDate(pi.date)} · ${pi.incoterm || 'FOB'}`;
+          text(trunc(dateSpan, 19), cols[0].x, y - 19.5, 6.8, false, [0.45, 0.51, 0.60]);
           text(trunc(`${pi.origin || 'Internacional'}${pi.eta ? ' · ETA ' + fmtDate(pi.eta) : ''}`, 30), cols[1].x, y - 19.5, 6.8, false, [0.45, 0.51, 0.60]);
           text(trunc(skuShort, 26), cols[2].x, y - 19.5, 6.5, false, [0.45, 0.51, 0.60]);
+          text(trunc(pi.paymentTerms, 22), cols[7].x, y - 19.5, 6.5, false, [0.45, 0.51, 0.60]);
           text(trunc(pi.status, 16), cols[8].x, y - 19.5, 6.8, false, [0.35, 0.41, 0.50]);
 
           setStroke(0.90, 0.92, 0.95);
@@ -933,6 +1291,7 @@
         textRight(usd(totalUSD), cols[4].x, y - 13, 8.5, true, [0.06, 0.09, 0.16]);
         textRight(usd(paidUSD), cols[5].x, y - 13, 8.5, true, [0.08, 0.50, 0.24]);
         textRight(usd(balUSD), cols[6].x, y - 13, 8.5, true, [0.70, 0.33, 0.04]);
+        if (avgDur !== null) text(`Prom: ${fmtDays(avgDur)}`, cols[7].x, y - 13, 7.2, true, [0.22, 0.27, 0.36]);
         text(`${paidPct}% pagado`, cols[8].x, y - 13, 7.5, true, [0.11, 0.30, 0.84]);
 
         pages.push(cur);
@@ -990,18 +1349,20 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Resumen_Proformas_${dateISO}.pdf`;
+        const prefix = state.view === 'history' ? 'Historico_Proformas' : 'Resumen_Proformas';
+        a.download = `${prefix}_${dateISO}.pdf`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        toast(`PDF descargado: Resumen_Proformas_${dateISO}.pdf`);
+        toast(`PDF descargado: ${prefix}_${dateISO}.pdf`);
       }
 
       // =====================================================================
       // MAIN RENDER
       // =====================================================================
       function renderAll() {
+        renderViewTabs();
         const list = getFiltered();
         renderSummary(list);
         renderBuyerPills();
@@ -1021,6 +1382,35 @@
         }
       }
 
+      function renderViewTabs() {
+        const activeCount = state.proformas.filter(p => !isHistorical(p)).length;
+        const histCount = state.proformas.filter(isHistorical).length;
+        const allCount = state.proformas.length;
+
+        document.getElementById('count-active').textContent = String(activeCount);
+        document.getElementById('count-history').textContent = String(histCount);
+        document.getElementById('count-all').textContent = String(allCount);
+
+        const sub = document.getElementById('view-subtitle');
+        sub.textContent = state.view === 'history'
+          ? 'Proformas recibidas, canceladas o archivadas con historial y duración'
+          : state.view === 'all'
+            ? 'Vista consolidada de proformas activas e históricas'
+            : 'Proformas en curso';
+
+        document.querySelectorAll('#view-tabs [data-view]').forEach(btn => {
+          const v = btn.getAttribute('data-view');
+          const active = v === state.view;
+          btn.style.backgroundColor = active ? 'color-mix(in srgb, var(--primary) 12%, transparent)' : 'transparent';
+          btn.style.color = active ? 'var(--primary)' : 'var(--muted-foreground)';
+          btn.style.fontWeight = active ? '600' : '500';
+          const badge = btn.querySelector('span[id^="count-"]');
+          if (badge) {
+            badge.className = `px-1.5 py-0.5 rounded-md text-[11px] tabular-nums ${active ? 'badge-primary' : 'badge-muted'}`;
+          }
+        });
+      }
+
       function renderSummary(list) {
         const total = list.reduce((s, p) => s + calcTotal(p), 0);
         const paid = list.reduce((s, p) => s + Math.min(calcTotal(p), Number(p.depositPaid) || 0), 0);
@@ -1029,6 +1419,11 @@
         const skus = list.reduce((s, p) => s + (p.items?.length || 0), 0);
         const overdue = list.filter(p => p.paymentStatus === 'Vencido').length;
 
+        document.getElementById('sum-total-lbl').textContent = state.view === 'history'
+          ? 'Total Histórico (USD)'
+          : state.view === 'all'
+            ? 'Total General (USD)'
+            : 'Total en Proformas (USD)';
         document.getElementById('sum-total').textContent = usd(total);
         document.getElementById('sum-count').textContent = `${list.length} PI · ${skus} SKUs`;
         document.getElementById('sum-paid').textContent = usd(paid);
@@ -1043,15 +1438,51 @@
           alertEl.textContent = bal > 0 ? 'Pendiente' : 'Saldado';
           alertEl.style.color = 'var(--muted-foreground)';
         }
+
+        // Duration & ETA compliance metrics
+        const durs = list.map(calcDurationDays).filter(d => d !== null);
+        const avgDur = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : null;
+        const minDur = durs.length ? Math.min(...durs) : null;
+        const maxDur = durs.length ? Math.max(...durs) : null;
+
+        const receivedWithEta = list.filter(p => p.status === 'Recibida' && p.eta);
+        const onTime = receivedWithEta.filter(p => (calcEtaDelta(p) ?? 1) <= 0).length;
+
+        document.getElementById('sum-dur-lbl').textContent = state.view === 'history'
+          ? 'Duración Promedio (Cierre)'
+          : state.view === 'active'
+            ? 'Tiempo Transcurrido Prom.'
+            : 'Duración Promedio';
+        document.getElementById('sum-duration').textContent = avgDur !== null ? fmtDays(avgDur) : '—';
+
+        const etaRateEl = document.getElementById('sum-eta-rate');
+        if (receivedWithEta.length > 0) {
+          const rate = Math.round((onTime / receivedWithEta.length) * 100);
+          etaRateEl.textContent = `${rate}% en ETA`;
+          etaRateEl.style.color = rate >= 70 ? 'var(--success)' : 'var(--warning)';
+        } else {
+          etaRateEl.textContent = '';
+          etaRateEl.style.color = 'var(--muted-foreground)';
+        }
+
+        const durSubEl = document.getElementById('sum-dur-sub');
+        if (durs.length > 1) {
+          durSubEl.textContent = `Rango: ${minDur}–${maxDur} días`;
+        } else if (durs.length === 1) {
+          durSubEl.textContent = state.view === 'history' ? 'Ciclo total registrado' : 'Desde fecha de emisión';
+        } else {
+          durSubEl.textContent = 'Sin registros';
+        }
       }
 
       function renderBuyerPills() {
+        const scoped = getViewScopedProformas();
         const counts = {};
-        state.proformas.forEach(p => { counts[p.buyer] = (counts[p.buyer] || 0) + 1; });
+        scoped.forEach(p => { counts[p.buyer] = (counts[p.buyer] || 0) + 1; });
 
         const pills = [
           `<button type="button" data-buyer="" class="pill px-3 py-1.5 sm:py-1 rounded-full text-xs whitespace-nowrap cursor-pointer ${!state.filterBuyer ? 'pill-active' : ''}">
-            Todos (${state.proformas.length})
+            Todos (${scoped.length})
           </button>`,
           ...state.buyers.map(b => `
             <span class="pill inline-flex items-center gap-1 pl-3 pr-1.5 py-1.5 sm:py-1 rounded-full text-xs whitespace-nowrap ${state.filterBuyer === b ? 'pill-active' : ''}">
@@ -1078,10 +1509,20 @@
           mobile.innerHTML = '';
           empty.classList.remove('hidden');
           const hasAny = state.proformas.length > 0;
-          document.getElementById('empty-title').textContent = hasAny ? 'Sin resultados para este filtro' : 'No hay proformas registradas';
-          document.getElementById('empty-sub').textContent = hasAny
-            ? 'Prueba borrando la búsqueda o cambiando de comprador.'
-            : 'Haz clic en "+ Cargar Proforma" para ingresar tu primera proforma.';
+          const hasViewAny = getViewScopedProformas().length > 0;
+          if (!hasAny) {
+            document.getElementById('empty-title').textContent = 'No hay proformas registradas';
+            document.getElementById('empty-sub').textContent = 'Haz clic en "+ Cargar Proforma" para ingresar tu primera proforma.';
+          } else if (!hasViewAny && state.view === 'history') {
+            document.getElementById('empty-title').textContent = 'Aún no hay proformas en el histórico';
+            document.getElementById('empty-sub').textContent = 'Cuando marques una proforma como "Recibida", "Cancelada" o la archives, aparecerá aquí con su duración y trazabilidad.';
+          } else if (!hasViewAny && state.view === 'active') {
+            document.getElementById('empty-title').textContent = 'No hay proformas activas en curso';
+            document.getElementById('empty-sub').textContent = 'Todas tus proformas están en el Histórico o puedes cargar una nueva.';
+          } else {
+            document.getElementById('empty-title').textContent = 'Sin resultados para este filtro';
+            document.getElementById('empty-sub').textContent = 'Prueba borrando la búsqueda o cambiando de comprador o vista.';
+          }
           document.getElementById('btn-restore-demo').classList.toggle('hidden', hasAny);
           return;
         }
@@ -1097,24 +1538,34 @@
           const skuList = (pi.items || []).slice(0, 2).map(i => i.sku).join(', ') + (skuCount > 2 ? ` +${skuCount - 2}` : '');
           const barColor = pi.paymentStatus === 'Vencido' ? 'var(--error)' : pct === 100 ? 'var(--success)' : 'var(--primary)';
 
+          const hist = isHistorical(pi);
+          const dur = calcDurationDays(pi);
+          const etaMeta = etaDeltaMeta(calcEtaDelta(pi));
+          const stepsCount = (pi.statusHistory || []).length;
+          const dateLine = hist && pi.closedDate
+            ? `${fmtDateShort(pi.date)} → ${fmtDateShort(pi.closedDate)}`
+            : `Desde ${fmtDateShort(pi.date)}`;
+
           return `
             <tr data-open="${esc(pi.id)}" class="surface-hover transition-colors cursor-pointer">
               <td class="py-3.5 px-4 align-top">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-mono text-xs font-semibold text-[var(--foreground)]">${esc(pi.number)}</span>
                   <span class="text-xs text-[var(--muted-foreground)]">${esc(pi.buyer)}</span>
+                  ${pi.archived ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium badge-muted">Archivada</span>' : ''}
                 </div>
-                <div class="text-sm font-medium text-[var(--foreground)] truncate max-w-[260px] mt-0.5">${esc(pi.supplier)}</div>
+                <div class="text-sm font-medium text-[var(--foreground)] truncate max-w-[240px] mt-0.5">${esc(pi.supplier)}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')}</div>
               </td>
 
               <td class="py-3.5 px-3 align-top">
                 <div class="text-xs font-medium text-[var(--foreground)]">${skuCount} SKU${skuCount === 1 ? '' : 's'}</div>
-                <div class="text-xs font-mono text-[var(--muted-foreground)] truncate max-w-[160px] mt-0.5">${esc(skuList || '—')}</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] truncate max-w-[140px] mt-0.5">${esc(skuList || '—')}</div>
               </td>
 
               <td class="py-3.5 px-3 align-top text-right whitespace-nowrap">
                 <div class="text-sm font-semibold tabular-nums text-[var(--foreground)]">${usd(total)}</div>
-                <div class="text-xs text-[var(--muted-foreground)] truncate max-w-[180px] ml-auto mt-0.5" title="${esc(pi.paymentTerms)}">${esc(pi.paymentTerms)}</div>
+                <div class="text-xs text-[var(--muted-foreground)] truncate max-w-[165px] ml-auto mt-0.5" title="${esc(pi.paymentTerms)}">${esc(pi.paymentTerms)}</div>
               </td>
 
               <td class="py-3.5 px-3 align-top">
@@ -1128,6 +1579,18 @@
               </td>
 
               <td class="py-3.5 px-3 align-top whitespace-nowrap">
+                <div class="text-xs font-semibold tabular-nums text-[var(--foreground)]">${fmtDays(dur)}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${dateLine}</div>
+                <div class="mt-1 flex items-center gap-1 flex-wrap">
+                  ${etaMeta
+                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${etaMeta.cls}">${esc(etaMeta.text)}</span>`
+                    : pi.eta
+                      ? `<span class="text-[11px] text-[var(--muted-foreground)]">ETA ${fmtDateShort(pi.eta)}</span>`
+                      : `<span class="text-[11px] text-[var(--muted-foreground)]">${stepsCount} etapa${stepsCount === 1 ? '' : 's'}</span>`}
+                </div>
+              </td>
+
+              <td class="py-3.5 px-3 align-top whitespace-nowrap">
                 <div class="flex flex-col items-start gap-1">
                   <span class="px-2 py-0.5 rounded-md text-xs font-medium ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
                   <span class="px-2 py-0.5 rounded-md text-xs font-medium ${stClass(pi.status)}">${esc(pi.status)}</span>
@@ -1135,12 +1598,20 @@
               </td>
 
               <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
-                <div class="inline-flex items-center gap-1">
+                <div class="inline-flex items-center gap-0.5">
+                  <button type="button" data-action="history" data-id="${esc(pi.id)}" title="Ver historial y duración" class="icon-btn p-1.5 rounded-lg cursor-pointer">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </button>
                   <button type="button" data-action="doc" data-id="${esc(pi.id)}" title="Ver proforma" class="icon-btn p-1.5 rounded-lg cursor-pointer">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                   </button>
                   <button type="button" data-action="edit" data-id="${esc(pi.id)}" title="Editar" class="icon-btn p-1.5 rounded-lg cursor-pointer">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button type="button" data-action="archive" data-id="${esc(pi.id)}" title="${hist ? 'Reactivar en Activas' : 'Mover al histórico'}" class="icon-btn p-1.5 rounded-lg cursor-pointer">
+                    ${hist
+                      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
+                      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>'}
                   </button>
                   <button type="button" data-action="delete" data-id="${esc(pi.id)}" title="Borrar proforma" class="icon-btn icon-btn-danger px-2 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
@@ -1158,6 +1629,12 @@
           const bal = calcBalance(pi);
           const pct = calcPct(pi);
           const barColor = pi.paymentStatus === 'Vencido' ? 'var(--error)' : pct === 100 ? 'var(--success)' : 'var(--primary)';
+          const hist = isHistorical(pi);
+          const dur = calcDurationDays(pi);
+          const etaMeta = etaDeltaMeta(calcEtaDelta(pi));
+          const dateSpan = hist && pi.closedDate
+            ? `${fmtDateShort(pi.date)} → ${fmtDateShort(pi.closedDate)}`
+            : `Emisión ${fmtDateShort(pi.date)}${pi.eta ? ' · ETA ' + fmtDateShort(pi.eta) : ''}`;
 
           return `
             <div data-open="${esc(pi.id)}" class="p-3.5 space-y-2.5 surface-hover cursor-pointer">
@@ -1167,11 +1644,19 @@
                     <span class="font-mono font-semibold text-[var(--foreground)]">${esc(pi.number)}</span> · ${esc(pi.buyer)}
                   </div>
                   <div class="text-sm font-medium text-[var(--foreground)] truncate mt-0.5">${esc(pi.supplier)}</div>
-                  <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">${(pi.items || []).length} SKUs · ${esc(pi.paymentTerms)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">${(pi.items || []).length} SKUs · ${esc(pi.origin || 'Int.')} · ${esc(pi.incoterm || 'FOB')}</div>
                 </div>
                 <div class="text-right shrink-0">
                   <div class="text-sm font-semibold tabular-nums text-[var(--foreground)]">${usd(total)}</div>
                   <div class="text-xs text-[var(--muted-foreground)]">${pct}% pag.</div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg surface-subtle">
+                <span class="text-[var(--muted-foreground)] truncate">${dateSpan}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="font-semibold tabular-nums text-[var(--foreground)]">${fmtDays(dur)}</span>
+                  ${etaMeta ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${etaMeta.cls}">${esc(etaMeta.text)}</span>` : ''}
                 </div>
               </div>
 
@@ -1190,8 +1675,9 @@
                   <span class="px-2 py-0.5 rounded-md text-xs font-medium ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
                   <span class="px-2 py-0.5 rounded-md text-xs font-medium ${stClass(pi.status)}">${esc(pi.status)}</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" data-action="doc" data-id="${esc(pi.id)}" class="btn-ghost px-2.5 py-1.5 rounded-lg text-xs cursor-pointer">Ver PI</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-action="history" data-id="${esc(pi.id)}" class="btn-ghost px-2 py-1.5 rounded-lg text-xs cursor-pointer">Historial</button>
+                  <button type="button" data-action="doc" data-id="${esc(pi.id)}" class="btn-ghost px-2 py-1.5 rounded-lg text-xs cursor-pointer">PI</button>
                   <button type="button" data-action="edit" data-id="${esc(pi.id)}" title="Editar" class="icon-btn p-1.5 rounded-lg cursor-pointer">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   </button>
@@ -1204,7 +1690,36 @@
       }
 
       // =====================================================================
-      // SINGLE UNIFIED SHEET (DETAIL / DOC / FORM)
+      // ARCHIVE / REACTIVATE HELPER
+      // =====================================================================
+      function toggleArchiveProforma(id) {
+        const pi = state.proformas.find(p => p.id === id);
+        if (!pi) return;
+        const wasHist = isHistorical(pi);
+        if (!wasHist) {
+          pi.archived = true;
+          if (!pi.closedDate) pi.closedDate = todayISO();
+          pi.statusHistory.push({ status: pi.status, date: pi.closedDate, note: 'Movida al histórico manualmente' });
+          toast(`${pi.number} movida al Histórico`);
+        } else {
+          pi.archived = false;
+          if (isClosedStatus(pi.status)) {
+            recordStatusTransition(pi, 'En tránsito', todayISO(), 'Reactivada desde el histórico');
+          } else {
+            pi.closedDate = '';
+            pi.statusHistory.push({ status: pi.status, date: todayISO(), note: 'Reactivada desde el histórico' });
+          }
+          toast(`${pi.number} reactivada en Activas`);
+        }
+        saveData();
+        renderAll();
+        if (state.activeId === id && state.sheetMode && state.sheetMode !== 'form') {
+          renderDetailOrDocSheet();
+        }
+      }
+
+      // =====================================================================
+      // SINGLE UNIFIED SHEET (DETAIL / HISTORY / DOC / FORM)
       // =====================================================================
       function openSheet(mode, id = null) {
         state.sheetMode = mode;
@@ -1230,14 +1745,17 @@
         document.getElementById('sheet-title').textContent = pi.number;
         document.getElementById('sheet-tabs').classList.remove('hidden');
 
-        const tDetail = document.getElementById('tab-detail');
-        const tDoc = document.getElementById('tab-doc');
-        const isDoc = state.sheetMode === 'doc';
-
-        tDetail.style.backgroundColor = isDoc ? 'transparent' : 'var(--card)';
-        tDetail.style.color = isDoc ? 'var(--muted-foreground)' : 'var(--foreground)';
-        tDoc.style.backgroundColor = isDoc ? 'var(--card)' : 'transparent';
-        tDoc.style.color = isDoc ? 'var(--foreground)' : 'var(--muted-foreground)';
+        const tabs = [
+          { id: 'tab-detail', mode: 'detail' },
+          { id: 'tab-history', mode: 'history' },
+          { id: 'tab-doc', mode: 'doc' }
+        ];
+        tabs.forEach(t => {
+          const el = document.getElementById(t.id);
+          const active = state.sheetMode === t.mode;
+          el.style.backgroundColor = active ? 'var(--card)' : 'transparent';
+          el.style.color = active ? 'var(--foreground)' : 'var(--muted-foreground)';
+        });
 
         const body = document.getElementById('sheet-body');
         const footer = document.getElementById('sheet-footer');
@@ -1247,8 +1765,12 @@
         const bal = calcBalance(pi);
         const pct = calcPct(pi);
         const barColor = pi.paymentStatus === 'Vencido' ? 'var(--error)' : pct === 100 ? 'var(--success)' : 'var(--primary)';
+        const hist = isHistorical(pi);
+        const dur = calcDurationDays(pi);
+        const etaMeta = etaDeltaMeta(calcEtaDelta(pi));
 
-        if (!isDoc) {
+        if (state.sheetMode === 'detail') {
+          const stageCount = (pi.statusHistory || []).length;
           body.innerHTML = `
             <div class="space-y-4">
               <div class="flex flex-wrap items-start justify-between gap-2">
@@ -1261,7 +1783,31 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-2.5 py-0.5 rounded-md text-xs font-medium ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
                   <span class="px-2.5 py-0.5 rounded-md text-xs font-medium ${stClass(pi.status)}">${esc(pi.status)}</span>
+                  ${pi.archived ? '<span class="px-2 py-0.5 rounded-md text-xs font-medium badge-muted">Archivada</span>' : ''}
                 </div>
+              </div>
+
+              <!-- Cycle & Duration Quick Strip -->
+              <div class="rounded-xl border border-[var(--border)] surface-subtle p-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                  <div>
+                    <span class="text-[var(--muted-foreground)]">Duración:</span>
+                    <strong class="text-[var(--foreground)] tabular-nums ml-1">${fmtDays(dur)}</strong>
+                  </div>
+                  <div>
+                    <span class="text-[var(--muted-foreground)]">Emisión:</span>
+                    <strong class="text-[var(--foreground)] ml-1">${fmtDate(pi.date)}</strong>
+                  </div>
+                  ${pi.closedDate ? `
+                  <div>
+                    <span class="text-[var(--muted-foreground)]">Cierre:</span>
+                    <strong class="text-[var(--foreground)] ml-1">${fmtDate(pi.closedDate)}</strong>
+                  </div>` : ''}
+                  ${etaMeta ? `<span class="px-2 py-0.5 rounded text-[11px] font-medium ${etaMeta.cls}">${esc(etaMeta.text)}</span>` : ''}
+                </div>
+                <button id="btn-open-hist-inline" type="button" class="text-xs font-medium cursor-pointer bg-transparent border-0 p-0" style="color: var(--primary);">
+                  Ver historial (${stageCount}) &rarr;
+                </button>
               </div>
 
               <!-- Financial Box -->
@@ -1298,8 +1844,7 @@
                     <button type="button" data-qpay="100" class="btn-ghost px-2.5 py-1 rounded text-xs cursor-pointer" style="color: var(--success);">100%</button>
                   </div>
                   <select id="q-status" class="input-field px-2.5 py-1.5 rounded-md text-xs">
-                    ${['Pendiente','Aprobada','En producción','Lista p/ embarque','En tránsito','Recibida']
-                      .map(s => `<option value="${s}" ${pi.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    ${ALL_STATUSES.map(s => `<option value="${s}" ${pi.status === s ? 'selected' : ''}>${s}</option>`).join('')}
                   </select>
                 </div>
               </div>
@@ -1344,12 +1889,18 @@
             </div>
           `;
 
+          document.getElementById('btn-open-hist-inline').addEventListener('click', () => {
+            state.sheetMode = 'history';
+            renderDetailOrDocSheet();
+          });
+
           document.getElementById('q-status').addEventListener('change', (e) => {
-            pi.status = e.target.value;
+            const newSt = e.target.value;
+            recordStatusTransition(pi, newSt, todayISO(), 'Cambio rápido de estatus');
             saveData();
             renderAll();
             renderDetailOrDocSheet();
-            toast(`Estatus: ${pi.status}`);
+            toast(isClosedStatus(newSt) ? `Estatus: ${newSt} (movida al Histórico)` : `Estatus: ${newSt}`);
           });
           body.querySelectorAll('[data-qpay]').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1364,18 +1915,186 @@
           });
 
           footer.innerHTML = `
-            <button id="sh-delete" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer" style="color: var(--error);">Borrar</button>
+            <div class="flex items-center gap-1.5">
+              <button id="sh-delete" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer" style="color: var(--error);">Borrar</button>
+              <button id="sh-archive" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">${hist ? 'Reactivar' : 'Archivar'}</button>
+            </div>
             <div class="flex items-center gap-2">
               <button id="sh-to-doc" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">Ver PI</button>
               <button id="sh-edit" type="button" class="btn-primary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer">Editar</button>
             </div>
           `;
+          document.getElementById('sh-archive').addEventListener('click', () => toggleArchiveProforma(pi.id));
           document.getElementById('sh-to-doc').addEventListener('click', () => {
             state.sheetMode = 'doc';
             renderDetailOrDocSheet();
           });
           document.getElementById('sh-edit').addEventListener('click', () => openSheet('form', pi.id));
           bindArmedDelete(document.getElementById('sh-delete'), pi.id);
+
+        } else if (state.sheetMode === 'history') {
+          const timeline = computeStageTimeline(pi);
+          const maxStageDays = Math.max(1, ...timeline.map(t => t.days || 0));
+          const totalUnits = (pi.items || []).reduce((a, i) => a + (Number(i.qty) || 0), 0);
+
+          body.innerHTML = `
+            <div class="space-y-4">
+              <!-- Header Context -->
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-[var(--foreground)]">${esc(pi.supplier)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                    ${esc(pi.buyer)} · ${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-medium ${stClass(pi.status)}">${esc(pi.status)}</span>
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-medium ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
+                </div>
+              </div>
+
+              <!-- 4 Historical Metrics -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="rounded-xl border border-[var(--border)] surface-subtle p-3">
+                  <div class="text-[11px] text-[var(--muted-foreground)]">Duración Total</div>
+                  <div class="text-base font-semibold tabular-nums text-[var(--foreground)] mt-0.5">${fmtDays(dur)}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${hist ? 'Ciclo cerrado' : 'En curso'}</div>
+                </div>
+                <div class="rounded-xl border border-[var(--border)] surface-subtle p-3">
+                  <div class="text-[11px] text-[var(--muted-foreground)]">Emisión</div>
+                  <div class="text-sm font-semibold text-[var(--foreground)] mt-0.5">${fmtDate(pi.date)}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">ETA: ${fmtDate(pi.eta)}</div>
+                </div>
+                <div class="rounded-xl border border-[var(--border)] surface-subtle p-3">
+                  <div class="text-[11px] text-[var(--muted-foreground)]">Fecha Cierre</div>
+                  <div class="text-sm font-semibold text-[var(--foreground)] mt-0.5">${pi.closedDate ? fmtDate(pi.closedDate) : 'Abierta'}</div>
+                  <div class="mt-0.5">${etaMeta ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${etaMeta.cls}">${esc(etaMeta.text)}</span>` : '<span class="text-[11px] text-[var(--muted-foreground)]">Sin desviación</span>'}</div>
+                </div>
+                <div class="rounded-xl border border-[var(--border)] surface-subtle p-3">
+                  <div class="text-[11px] text-[var(--muted-foreground)]">Etapas / Monto</div>
+                  <div class="text-sm font-semibold tabular-nums text-[var(--foreground)] mt-0.5">${timeline.length} registro${timeline.length === 1 ? '' : 's'}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] tabular-nums mt-0.5">${usd(total, true)} (${pct}%)</div>
+                </div>
+              </div>
+
+              <!-- Timeline of Statuses & Stage Durations -->
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-xs font-semibold text-[var(--foreground)] uppercase tracking-wide">Historial de Estatus y Duración por Etapa</h3>
+                  <span class="text-[11px] text-[var(--muted-foreground)]">${timeline.length} hito${timeline.length === 1 ? '' : 's'}</span>
+                </div>
+
+                <div class="rounded-xl border border-[var(--border)] divide-y divide-[var(--border)] overflow-hidden">
+                  ${timeline.map((step, i) => {
+                    const barW = step.days !== null ? Math.max(8, Math.round((step.days / maxStageDays) * 100)) : 0;
+                    const durBadge = step.days !== null
+                      ? `${fmtDays(step.days)}${step.ongoing ? ' (actual)' : ''}`
+                      : (step.status === 'Recibida' ? 'Entrega final' : step.status === 'Cancelada' ? 'Cierre cancelado' : 'Último registro');
+                    return `
+                      <div class="p-3 sm:px-4 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-5 h-5 rounded-full text-[11px] font-semibold inline-flex items-center justify-center shrink-0 ${stClass(step.status)}">${i + 1}</span>
+                            <span class="px-2 py-0.5 rounded-md text-xs font-medium ${stClass(step.status)}">${esc(step.status)}</span>
+                            <span class="text-xs font-medium text-[var(--foreground)]">${fmtDate(step.date)}</span>
+                          </div>
+                          <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-xs font-semibold tabular-nums text-[var(--foreground)]">${durBadge}</span>
+                            ${timeline.length > 1 ? `
+                              <button type="button" data-del-hist="${step._idx}" title="Quitar registro" class="icon-btn icon-btn-danger px-1.5 py-0.5 rounded text-xs cursor-pointer">&times;</button>
+                            ` : ''}
+                          </div>
+                        </div>
+                        ${step.days !== null ? `
+                          <div class="pl-7 flex items-center gap-2">
+                            <div class="flex-1 h-1.5 rounded-full progress-track overflow-hidden">
+                              <div class="h-full rounded-full" style="width: ${barW}%; background-color: ${step.ongoing ? 'var(--primary)' : 'var(--success)'};"></div>
+                            </div>
+                          </div>
+                        ` : ''}
+                        ${step.note ? `<div class="pl-7 text-xs text-[var(--muted-foreground)]">${esc(step.note)}</div>` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Add Milestone / Status Event -->
+              <form id="hist-add-form" class="rounded-xl border border-[var(--border)] surface-subtle p-3.5 space-y-2.5">
+                <div class="text-xs font-semibold text-[var(--foreground)]">+ Registrar cambio de estatus o hito histórico</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select id="h-status" class="input-field px-2.5 py-1.5 rounded-lg text-xs">
+                    ${ALL_STATUSES.map(s => `<option value="${s}" ${pi.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                  <input id="h-date" type="date" required value="${todayISO()}" class="input-field px-2.5 py-1.5 rounded-lg text-xs" />
+                  <button type="submit" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Agregar al historial</button>
+                </div>
+                <input id="h-note" type="text" placeholder="Nota opcional (ej. Inspección aprobada, B/L recibido, entrega en bodega...)" class="input-field w-full px-3 py-1.5 rounded-lg text-xs" />
+              </form>
+
+              <!-- Historical Audit Snapshot (Other Data) -->
+              <div class="rounded-xl border border-[var(--border)] p-3.5 space-y-2 text-xs">
+                <div class="font-semibold text-[var(--foreground)]">Datos completos de la proforma</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
+                  <div><span class="text-[var(--muted-foreground)] block">Condiciones</span><strong class="text-[var(--foreground)]">${esc(pi.paymentTerms)}</strong></div>
+                  <div><span class="text-[var(--muted-foreground)] block">Límite de Balance</span><strong class="text-[var(--foreground)]">${fmtDate(pi.balanceDueDate)}</strong></div>
+                  <div><span class="text-[var(--muted-foreground)] block">Flete / Otros</span><strong class="text-[var(--foreground)] tabular-nums">${usd(pi.freight || 0)}</strong></div>
+                  <div><span class="text-[var(--muted-foreground)] block">SKUs / Unidades</span><strong class="text-[var(--foreground)] tabular-nums">${(pi.items || []).length} SKUs · ${totalUnits.toLocaleString('en-US')} uds</strong></div>
+                  <div><span class="text-[var(--muted-foreground)] block">Pagado</span><strong style="color: var(--success);" class="tabular-nums">${usd(paid)} (${pct}%)</strong></div>
+                  <div><span class="text-[var(--muted-foreground)] block">Balance</span><strong class="text-[var(--foreground)] tabular-nums">${usd(bal)}</strong></div>
+                </div>
+                ${pi.notes ? `<div class="pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Observaciones:</strong> ${esc(pi.notes)}</div>` : ''}
+              </div>
+            </div>
+          `;
+
+          body.querySelectorAll('[data-del-hist]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.getAttribute('data-del-hist'));
+              if ((pi.statusHistory || []).length <= 1) return;
+              pi.statusHistory.splice(idx, 1);
+              const sorted = computeStageTimeline(pi);
+              const last = sorted[sorted.length - 1];
+              if (last) pi.status = last.status;
+              saveData();
+              renderAll();
+              renderDetailOrDocSheet();
+              toast('Registro del historial eliminado');
+            });
+          });
+
+          document.getElementById('hist-add-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const st = document.getElementById('h-status').value;
+            const dt = document.getElementById('h-date').value || todayISO();
+            const nt = document.getElementById('h-note').value.trim();
+            if (!Array.isArray(pi.statusHistory)) pi.statusHistory = [];
+            pi.statusHistory.push({ status: st, date: dt, note: nt });
+            const sorted = computeStageTimeline(pi);
+            const newest = sorted[sorted.length - 1];
+            if (newest) {
+              pi.status = newest.status;
+              if (isClosedStatus(newest.status)) pi.closedDate = newest.date;
+            }
+            saveData();
+            renderAll();
+            renderDetailOrDocSheet();
+            toast(`Hito "${st}" registrado en historial`);
+          });
+
+          footer.innerHTML = `
+            <button id="sh-hist-back" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">&larr; Detalle</button>
+            <div class="flex items-center gap-2">
+              <button id="sh-hist-archive" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">${hist ? 'Reactivar en Activas' : 'Mover al Histórico'}</button>
+              <button id="sh-hist-edit" type="button" class="btn-primary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer">Editar</button>
+            </div>
+          `;
+          document.getElementById('sh-hist-back').addEventListener('click', () => {
+            state.sheetMode = 'detail';
+            renderDetailOrDocSheet();
+          });
+          document.getElementById('sh-hist-archive').addEventListener('click', () => toggleArchiveProforma(pi.id));
+          document.getElementById('sh-hist-edit').addEventListener('click', () => openSheet('form', pi.id));
 
         } else {
           const hasAtt = Boolean(pi.attachment && pi.attachment.dataUrl);
@@ -1395,6 +2114,7 @@
                   <div class="text-left sm:text-right text-xs space-y-0.5">
                     <div class="font-mono text-sm font-bold text-[var(--foreground)]">${esc(pi.number)}</div>
                     <div class="text-[var(--muted-foreground)]">Fecha: ${fmtDate(pi.date)}</div>
+                    ${pi.closedDate ? `<div class="text-[var(--muted-foreground)]">Cierre: ${fmtDate(pi.closedDate)} (${fmtDays(dur)})</div>` : ''}
                     <div class="text-[var(--muted-foreground)]">Comprador: ${esc(pi.buyer)}</div>
                   </div>
                 </div>
@@ -1499,12 +2219,11 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               <div>
                 <label class="block text-xs font-medium mb-1">Estatus PI</label>
                 <select id="f-status" class="input-field w-full px-2.5 py-2 sm:py-1.5 rounded-lg text-xs">
-                  ${['Pendiente','Aprobada','En producción','Lista p/ embarque','En tránsito','Recibida']
-                    .map(s => `<option value="${s}" ${(pi?.status || 'Pendiente') === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  ${ALL_STATUSES.map(s => `<option value="${s}" ${(pi?.status || 'Pendiente') === s ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
               </div>
               <div>
@@ -1516,11 +2235,15 @@
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Fecha Emisión</label>
-                <input id="f-date" type="date" value="${esc(pi?.date || new Date().toISOString().slice(0, 10))}" class="input-field w-full px-2 py-2 sm:py-1.5 rounded-lg text-xs" />
+                <input id="f-date" type="date" value="${esc(pi?.date || todayISO())}" class="input-field w-full px-2 py-2 sm:py-1.5 rounded-lg text-xs" />
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">ETA Estimada</label>
                 <input id="f-eta" type="date" value="${esc(pi?.eta || '')}" class="input-field w-full px-2 py-2 sm:py-1.5 rounded-lg text-xs" />
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-xs font-medium mb-1">Fecha Cierre</label>
+                <input id="f-closed-date" type="date" value="${esc(pi?.closedDate || '')}" title="Fecha real de recepción o cierre (para cálculo de duración)" class="input-field w-full px-2 py-2 sm:py-1.5 rounded-lg text-xs" />
               </div>
             </div>
 
@@ -1597,6 +2320,13 @@
           <button id="f-cancel" type="button" class="btn-ghost px-4 py-2 rounded-lg text-xs font-medium cursor-pointer">Cancelar</button>
           <button id="f-submit" type="submit" form="pi-form" class="btn-primary px-5 py-2 rounded-lg text-xs font-medium cursor-pointer">Guardar</button>
         `;
+
+        document.getElementById('f-status').addEventListener('change', (e) => {
+          const closedInput = document.getElementById('f-closed-date');
+          if (isClosedStatus(e.target.value) && !closedInput.value) {
+            closedInput.value = todayISO();
+          }
+        });
 
         const itemsList = document.getElementById('f-items-list');
         function recalc() {
@@ -1691,16 +2421,42 @@
           const buyer = document.getElementById('f-buyer').value.trim();
           if (buyer && !state.buyers.includes(buyer)) state.buyers.push(buyer);
 
+          const newStatus = document.getElementById('f-status').value;
+          const newDate = document.getElementById('f-date').value || todayISO();
+          let newClosedDate = document.getElementById('f-closed-date').value;
+          if (isClosedStatus(newStatus) && !newClosedDate) newClosedDate = todayISO();
+
+          let statusHistory = pi && Array.isArray(pi.statusHistory)
+            ? pi.statusHistory.map(h => ({ ...h }))
+            : [{ status: newStatus, date: newDate, note: 'Proforma registrada' }];
+
+          if (pi) {
+            if (pi.status !== newStatus) {
+              statusHistory.push({
+                status: newStatus,
+                date: isClosedStatus(newStatus) ? (newClosedDate || todayISO()) : todayISO(),
+                note: 'Actualizado al editar proforma'
+              });
+            }
+          } else if (isClosedStatus(newStatus) && newClosedDate && newClosedDate !== newDate) {
+            statusHistory = [
+              { status: 'Pendiente', date: newDate, note: 'Proforma emitida' },
+              { status: newStatus, date: newClosedDate, note: 'Registro histórico de cierre' }
+            ];
+          }
+
           const rec = {
             id: pi ? pi.id : `pi-${Date.now()}`,
             number: document.getElementById('f-number').value.trim(),
-            date: document.getElementById('f-date').value,
+            date: newDate,
             eta: document.getElementById('f-eta').value,
+            closedDate: newClosedDate,
+            archived: pi ? Boolean(pi.archived) : false,
             buyer,
             supplier: document.getElementById('f-supplier').value.trim(),
             origin: document.getElementById('f-origin').value.trim(),
             incoterm: document.getElementById('f-incoterm').value,
-            status: document.getElementById('f-status').value,
+            status: newStatus,
             paymentStatus: document.getElementById('f-pay-status').value,
             paymentTerms: document.getElementById('f-terms').value.trim(),
             depositPaid: Number(document.getElementById('f-deposit').value) || 0,
@@ -1708,6 +2464,7 @@
             freight: Number(document.getElementById('f-freight').value) || 0,
             notes: document.getElementById('f-notes').value.trim(),
             attachment: state.pendingFile ? { ...state.pendingFile } : null,
+            statusHistory,
             items
           };
 
@@ -1763,6 +2520,14 @@
         document.getElementById('btn-theme-desktop').addEventListener('click', toggleTheme);
         document.getElementById('btn-export-pdf').addEventListener('click', generateSummaryPDF);
 
+        // View Switcher (Activas / Histórico / Todas)
+        document.getElementById('view-tabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-view]');
+          if (!btn) return;
+          state.view = btn.getAttribute('data-view');
+          renderAll();
+        });
+
         window.addEventListener('themechange', () => {
           if (!state.theme) applyTheme();
         });
@@ -1806,22 +2571,36 @@
           state.buyers = [...DEFAULT_BUYERS];
           saveData();
           renderAll();
-          toast('Ejemplos restaurados');
+          toast('Ejemplos restaurados (activas e histórico)');
         });
 
-        // CSV Export
+        // CSV Export (includes historical & duration fields)
         document.getElementById('btn-export-csv').addEventListener('click', () => {
-          const headers = ['Nº Proforma','Comprador','Proveedor','Estatus PI','Estatus Pago','Condiciones','SKUs','Total USD','Depósito USD','Balance USD','Fecha','ETA'];
-          const rows = getFiltered().map(pi => [
-            pi.number, pi.buyer, pi.supplier, pi.status, pi.paymentStatus, pi.paymentTerms,
-            (pi.items || []).map(i => `${i.sku} (${i.qty})`).join(' | '),
-            calcTotal(pi).toFixed(2), (Number(pi.depositPaid) || 0).toFixed(2), calcBalance(pi).toFixed(2),
-            pi.date || '', pi.eta || ''
-          ]);
+          const headers = [
+            'Nº Proforma','Comprador','Proveedor','País','Incoterm','Estatus PI','Estatus Pago',
+            'Condiciones','SKUs','Total USD','Depósito USD','Balance USD','Fecha Emisión','ETA',
+            'Fecha Cierre','Duración (días)','Desviación vs ETA (días)','Historial de Estatus'
+          ];
+          const rows = getFiltered().map(pi => {
+            const dur = calcDurationDays(pi);
+            const etaD = calcEtaDelta(pi);
+            const histStr = computeStageTimeline(pi)
+              .map(s => `${s.status} (${s.date}${s.days !== null ? ', ' + s.days + 'd' : ''})`)
+              .join(' -> ');
+            return [
+              pi.number, pi.buyer, pi.supplier, pi.origin || '', pi.incoterm || 'FOB',
+              pi.status, pi.paymentStatus, pi.paymentTerms,
+              (pi.items || []).map(i => `${i.sku} (${i.qty})`).join(' | '),
+              calcTotal(pi).toFixed(2), (Number(pi.depositPaid) || 0).toFixed(2), calcBalance(pi).toFixed(2),
+              pi.date || '', pi.eta || '', pi.closedDate || '',
+              dur !== null ? String(dur) : '', etaD !== null ? String(etaD) : '', histStr
+            ];
+          });
           const csv = [headers, ...rows].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
           const a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
-          a.download = `proformas_${new Date().toISOString().slice(0, 10)}.csv`;
+          const prefix = state.view === 'history' ? 'historico_proformas' : 'proformas';
+          a.download = `${prefix}_${todayISO()}.csv`;
           a.click();
           toast('CSV exportado');
         });
@@ -1915,7 +2694,9 @@
             const act = actBtn.getAttribute('data-action');
             const id = actBtn.getAttribute('data-id');
             if (act === 'doc') openSheet('doc', id);
+            else if (act === 'history') openSheet('history', id);
             else if (act === 'edit') openSheet('form', id);
+            else if (act === 'archive') toggleArchiveProforma(id);
             else if (act === 'delete') {
               if (actBtn.dataset.armed !== '1') {
                 actBtn.dataset.armed = '1';
@@ -1950,6 +2731,10 @@
         document.getElementById('sheet-backdrop').addEventListener('click', closeSheet);
         document.getElementById('tab-detail').addEventListener('click', () => {
           state.sheetMode = 'detail';
+          renderDetailOrDocSheet();
+        });
+        document.getElementById('tab-history').addEventListener('click', () => {
+          state.sheetMode = 'history';
           renderDetailOrDocSheet();
         });
         document.getElementById('tab-doc').addEventListener('click', () => {
