@@ -221,6 +221,12 @@
 
       <!-- Secondary actions (compact scrollable row on mobile, inline on desktop) -->
       <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+        <button id="btn-sync" type="button" title="Sincronización compartida en equipo"
+          class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0">
+          <span id="sync-dot" class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--muted-foreground);"></span>
+          <span id="sync-label">Local</span>
+        </button>
+
         <button id="btn-export-pdf" type="button"
           class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -445,6 +451,164 @@
     </aside>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- TEAM UNLOCK OVERLAY (Shared PIN / Key Access)                         -->
+  <!-- ===================================================================== -->
+  <div id="lock-overlay" class="hidden fixed inset-0 z-50 backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="w-full max-w-sm bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <img src="./icon.svg" alt="ProformaFlow" class="w-10 h-10 rounded-xl shrink-0" />
+        <div class="min-w-0">
+          <h2 id="lock-title" class="text-base font-semibold text-[var(--foreground)]">Acceso de Equipo</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Sincronización en vivo · ProformaFlow</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-[var(--muted-foreground)]">
+        Ingresa la clave compartida del equipo para ver y editar las mismas proformas en tiempo real.
+      </p>
+
+      <form id="lock-form" class="space-y-3">
+        <div>
+          <label for="lock-user" class="block text-xs font-medium mb-1">Tu nombre (opcional)</label>
+          <input id="lock-user" type="text" autocomplete="name" placeholder="Ej. María González"
+            class="input-field w-full px-3 py-2 rounded-lg text-xs" />
+        </div>
+        <div>
+          <label for="lock-pin" class="block text-xs font-medium mb-1">Clave / PIN del equipo *</label>
+          <input id="lock-pin" type="password" required minlength="4" autocomplete="current-password" placeholder="Ingresa la clave compartida"
+            class="input-field w-full px-3 py-2 rounded-lg text-xs" />
+        </div>
+
+        <div id="lock-error" class="hidden text-xs px-3 py-2 rounded-lg badge-error"></div>
+
+        <button id="lock-submit" type="submit" class="btn-primary w-full py-2.5 rounded-lg text-xs font-semibold cursor-pointer">
+          Entrar y sincronizar
+        </button>
+
+        <button id="lock-init-new" type="button" class="hidden btn-ghost w-full py-2 rounded-lg text-xs font-medium cursor-pointer">
+          Crear espacio nuevo con esta clave
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between text-xs">
+        <button id="lock-open-config" type="button" class="cursor-pointer bg-transparent border-0 p-0 font-medium" style="color: var(--primary);">
+          Configurar Firebase
+        </button>
+        <button id="lock-use-local" type="button" class="cursor-pointer bg-transparent border-0 p-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          Usar modo local
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE REAL-TIME SYNC CONFIG & TEAM SHARING MODAL                   -->
+  <!-- ===================================================================== -->
+  <div id="sync-overlay" class="hidden fixed inset-0 z-50 backdrop flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="w-full max-w-lg max-h-[92dvh] bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h2 id="sync-modal-title" class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Sincronización en Equipo (Firebase)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Todos ven y editan las mismas proformas al instante</p>
+        </div>
+        <button id="btn-close-sync" type="button" aria-label="Cerrar" class="icon-btn p-2 rounded-lg cursor-pointer shrink-0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <!-- Live status card -->
+        <div id="sync-status-card" class="rounded-xl border border-[var(--border)] surface-subtle p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span id="sync-modal-dot" class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--muted-foreground);"></span>
+              <span id="sync-modal-state" class="text-xs font-semibold text-[var(--foreground)]">Modo local (solo este dispositivo)</span>
+            </div>
+            <span id="sync-modal-time" class="text-[11px] text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="sync-connected-actions" class="hidden flex flex-wrap items-center gap-2 pt-1">
+            <button id="btn-copy-team-link" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              Copiar enlace para el equipo
+            </button>
+            <button id="btn-force-sync" type="button" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              Sincronizar ahora
+            </button>
+            <button id="btn-lock-session" type="button" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              Bloquear sesión
+            </button>
+            <button id="btn-disconnect-sync" type="button" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="color: var(--error);">
+              Desconectar
+            </button>
+          </div>
+        </div>
+
+        <!-- Config form -->
+        <form id="sync-form" class="space-y-3">
+          <div>
+            <label for="sync-db-url" class="block text-xs font-medium mb-1">URL de Firebase Realtime Database *</label>
+            <input id="sync-db-url" type="url" required placeholder="https://tu-proyecto-default-rtdb.firebaseio.com"
+              class="input-field w-full px-3 py-2 rounded-lg text-xs font-mono" />
+            <p class="text-[11px] text-[var(--muted-foreground)] mt-1">Se obtiene gratis en Firebase → Realtime Database.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sync-pin" class="block text-xs font-medium mb-1">Clave / PIN del equipo *</label>
+              <input id="sync-pin" type="password" required minlength="4" placeholder="Mínimo 4 caracteres"
+                class="input-field w-full px-3 py-2 rounded-lg text-xs" />
+            </div>
+            <div>
+              <label for="sync-user" class="block text-xs font-medium mb-1">Tu nombre (opcional)</label>
+              <input id="sync-user" type="text" placeholder="Ej. Carlos Mendoza"
+                class="input-field w-full px-3 py-2 rounded-lg text-xs" />
+            </div>
+          </div>
+
+          <div id="sync-form-error" class="hidden text-xs px-3 py-2 rounded-lg badge-error"></div>
+
+          <button id="sync-submit" type="submit" class="btn-primary w-full py-2.5 rounded-lg text-xs font-semibold cursor-pointer">
+            Conectar y sincronizar en tiempo real
+          </button>
+        </form>
+
+        <!-- Quick 2-minute Firebase Setup Guide -->
+        <details id="sync-guide" class="rounded-xl border border-[var(--border)] p-3.5 text-xs space-y-2.5">
+          <summary class="font-semibold text-[var(--foreground)] cursor-pointer select-none">
+            ¿Cómo crear tu base gratis en Firebase? (2 minutos)
+          </summary>
+          <ol class="list-decimal pl-4 space-y-1.5 text-[var(--muted-foreground)] pt-2">
+            <li>Entra a <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" class="underline font-medium" style="color: var(--primary);">console.firebase.google.com</a> y crea un proyecto (plan gratuito <strong>Spark</strong>).</li>
+            <li>En el menú izquierdo abre <strong>Compilación → Realtime Database → Crear base de datos</strong> (elige cualquier región y modo bloqueado).</li>
+            <li>Abre la pestaña <strong>Reglas</strong>, reemplaza el contenido por estas reglas y pulsa <strong>Publicar</strong>:</li>
+          </ol>
+          <div class="relative">
+            <pre id="fb-rules-code" class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[11px] font-mono overflow-x-auto text-[var(--foreground)]">{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "workspaces": {
+      "$roomHash": {
+        ".read": "$roomHash.length == 64",
+        ".write": "$roomHash.length == 64"
+      }
+    }
+  }
+}</pre>
+            <button id="btn-copy-rules" type="button" class="btn-ghost px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer mt-1.5">
+              Copiar reglas de seguridad
+            </button>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            <strong>4.</strong> En la pestaña <strong>Datos</strong>, copia la URL superior (termina en <code>.firebaseio.com</code> o <code>.firebasedatabase.app</code>), pégala arriba, define una clave de equipo y pulsa <strong>Conectar</strong>. Luego usa <strong>Copiar enlace para el equipo</strong> para compartirlo por WhatsApp o correo.
+          </p>
+        </details>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 z-50 px-3.5 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs font-medium text-[var(--foreground)] flex items-center gap-2">
     <span id="toast-dot" class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--success);"></span>
@@ -458,6 +622,9 @@
       const STORAGE_KEY = 'proformaflow_v1_data';
       const BUYERS_KEY = 'proformaflow_v1_buyers';
       const THEME_KEY = 'proformaflow_v1_theme';
+      const SYNC_CFG_KEY = 'proformaflow_v1_sync_cfg';
+      // Si deseas fijar la base de datos para todo el equipo sin usar ?db=..., pega aquí tu URL de Firebase RTDB:
+      const DEFAULT_FIREBASE_DB_URL = '';
 
       const DEFAULT_BUYERS = ['María González', 'Carlos Mendoza', 'Sofía Herrera', 'Diego Ramírez'];
       const ALL_STATUSES = ['Pendiente', 'Aprobada', 'En producción', 'Lista p/ embarque', 'En tránsito', 'Recibida', 'Cancelada'];
@@ -936,6 +1103,591 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
             localStorage.setItem(BUYERS_KEY, JSON.stringify(state.buyers));
           } catch {}
+        }
+      }
+
+      // =====================================================================
+      // FIREBASE REAL-TIME CLOUD SYNC & TEAM PIN LOCK
+      // =====================================================================
+      const syncState = {
+        dbUrl: '',
+        roomHash: '',
+        userName: '',
+        status: 'local', // 'local' | 'connecting' | 'live' | 'error'
+        lastSyncAt: null,
+        eventSource: null,
+        reconnectTimer: null,
+        pendingWrites: 0
+      };
+
+      async function sha256Hex(str) {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        // Pure-JS SHA-256 fallback (for non-HTTPS local file previews)
+        const bytes = new TextEncoder().encode(str);
+        const K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        const bitLen = bytes.length * 8;
+        const padLen = ((bytes.length + 9 + 63) & ~63);
+        const msg = new Uint8Array(padLen);
+        msg.set(bytes);
+        msg[bytes.length] = 0x80;
+        const dv = new DataView(msg.buffer);
+        dv.setUint32(padLen - 4, bitLen >>> 0, false);
+        dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+        const W = new Uint32Array(64);
+        const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+        for (let off = 0; off < padLen; off += 64) {
+          for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);
+            const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);
+            W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+          }
+          let [a,b,c,d,e,f,g,h] = H;
+          for (let i = 0; i < 64; i++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+          H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+        }
+        return H.map(x => x.toString(16).padStart(8, '0')).join('');
+      }
+
+      function normalizeDbUrl(raw) {
+        const s = String(raw || '').trim().replace(/\/+$/, '');
+        if (!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(s)) return '';
+        return s;
+      }
+
+      function fbKey(id) {
+        return String(id || '').replace(/[.#$\[\]\/]/g, '_');
+      }
+
+      function toArray(val) {
+        if (Array.isArray(val)) return val.filter(Boolean);
+        if (val && typeof val === 'object') return Object.values(val).filter(Boolean);
+        return [];
+      }
+
+      function serializeForCloud(pi) {
+        const copy = { ...pi };
+        if (copy.attachment?.dataUrl && copy.attachment.dataUrl.length > 2500000) {
+          copy.attachment = { ...copy.attachment, dataUrl: null };
+        }
+        return copy;
+      }
+
+      function proformasToMap(list) {
+        const map = {};
+        (list || []).forEach(pi => {
+          if (pi && pi.id) map[fbKey(pi.id)] = serializeForCloud(pi);
+        });
+        return map;
+      }
+
+      function normalizeRemoteProforma(raw, fallbackId = '') {
+        const obj = { ...raw };
+        if (!obj.id && fallbackId) obj.id = fallbackId;
+        obj.items = toArray(obj.items);
+        obj.statusHistory = toArray(obj.statusHistory);
+        return normalizeProforma(obj);
+      }
+
+      function mapToProformas(raw) {
+        if (!raw) return [];
+        if (Array.isArray(raw)) return raw.filter(Boolean).map(p => normalizeRemoteProforma(p));
+        return Object.entries(raw)
+          .filter(([, v]) => v && typeof v === 'object')
+          .map(([k, v]) => normalizeRemoteProforma(v, k));
+      }
+
+      function tagUser(note) {
+        const u = (syncState.userName || '').trim();
+        if (!u) return note;
+        return note ? `${note} · por ${u}` : `Actualizado por ${u}`;
+      }
+
+      function isCloudActive() {
+        return Boolean(syncState.dbUrl && syncState.roomHash && (syncState.status === 'live' || syncState.status === 'connecting' || syncState.status === 'error'));
+      }
+
+      function workspaceUrl(subPath = '') {
+        return `${syncState.dbUrl}/workspaces/${syncState.roomHash}${subPath}.json`;
+      }
+
+      function loadSyncCfg() {
+        try {
+          const raw = localStorage.getItem(SYNC_CFG_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch { return {}; }
+      }
+
+      function saveSyncCfg(patch) {
+        try {
+          const cur = loadSyncCfg();
+          localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ ...cur, ...patch }));
+        } catch {}
+      }
+
+      function getConfiguredDbUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const fromParam = normalizeDbUrl(params.get('db'));
+        if (fromParam) {
+          saveSyncCfg({ dbUrl: fromParam });
+          return fromParam;
+        }
+        const saved = normalizeDbUrl(loadSyncCfg().dbUrl);
+        if (saved) return saved;
+        return normalizeDbUrl(DEFAULT_FIREBASE_DB_URL);
+      }
+
+      function updateSyncUI() {
+        const dot = document.getElementById('sync-dot');
+        const lbl = document.getElementById('sync-label');
+        const mDot = document.getElementById('sync-modal-dot');
+        const mState = document.getElementById('sync-modal-state');
+        const mTime = document.getElementById('sync-modal-time');
+        const mActs = document.getElementById('sync-connected-actions');
+
+        const map = {
+          local:      { color: 'var(--muted-foreground)', short: 'Local',         full: 'Modo local (solo este dispositivo)' },
+          connecting: { color: 'var(--warning)',          short: 'Conectando...', full: 'Conectando con Firebase...' },
+          live:       { color: 'var(--success)',          short: 'En vivo',       full: syncState.userName ? `En vivo · ${syncState.userName}` : 'Conectado en tiempo real' },
+          error:      { color: 'var(--error)',            short: 'Sin conexión',  full: 'Sin conexión · reintentando automáticamente' }
+        };
+        const info = map[syncState.status] || map.local;
+
+        if (dot) dot.style.backgroundColor = info.color;
+        if (lbl) lbl.textContent = info.short;
+        if (mDot) mDot.style.backgroundColor = info.color;
+        if (mState) mState.textContent = info.full;
+        if (mTime) {
+          mTime.textContent = syncState.lastSyncAt
+            ? `Última sync: ${syncState.lastSyncAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+            : '';
+        }
+        if (mActs) mActs.classList.toggle('hidden', !syncState.roomHash || syncState.status === 'local');
+      }
+
+      function closeEventStream() {
+        clearTimeout(syncState.reconnectTimer);
+        syncState.reconnectTimer = null;
+        if (syncState.eventSource) {
+          try { syncState.eventSource.close(); } catch {}
+          syncState.eventSource = null;
+        }
+      }
+
+      function refreshOpenSheetIfViewing() {
+        if (state.sheetMode && state.sheetMode !== 'form' && state.activeId) {
+          renderDetailOrDocSheet();
+        }
+      }
+
+      function applyRemoteSnapshot(data) {
+        if (!data || typeof data !== 'object') return;
+        state.proformas = mapToProformas(data.proformas);
+        const remoteBuyers = toArray(data.buyers);
+        if (remoteBuyers.length > 0 || data.buyers !== undefined) {
+          state.buyers = remoteBuyers;
+        }
+        syncState.lastSyncAt = new Date();
+        saveData();
+        renderAll();
+        refreshOpenSheetIfViewing();
+        updateSyncUI();
+      }
+
+      function applyRemotePut(path, data) {
+        syncState.lastSyncAt = new Date();
+        if (path === '/' || path === '') {
+          if (data && typeof data === 'object') {
+            applyRemoteSnapshot(data);
+          }
+          return;
+        }
+        if (path === '/proformas') {
+          state.proformas = mapToProformas(data);
+          saveData();
+          renderAll();
+          refreshOpenSheetIfViewing();
+          updateSyncUI();
+          return;
+        }
+        if (path.startsWith('/proformas/')) {
+          const rest = path.slice('/proformas/'.length).split('/').filter(Boolean);
+          const key = rest[0];
+          if (!key) return;
+          if (rest.length > 1) {
+            // Nested field change: pull full proforma cleanly
+            fetch(workspaceUrl(`/proformas/${encodeURIComponent(key)}`))
+              .then(r => r.ok ? r.json() : null)
+              .then(doc => {
+                if (doc) applyRemotePut(`/proformas/${key}`, doc);
+              }).catch(() => {});
+            return;
+          }
+          if (data === null) {
+            state.proformas = state.proformas.filter(p => fbKey(p.id) !== key);
+            if (state.activeId && fbKey(state.activeId) === key) closeSheet();
+          } else if (typeof data === 'object') {
+            const norm = normalizeRemoteProforma(data, key);
+            const idx = state.proformas.findIndex(p => fbKey(p.id) === key || p.id === norm.id);
+            if (idx >= 0) state.proformas[idx] = norm;
+            else state.proformas.unshift(norm);
+          }
+          saveData();
+          renderAll();
+          refreshOpenSheetIfViewing();
+          updateSyncUI();
+          return;
+        }
+        if (path === '/buyers') {
+          state.buyers = toArray(data);
+          saveData();
+          renderAll();
+          updateSyncUI();
+        }
+      }
+
+      function applyRemotePatch(path, data) {
+        if (!data || typeof data !== 'object') return;
+        const base = path === '/' ? '' : path;
+        Object.entries(data).forEach(([k, v]) => {
+          applyRemotePut(`${base}/${k}`, v);
+        });
+      }
+
+      function openEventStream() {
+        closeEventStream();
+        if (!syncState.dbUrl || !syncState.roomHash) return;
+        if (typeof EventSource === 'undefined') {
+          syncState.status = 'live';
+          updateSyncUI();
+          return;
+        }
+
+        const es = new EventSource(workspaceUrl());
+        syncState.eventSource = es;
+
+        es.addEventListener('open', () => {
+          syncState.status = 'live';
+          updateSyncUI();
+        });
+
+        es.addEventListener('put', (e) => {
+          try {
+            const payload = JSON.parse(e.data);
+            syncState.status = 'live';
+            applyRemotePut(payload.path, payload.data);
+          } catch {}
+        });
+
+        es.addEventListener('patch', (e) => {
+          try {
+            const payload = JSON.parse(e.data);
+            syncState.status = 'live';
+            applyRemotePatch(payload.path, payload.data);
+          } catch {}
+        });
+
+        es.addEventListener('cancel', () => {
+          closeEventStream();
+          syncState.status = 'error';
+          updateSyncUI();
+          toast('Acceso revocado por Firebase. Revisa las reglas de seguridad.', 'error');
+        });
+
+        es.onerror = () => {
+          if (syncState.eventSource !== es) return;
+          closeEventStream();
+          syncState.status = 'error';
+          updateSyncUI();
+          syncState.reconnectTimer = setTimeout(() => {
+            if (syncState.dbUrl && syncState.roomHash && navigator.onLine !== false) {
+              openEventStream();
+            }
+          }, 4000);
+        };
+      }
+
+      async function cloudFetch(url, options = {}) {
+        const res = await fetch(url, options);
+        if (res.status === 401 || res.status === 403) {
+          const err = new Error('PERMISSION_DENIED');
+          err.code = 'PERMISSION_DENIED';
+          throw err;
+        }
+        if (!res.ok) {
+          const err = new Error(`HTTP_${res.status}`);
+          err.code = `HTTP_${res.status}`;
+          throw err;
+        }
+        return res.json();
+      }
+
+      async function connectCloud({ dbUrl, pin, roomHash, userName, allowInit = false }) {
+        const cleanUrl = normalizeDbUrl(dbUrl);
+        if (!cleanUrl) {
+          const err = new Error('URL inválida. Debe terminar en .firebaseio.com o .firebasedatabase.app');
+          err.code = 'INVALID_URL';
+          throw err;
+        }
+        const hash = roomHash || await sha256Hex('proformaflow:v1:' + String(pin || '').trim());
+        syncState.status = 'connecting';
+        updateSyncUI();
+
+        const testUrl = `${cleanUrl}/workspaces/${hash}.json`;
+        let remoteData;
+        try {
+          remoteData = await cloudFetch(testUrl);
+        } catch (err) {
+          syncState.status = syncState.roomHash ? 'error' : 'local';
+          updateSyncUI();
+          throw err;
+        }
+
+        if (remoteData === null) {
+          if (!allowInit) {
+            syncState.status = 'local';
+            updateSyncUI();
+            const err = new Error('ROOM_NOT_FOUND');
+            err.code = 'ROOM_NOT_FOUND';
+            throw err;
+          }
+          // Initialize brand-new shared workspace with current local data
+          const initialPayload = {
+            initialized: true,
+            updatedAt: new Date().toISOString(),
+            updatedBy: (userName || '').trim(),
+            buyers: state.buyers,
+            proformas: proformasToMap(state.proformas)
+          };
+          await cloudFetch(testUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(initialPayload)
+          });
+          remoteData = initialPayload;
+        }
+
+        syncState.dbUrl = cleanUrl;
+        syncState.roomHash = hash;
+        syncState.userName = (userName || '').trim();
+        syncState.status = 'live';
+        syncState.lastSyncAt = new Date();
+        saveSyncCfg({ dbUrl: cleanUrl, roomHash: hash, userName: syncState.userName });
+
+        applyRemoteSnapshot(remoteData);
+        openEventStream();
+        updateSyncUI();
+        return { initializedNew: allowInit && !remoteData?.proformas };
+      }
+
+      async function syncUpsertProforma(pi) {
+        saveData();
+        if (!isCloudActive()) return;
+        syncState.pendingWrites++;
+        try {
+          await cloudFetch(workspaceUrl(`/proformas/${encodeURIComponent(fbKey(pi.id))}`), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(serializeForCloud(pi))
+          });
+          syncState.lastSyncAt = new Date();
+          if (syncState.status !== 'live') syncState.status = 'live';
+        } catch {
+          syncState.status = 'error';
+          toast('Guardado localmente; error al subir a Firebase', 'warning');
+        } finally {
+          syncState.pendingWrites = Math.max(0, syncState.pendingWrites - 1);
+          updateSyncUI();
+        }
+      }
+
+      async function syncDeleteProforma(id) {
+        saveData();
+        if (!isCloudActive()) return;
+        syncState.pendingWrites++;
+        try {
+          await cloudFetch(workspaceUrl(`/proformas/${encodeURIComponent(fbKey(id))}`), { method: 'DELETE' });
+          syncState.lastSyncAt = new Date();
+          if (syncState.status !== 'live') syncState.status = 'live';
+        } catch {
+          syncState.status = 'error';
+          toast('Borrado localmente; error al sincronizar con Firebase', 'warning');
+        } finally {
+          syncState.pendingWrites = Math.max(0, syncState.pendingWrites - 1);
+          updateSyncUI();
+        }
+      }
+
+      async function syncBuyers() {
+        saveData();
+        if (!isCloudActive()) return;
+        try {
+          await cloudFetch(workspaceUrl('/buyers'), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state.buyers)
+          });
+          syncState.lastSyncAt = new Date();
+        } catch {
+          syncState.status = 'error';
+        } finally {
+          updateSyncUI();
+        }
+      }
+
+      async function syncPushFullState() {
+        saveData();
+        if (!isCloudActive()) return;
+        try {
+          await cloudFetch(workspaceUrl(), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              initialized: true,
+              updatedAt: new Date().toISOString(),
+              updatedBy: syncState.userName || '',
+              buyers: state.buyers,
+              proformas: proformasToMap(state.proformas)
+            })
+          });
+          syncState.lastSyncAt = new Date();
+          syncState.status = 'live';
+        } catch {
+          syncState.status = 'error';
+          toast('Error al sincronizar lista completa con Firebase', 'warning');
+        } finally {
+          updateSyncUI();
+        }
+      }
+
+      async function forcePullNow() {
+        if (!syncState.dbUrl || !syncState.roomHash) return;
+        syncState.status = 'connecting';
+        updateSyncUI();
+        try {
+          const data = await cloudFetch(workspaceUrl());
+          syncState.status = 'live';
+          if (data) applyRemoteSnapshot(data);
+          openEventStream();
+          toast('Datos sincronizados con el equipo');
+        } catch {
+          syncState.status = 'error';
+          updateSyncUI();
+          toast('No se pudo sincronizar ahora', 'error');
+        }
+      }
+
+      function disconnectCloud(keepDbUrl = false) {
+        closeEventStream();
+        const prevDb = syncState.dbUrl;
+        syncState.roomHash = '';
+        syncState.status = 'local';
+        syncState.lastSyncAt = null;
+        if (!keepDbUrl) {
+          syncState.dbUrl = '';
+          saveSyncCfg({ dbUrl: '', roomHash: '' });
+        } else {
+          saveSyncCfg({ dbUrl: prevDb, roomHash: '' });
+        }
+        updateSyncUI();
+      }
+
+      function describeSyncError(err) {
+        if (err?.code === 'INVALID_URL') return err.message;
+        if (err?.code === 'PERMISSION_DENIED') {
+          return 'Permiso denegado por Firebase. Abre la guía abajo, copia las Reglas de Seguridad y publícalas en Realtime Database → Reglas.';
+        }
+        if (err?.code === 'ROOM_NOT_FOUND') {
+          return 'Clave incorrecta o espacio aún no creado. Verifica la clave con tu equipo.';
+        }
+        return 'No se pudo conectar con Firebase. Verifica la URL y tu conexión a internet.';
+      }
+
+      function openLockOverlay() {
+        const cfg = loadSyncCfg();
+        document.getElementById('lock-user').value = syncState.userName || cfg.userName || '';
+        document.getElementById('lock-pin').value = '';
+        document.getElementById('lock-error').classList.add('hidden');
+        document.getElementById('lock-init-new').classList.add('hidden');
+        document.getElementById('lock-overlay').classList.remove('hidden');
+        setTimeout(() => document.getElementById('lock-pin').focus(), 50);
+      }
+
+      function closeLockOverlay() {
+        document.getElementById('lock-overlay').classList.add('hidden');
+      }
+
+      function openSyncModal() {
+        const cfg = loadSyncCfg();
+        document.getElementById('sync-db-url').value = syncState.dbUrl || getConfiguredDbUrl() || '';
+        document.getElementById('sync-user').value = syncState.userName || cfg.userName || '';
+        document.getElementById('sync-pin').value = '';
+        document.getElementById('sync-form-error').classList.add('hidden');
+        const guide = document.getElementById('sync-guide');
+        if (guide) guide.open = !syncState.dbUrl;
+        updateSyncUI();
+        document.getElementById('sync-overlay').classList.remove('hidden');
+      }
+
+      function closeSyncModal() {
+        document.getElementById('sync-overlay').classList.add('hidden');
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast(successMsg)).catch(() => {
+            window.prompt('Copia este texto:', text);
+          });
+        } else {
+          window.prompt('Copia este texto:', text);
+        }
+      }
+
+      function bootSync() {
+        const cfg = loadSyncCfg();
+        const dbUrl = getConfiguredDbUrl();
+        syncState.userName = cfg.userName || '';
+
+        if (!dbUrl) {
+          syncState.status = 'local';
+          updateSyncUI();
+          return;
+        }
+
+        syncState.dbUrl = dbUrl;
+        if (cfg.roomHash && cfg.dbUrl === dbUrl) {
+          connectCloud({ dbUrl, roomHash: cfg.roomHash, userName: cfg.userName || '', allowInit: false })
+            .catch((err) => {
+              if (err?.code === 'ROOM_NOT_FOUND' || err?.code === 'PERMISSION_DENIED') {
+                disconnectCloud(true);
+                openLockOverlay();
+              }
+            });
+        } else {
+          updateSyncUI();
+          openLockOverlay();
         }
       }
 
@@ -1699,19 +2451,19 @@
         if (!wasHist) {
           pi.archived = true;
           if (!pi.closedDate) pi.closedDate = todayISO();
-          pi.statusHistory.push({ status: pi.status, date: pi.closedDate, note: 'Movida al histórico manualmente' });
+          pi.statusHistory.push({ status: pi.status, date: pi.closedDate, note: tagUser('Movida al histórico manualmente') });
           toast(`${pi.number} movida al Histórico`);
         } else {
           pi.archived = false;
           if (isClosedStatus(pi.status)) {
-            recordStatusTransition(pi, 'En tránsito', todayISO(), 'Reactivada desde el histórico');
+            recordStatusTransition(pi, 'En tránsito', todayISO(), tagUser('Reactivada desde el histórico'));
           } else {
             pi.closedDate = '';
-            pi.statusHistory.push({ status: pi.status, date: todayISO(), note: 'Reactivada desde el histórico' });
+            pi.statusHistory.push({ status: pi.status, date: todayISO(), note: tagUser('Reactivada desde el histórico') });
           }
           toast(`${pi.number} reactivada en Activas`);
         }
-        saveData();
+        syncUpsertProforma(pi);
         renderAll();
         if (state.activeId === id && state.sheetMode && state.sheetMode !== 'form') {
           renderDetailOrDocSheet();
@@ -1896,8 +2648,8 @@
 
           document.getElementById('q-status').addEventListener('change', (e) => {
             const newSt = e.target.value;
-            recordStatusTransition(pi, newSt, todayISO(), 'Cambio rápido de estatus');
-            saveData();
+            recordStatusTransition(pi, newSt, todayISO(), tagUser('Cambio rápido de estatus'));
+            syncUpsertProforma(pi);
             renderAll();
             renderDetailOrDocSheet();
             toast(isClosedStatus(newSt) ? `Estatus: ${newSt} (movida al Histórico)` : `Estatus: ${newSt}`);
@@ -1907,7 +2659,7 @@
               const p = Number(btn.getAttribute('data-qpay'));
               pi.depositPaid = Math.round((calcTotal(pi) * p) / 100 * 100) / 100;
               pi.paymentStatus = p >= 100 ? 'Pagado 100%' : 'Depósito pagado';
-              saveData();
+              syncUpsertProforma(pi);
               renderAll();
               renderDetailOrDocSheet();
               toast(`Pago actualizado al ${p}%`);
@@ -2056,7 +2808,7 @@
               const sorted = computeStageTimeline(pi);
               const last = sorted[sorted.length - 1];
               if (last) pi.status = last.status;
-              saveData();
+              syncUpsertProforma(pi);
               renderAll();
               renderDetailOrDocSheet();
               toast('Registro del historial eliminado');
@@ -2069,14 +2821,14 @@
             const dt = document.getElementById('h-date').value || todayISO();
             const nt = document.getElementById('h-note').value.trim();
             if (!Array.isArray(pi.statusHistory)) pi.statusHistory = [];
-            pi.statusHistory.push({ status: st, date: dt, note: nt });
+            pi.statusHistory.push({ status: st, date: dt, note: tagUser(nt) });
             const sorted = computeStageTimeline(pi);
             const newest = sorted[sorted.length - 1];
             if (newest) {
               pi.status = newest.status;
               if (isClosedStatus(newest.status)) pi.closedDate = newest.date;
             }
-            saveData();
+            syncUpsertProforma(pi);
             renderAll();
             renderDetailOrDocSheet();
             toast(`Hito "${st}" registrado en historial`);
@@ -2419,7 +3171,11 @@
           if (!items.length) { toast('Agrega al menos 1 SKU', 'error'); return; }
 
           const buyer = document.getElementById('f-buyer').value.trim();
-          if (buyer && !state.buyers.includes(buyer)) state.buyers.push(buyer);
+          let buyerAdded = false;
+          if (buyer && !state.buyers.includes(buyer)) {
+            state.buyers.push(buyer);
+            buyerAdded = true;
+          }
 
           const newStatus = document.getElementById('f-status').value;
           const newDate = document.getElementById('f-date').value || todayISO();
@@ -2428,20 +3184,20 @@
 
           let statusHistory = pi && Array.isArray(pi.statusHistory)
             ? pi.statusHistory.map(h => ({ ...h }))
-            : [{ status: newStatus, date: newDate, note: 'Proforma registrada' }];
+            : [{ status: newStatus, date: newDate, note: tagUser('Proforma registrada') }];
 
           if (pi) {
             if (pi.status !== newStatus) {
               statusHistory.push({
                 status: newStatus,
                 date: isClosedStatus(newStatus) ? (newClosedDate || todayISO()) : todayISO(),
-                note: 'Actualizado al editar proforma'
+                note: tagUser('Actualizado al editar proforma')
               });
             }
           } else if (isClosedStatus(newStatus) && newClosedDate && newClosedDate !== newDate) {
             statusHistory = [
-              { status: 'Pendiente', date: newDate, note: 'Proforma emitida' },
-              { status: newStatus, date: newClosedDate, note: 'Registro histórico de cierre' }
+              { status: 'Pendiente', date: newDate, note: tagUser('Proforma emitida') },
+              { status: newStatus, date: newClosedDate, note: tagUser('Registro histórico de cierre') }
             ];
           }
 
@@ -2474,7 +3230,8 @@
           } else {
             state.proformas.unshift(rec);
           }
-          saveData();
+          syncUpsertProforma(rec);
+          if (buyerAdded) syncBuyers();
           closeSheet();
           renderAll();
           toast(pi ? `Proforma ${rec.number} actualizada` : `Proforma ${rec.number} cargada`);
@@ -2501,7 +3258,7 @@
           clearTimeout(timer);
           const pi = state.proformas.find(p => p.id === id);
           state.proformas = state.proformas.filter(p => p.id !== id);
-          saveData();
+          syncDeleteProforma(id);
           if (state.activeId === id) closeSheet();
           renderAll();
           toast(`Proforma ${pi?.number || ''} borrada`);
@@ -2515,6 +3272,144 @@
         document.getElementById('btn-new').addEventListener('click', () => openSheet('form', null));
         document.getElementById('btn-new-mobile').addEventListener('click', () => openSheet('form', null));
         document.getElementById('btn-empty-new').addEventListener('click', () => openSheet('form', null));
+
+        document.getElementById('btn-sync').addEventListener('click', openSyncModal);
+        document.getElementById('btn-close-sync').addEventListener('click', closeSyncModal);
+        document.getElementById('sync-overlay').addEventListener('click', (e) => {
+          if (e.target.id === 'sync-overlay') closeSyncModal();
+        });
+
+        document.getElementById('btn-copy-rules').addEventListener('click', () => {
+          const rulesText = document.getElementById('fb-rules-code').textContent;
+          copyText(rulesText, 'Reglas de Firebase copiadas');
+        });
+
+        document.getElementById('btn-copy-team-link').addEventListener('click', () => {
+          if (!syncState.dbUrl) return;
+          const base = `${window.location.origin}${window.location.pathname}`;
+          const shareUrl = `${base}?db=${encodeURIComponent(syncState.dbUrl)}`;
+          copyText(shareUrl, 'Enlace copiado. Compártelo junto con la clave del equipo.');
+        });
+
+        document.getElementById('btn-force-sync').addEventListener('click', forcePullNow);
+
+        document.getElementById('btn-lock-session').addEventListener('click', () => {
+          disconnectCloud(true);
+          closeSyncModal();
+          openLockOverlay();
+          toast('Sesión bloqueada');
+        });
+
+        document.getElementById('btn-disconnect-sync').addEventListener('click', () => {
+          disconnectCloud(false);
+          toast('Desconectado. Ahora trabajas en modo local.');
+        });
+
+        document.getElementById('sync-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const errEl = document.getElementById('sync-form-error');
+          const btn = document.getElementById('sync-submit');
+          errEl.classList.add('hidden');
+          const dbUrl = document.getElementById('sync-db-url').value.trim();
+          const pin = document.getElementById('sync-pin').value.trim();
+          const userName = document.getElementById('sync-user').value.trim();
+
+          if (pin.length < 4) {
+            errEl.textContent = 'La clave del equipo debe tener al menos 4 caracteres.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = 'Conectando...';
+          try {
+            await connectCloud({ dbUrl, pin, userName, allowInit: true });
+            closeSyncModal();
+            closeLockOverlay();
+            toast('Sincronización en vivo activada');
+          } catch (err) {
+            errEl.textContent = describeSyncError(err);
+            errEl.classList.remove('hidden');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Conectar y sincronizar en tiempo real';
+          }
+        });
+
+        // Team Lock Overlay events
+        document.getElementById('lock-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const errEl = document.getElementById('lock-error');
+          const initBtn = document.getElementById('lock-init-new');
+          const btn = document.getElementById('lock-submit');
+          errEl.classList.add('hidden');
+          initBtn.classList.add('hidden');
+
+          const dbUrl = syncState.dbUrl || getConfiguredDbUrl();
+          const pin = document.getElementById('lock-pin').value.trim();
+          const userName = document.getElementById('lock-user').value.trim();
+
+          btn.disabled = true;
+          btn.textContent = 'Verificando...';
+          try {
+            await connectCloud({ dbUrl, pin, userName, allowInit: false });
+            closeLockOverlay();
+            toast(userName ? `Bienvenido, ${userName}` : 'Conectado en tiempo real');
+          } catch (err) {
+            errEl.textContent = describeSyncError(err);
+            errEl.classList.remove('hidden');
+            if (err?.code === 'ROOM_NOT_FOUND') {
+              initBtn.classList.remove('hidden');
+            }
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Entrar y sincronizar';
+          }
+        });
+
+        document.getElementById('lock-init-new').addEventListener('click', async () => {
+          const errEl = document.getElementById('lock-error');
+          const initBtn = document.getElementById('lock-init-new');
+          const dbUrl = syncState.dbUrl || getConfiguredDbUrl();
+          const pin = document.getElementById('lock-pin').value.trim();
+          const userName = document.getElementById('lock-user').value.trim();
+          if (pin.length < 4) return;
+          initBtn.disabled = true;
+          initBtn.textContent = 'Creando espacio...';
+          try {
+            await connectCloud({ dbUrl, pin, userName, allowInit: true });
+            closeLockOverlay();
+            toast('Espacio compartido creado y sincronizado');
+          } catch (err) {
+            errEl.textContent = describeSyncError(err);
+            errEl.classList.remove('hidden');
+          } finally {
+            initBtn.disabled = false;
+            initBtn.textContent = 'Crear espacio nuevo con esta clave';
+          }
+        });
+
+        document.getElementById('lock-open-config').addEventListener('click', () => {
+          closeLockOverlay();
+          openSyncModal();
+        });
+
+        document.getElementById('lock-use-local').addEventListener('click', () => {
+          closeLockOverlay();
+          toast('Modo local activado para esta sesión', 'warning');
+        });
+
+        window.addEventListener('online', () => {
+          if (syncState.dbUrl && syncState.roomHash) {
+            forcePullNow();
+          }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && syncState.dbUrl && syncState.roomHash && !syncState.eventSource) {
+            openEventStream();
+          }
+        });
 
         document.getElementById('btn-theme-mobile').addEventListener('click', toggleTheme);
         document.getElementById('btn-theme-desktop').addEventListener('click', toggleTheme);
@@ -2560,7 +3455,7 @@
           btn.textContent = 'Vaciar lista';
           btn.classList.remove('icon-btn-armed');
           state.proformas = [];
-          saveData();
+          syncPushFullState();
           closeSheet();
           renderAll();
           toast('Lista vaciada. Ya puedes cargar tus proformas.');
@@ -2569,7 +3464,7 @@
         document.getElementById('btn-restore-demo').addEventListener('click', () => {
           state.proformas = structuredClone(DEMO_PROFORMAS);
           state.buyers = [...DEFAULT_BUYERS];
-          saveData();
+          syncPushFullState();
           renderAll();
           toast('Ejemplos restaurados (activas e histórico)');
         });
@@ -2630,7 +3525,7 @@
             clearTimeout(buyerDelTimers.get(name));
             state.buyers = state.buyers.filter(b => b !== name);
             if (state.filterBuyer === name) state.filterBuyer = '';
-            saveData();
+            syncBuyers();
             renderAll();
             toast(`Comprador "${name}" eliminado`);
             return;
@@ -2660,7 +3555,7 @@
           const name = inlineInp.value.trim();
           if (name && !state.buyers.includes(name)) {
             state.buyers.push(name);
-            saveData();
+            syncBuyers();
             renderAll();
             toast(`Comprador "${name}" agregado`);
           }
@@ -2713,7 +3608,7 @@
                 clearTimeout(rowDelTimers.get(id));
                 const pi = state.proformas.find(p => p.id === id);
                 state.proformas = state.proformas.filter(p => p.id !== id);
-                saveData();
+                syncDeleteProforma(id);
                 renderAll();
                 toast(`Proforma ${pi?.number || ''} borrada`);
               }
@@ -2743,7 +3638,10 @@
         });
 
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && state.sheetMode) closeSheet();
+          if (e.key === 'Escape') {
+            if (!document.getElementById('sync-overlay').classList.contains('hidden')) closeSyncModal();
+            else if (state.sheetMode) closeSheet();
+          }
         });
       }
 
@@ -2751,6 +3649,7 @@
       applyTheme();
       bindEvents();
       renderAll();
+      bootSync();
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
