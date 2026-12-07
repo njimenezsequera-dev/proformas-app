@@ -14,6 +14,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -226,6 +227,19 @@
           <span id="sync-dot" class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--muted-foreground);"></span>
           <span id="sync-label">Local</span>
         </button>
+
+        <button id="btn-import-excel" type="button" title="Cargar cualquier Excel o CSV y extraer los datos automáticamente"
+          class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0" style="color: var(--success);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="16" y2="17"/>
+            <line x1="12" y1="10" x2="12" y2="20"/>
+          </svg>
+          <span>Importar Excel</span>
+        </button>
+        <input id="excel-quick-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv" class="hidden" />
 
         <button id="btn-export-pdf" type="button"
           class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0">
@@ -2473,13 +2487,13 @@
       // =====================================================================
       // SINGLE UNIFIED SHEET (DETAIL / HISTORY / DOC / FORM)
       // =====================================================================
-      function openSheet(mode, id = null) {
+      function openSheet(mode, id = null, extra = null) {
         state.sheetMode = mode;
         state.activeId = id;
         document.getElementById('sheet-overlay').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
 
-        if (mode === 'form') renderFormSheet(id);
+        if (mode === 'form') renderFormSheet(id, extra);
         else renderDetailOrDocSheet();
       }
 
@@ -2928,14 +2942,534 @@
       }
 
       // =====================================================================
-      // FORM VIEW (MOBILE-OPTIMIZED SKU CARDS)
+      // UNIVERSAL EXCEL / CSV PROFORMA EXTRACTOR (SheetJS)
       // =====================================================================
-      function renderFormSheet(editId = null) {
+      function ensureXLSX() {
+        if (window.XLSX) return Promise.resolve(window.XLSX);
+        return new Promise((resolve, reject) => {
+          const urls = [
+            'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
+            'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
+          ];
+          let idx = 0;
+          const tryNext = () => {
+            if (window.XLSX) return resolve(window.XLSX);
+            if (idx >= urls.length) return reject(new Error('No se pudo cargar el lector de Excel. Verifica tu conexión a internet.'));
+            const s = document.createElement('script');
+            s.src = urls[idx++];
+            s.onload = () => window.XLSX ? resolve(window.XLSX) : tryNext();
+            s.onerror = tryNext;
+            document.head.appendChild(s);
+          };
+          tryNext();
+        });
+      }
+
+      function colLetter(idx) {
+        let s = '';
+        let n = idx;
+        while (n >= 0) {
+          s = String.fromCharCode(65 + (n % 26)) + s;
+          n = Math.floor(n / 26) - 1;
+        }
+        return s;
+      }
+
+      function parseSmartNumber(val, isQty = false) {
+        if (typeof val === 'number' && Number.isFinite(val)) return val;
+        if (val === null || val === undefined) return null;
+        let s = String(val).trim();
+        if (!s) return null;
+        // Strip leading/trailing currency symbols and common unit suffixes
+        s = s.replace(/^(US\$|USD|EUR|RMB|CNY|MXN|\$|€|¥)\s*/i, '')
+             .replace(/\s*(USD|US\$|EUR|PCS|PC|SETS?|UDS?|UNIDADES?|ROLLOS?|CAJAS?|BOXES?|CTNS?|KG|GRS?|LBS?)\.?$/i, '')
+             .trim();
+        // Reject strings containing remaining letters or date separators (e.g. SKUs, dates)
+        if (/[a-zA-Z\/:]/.test(s)) return null;
+        if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) return null;
+        s = s.replace(/\s+/g, '');
+        if (!/^[+-]?[\d.,]+$/.test(s)) return null;
+
+        const hasComma = s.includes(',');
+        const hasDot = s.includes('.');
+        if (hasComma && hasDot) {
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        } else if (hasComma) {
+          if (/^[+-]?\d{1,3}(,\d{3})+$/.test(s)) {
+            s = s.replace(/,/g, '');
+          } else {
+            s = s.replace(',', '.');
+          }
+        } else if (hasDot) {
+          if (isQty ? /^[+-]?\d{1,3}(\.\d{3})+$/.test(s) : /^[+-]?\d{1,3}(\.\d{3}){2,}$/.test(s)) {
+            s = s.replace(/\./g, '');
+          }
+        }
+        const num = Number(s);
+        return Number.isFinite(num) ? num : null;
+      }
+
+      function parseSmartDate(val) {
+        if (!val) return '';
+        const pad = n => String(n).padStart(2, '0');
+        if (val instanceof Date && !Number.isNaN(val.getTime())) {
+          return `${val.getFullYear()}-${pad(val.getMonth() + 1)}-${pad(val.getDate())}`;
+        }
+        if (typeof val === 'number' && val > 25000 && val < 75000 && window.XLSX?.SSF?.parse_date_code) {
+          const d = window.XLSX.SSF.parse_date_code(val);
+          if (d && d.y && d.m && d.d) return `${d.y}-${pad(d.m)}-${pad(d.d)}`;
+        }
+        const s = String(val).trim();
+        if (!s) return '';
+        let m = s.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+        if (m) return `${m[1]}-${pad(Number(m[2]))}-${pad(Number(m[3]))}`;
+
+        m = s.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/);
+        if (m) {
+          let a = Number(m[1]), b = Number(m[2]), y = Number(m[3]);
+          if (y < 100) y += 2000;
+          // Prefer DD/MM unless second part > 12
+          const day = b > 12 ? b : a;
+          const mon = b > 12 ? a : b;
+          if (mon >= 1 && mon <= 12 && day >= 1 && day <= 31) {
+            return `${y}-${pad(mon)}-${pad(day)}`;
+          }
+        }
+
+        const monthsMap = {
+          jan: 1, ene: 1, january: 1, enero: 1,
+          feb: 2, february: 2, febrero: 2,
+          mar: 3, march: 3, marzo: 3,
+          apr: 4, abr: 4, april: 4, abril: 4,
+          may: 5, mayo: 5,
+          jun: 6, june: 6, junio: 6,
+          jul: 7, july: 7, julio: 7,
+          aug: 8, ago: 8, august: 8, agosto: 8,
+          sep: 9, sept: 9, september: 9, septiembre: 9,
+          oct: 10, october: 10, octubre: 10,
+          nov: 11, november: 11, noviembre: 11,
+          dec: 12, dic: 12, december: 12, diciembre: 12
+        };
+        m = s.match(/\b(\d{1,2})[\s\-,]+([a-záéíóú]+)[\s\-,]+(\d{2,4})\b/i);
+        if (m && monthsMap[m[2].toLowerCase()]) {
+          const y = Number(m[3]) < 100 ? Number(m[3]) + 2000 : Number(m[3]);
+          return `${y}-${pad(monthsMap[m[2].toLowerCase()])}-${pad(Number(m[1]))}`;
+        }
+        m = s.match(/\b([a-záéíóú]+)[\s.]+(\d{1,2})[\s,]+(\d{2,4})\b/i);
+        if (m && monthsMap[m[1].toLowerCase()]) {
+          const y = Number(m[3]) < 100 ? Number(m[3]) + 2000 : Number(m[3]);
+          return `${y}-${pad(monthsMap[m[1].toLowerCase()])}-${pad(Number(m[2]))}`;
+        }
+        return '';
+      }
+
+      function addDaysISO(iso, days) {
+        const d = parseISODate(iso);
+        if (!d || !Number.isFinite(days)) return '';
+        d.setDate(d.getDate() + Math.round(days));
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function detectTableColumns(rows) {
+        const rx = {
+          sku: /\b(sku|item\s*(no\.?|#|num|code)|part\s*(no\.?|#)|model(o)?|c[oó]digo|cod\.?|ref(\.|erencia)?|product\s*code|clave|art\.?\s*no\.?)\b/i,
+          name: /\b(desc(ripci[oó]n|ription)?|product(\s*name)?|item\s*(name|desc)?|art[ií]culo|producto|nombre|goods|detalle|concepto|spec(ification)?s?|sabor|aroma|material|merchandise)\b/i,
+          qty: /\b(qty|q'?ty|quantity|cant(idad|\.)?|unidades|units|pcs|pieces|piezas|pzs|cajas|boxes|ctns?|cartons?|rollos|sets|order\s*qty|total\s*qty)\b/i,
+          price: /\b(unit\s*price|u\/?p|u\.?\s*price|precio(\s*unit(ario)?)?|p\.?\s*u\.?|price|rate|costo(\s*unit)?|valor\s*unit|fob(\s*price)?|cif(\s*price)?|exw(\s*price)?|usd\s*\/\s*\w+)\b/i,
+          total: /\b(amount|total(\s*(price|usd|amount|value|fob|cif))?|sub\s*-?\s*total|importe|monto|ext(\.|ended)?\s*price|line\s*total)\b/i,
+          unit: /\b(unit|unidad|uom|u\.m\.|medida|empaque)\b/i
+        };
+
+        let best = { score: 0, headerRowIdx: -1, map: { sku: -1, name: -1, qty: -1, price: -1, total: -1, unit: -1 } };
+        const maxScan = Math.min(rows.length, 55);
+
+        for (let r = 0; r < maxScan; r++) {
+          const row = rows[r] || [];
+          const map = { sku: -1, name: -1, qty: -1, price: -1, total: -1, unit: -1 };
+          let score = 0;
+
+          for (let c = 0; c < row.length; c++) {
+            const cell = String(row[c] ?? '').replace(/\s+/g, ' ').trim();
+            if (!cell || cell.length > 48) continue;
+
+            if (map.qty === -1 && rx.qty.test(cell)) { map.qty = c; score += 2; continue; }
+            if (map.price === -1 && rx.price.test(cell) && !/\btotal\b/i.test(cell)) { map.price = c; score += 2; continue; }
+            if (map.total === -1 && rx.total.test(cell) && !rx.qty.test(cell)) { map.total = c; score += 1.5; continue; }
+            if (map.sku === -1 && rx.sku.test(cell)) { map.sku = c; score += 1.5; continue; }
+            if (map.name === -1 && rx.name.test(cell)) { map.name = c; score += 2; continue; }
+            if (map.unit === -1 && rx.unit.test(cell)) { map.unit = c; score += 0.5; continue; }
+          }
+
+          // Require at least 2 meaningful item columns (e.g., qty+price, name+qty, name+price, sku+name+qty)
+          const hasQtyOrPrice = map.qty >= 0 || map.price >= 0 || map.total >= 0;
+          const hasText = map.name >= 0 || map.sku >= 0;
+          if (hasQtyOrPrice && hasText && score > best.score) {
+            best = { score, headerRowIdx: r, map };
+          }
+        }
+
+        if (best.score >= 3) {
+          return best;
+        }
+
+        // Headerless raw spreadsheet fallback (e.g. "Aromatizante | Fresa | 5000 | 0.14")
+        const maxCols = rows.reduce((m, r) => Math.max(m, (r || []).length), 0);
+        const colStats = [];
+        for (let c = 0; c < maxCols; c++) {
+          let nonEmpty = 0, numCount = 0, intCount = 0, textCount = 0, textLenSum = 0;
+          const nums = [];
+          for (let r = 0; r < rows.length; r++) {
+            const raw = (rows[r] || [])[c];
+            const str = String(raw ?? '').trim();
+            if (!str) continue;
+            nonEmpty++;
+            const n = parseSmartNumber(raw);
+            if (n !== null && n >= 0) {
+              numCount++;
+              nums.push(n);
+              if (Number.isInteger(n)) intCount++;
+            } else {
+              textCount++;
+              textLenSum += str.length;
+            }
+          }
+          if (nonEmpty > 0) {
+            nums.sort((a, b) => a - b);
+            colStats.push({
+              c, nonEmpty, numCount, intCount, textCount,
+              avgLen: textCount ? textLenSum / textCount : 0,
+              median: nums.length ? nums[Math.floor(nums.length / 2)] : 0
+            });
+          }
+        }
+
+        const textCols = colStats.filter(s => s.textCount >= Math.max(1, s.nonEmpty * 0.5));
+        const numCols = colStats.filter(s => s.numCount >= Math.max(1, s.nonEmpty * 0.5));
+        const map = { sku: -1, name: -1, qty: -1, price: -1, total: -1, unit: -1 };
+
+        if (textCols.length >= 2) {
+          map.sku = textCols[0].c;
+          map.name = textCols[1].c;
+        } else if (textCols.length === 1) {
+          map.name = textCols[0].c;
+        }
+
+        if (numCols.length >= 3) {
+          // Check if one numeric column is roughly colA * colB
+          let foundTriplet = false;
+          for (let i = 0; i < numCols.length && !foundTriplet; i++) {
+            for (let j = i + 1; j < numCols.length && !foundTriplet; j++) {
+              for (let k = 0; k < numCols.length && !foundTriplet; k++) {
+                if (k === i || k === j) continue;
+                let matches = 0, checks = 0;
+                for (let r = 0; r < rows.length; r++) {
+                  const a = parseSmartNumber((rows[r] || [])[numCols[i].c]);
+                  const b = parseSmartNumber((rows[r] || [])[numCols[j].c]);
+                  const t = parseSmartNumber((rows[r] || [])[numCols[k].c]);
+                  if (a > 0 && b > 0 && t > 0) {
+                    checks++;
+                    if (Math.abs(a * b - t) <= Math.max(0.05, t * 0.02)) matches++;
+                  }
+                }
+                if (checks > 0 && matches / checks >= 0.6) {
+                  const aStats = numCols[i], bStats = numCols[j];
+                  if (aStats.median >= bStats.median && aStats.intCount >= bStats.intCount) {
+                    map.qty = aStats.c; map.price = bStats.c;
+                  } else {
+                    map.qty = bStats.c; map.price = aStats.c;
+                  }
+                  map.total = numCols[k].c;
+                  foundTriplet = true;
+                }
+              }
+            }
+          }
+          if (!foundTriplet) {
+            const sorted = [...numCols].sort((a, b) => b.median - a.median);
+            map.qty = sorted[0].c;
+            map.price = sorted[1].c;
+          }
+        } else if (numCols.length === 2) {
+          const [a, b] = numCols;
+          if (a.intCount > b.intCount || (a.intCount === b.intCount && a.median >= b.median)) {
+            map.qty = a.c; map.price = b.c;
+          } else {
+            map.qty = b.c; map.price = a.c;
+          }
+        } else if (numCols.length === 1) {
+          map.qty = numCols[0].c;
+        }
+
+        return { score: 1, headerRowIdx: -1, map };
+      }
+
+      function extractItemsFromRows(rows, headerRowIdx, colMap) {
+        const items = [];
+        const startRow = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
+        let lastRowUsed = startRow;
+        const stopRx = /^\s*(grand\s*total|sub\s*-?\s*total|total(\s*(usd|amount|fob|cif|qty|quantity|general|proforma|neto|bruto))?|totales|freight|shipping|ocean\s*freight|flete|env[ií]o|discount|descuento|deposit|anticipo|dep[oó]sito|balance|saldo|bank\s*(details|info|account)|datos\s*bancarios|beneficiary|remarks|notes|notas|observaciones|terms|condiciones|validity|validez|tax|iva)\b/i;
+
+        let emptyStreak = 0;
+        for (let r = startRow; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const nonEmptyCells = row.map(v => String(v ?? '').trim()).filter(Boolean);
+          if (nonEmptyCells.length === 0) {
+            emptyStreak++;
+            if (items.length > 0 && emptyStreak >= 4) break;
+            continue;
+          }
+          emptyStreak = 0;
+
+          const joinedFirst = nonEmptyCells.slice(0, 3).join(' ');
+          if (stopRx.test(joinedFirst) || nonEmptyCells.some(c => /^(grand\s*total|sub\s*-?\s*total|total\s*(usd|amount|general)|totales)$/i.test(c))) {
+            if (items.length > 0) break;
+            continue;
+          }
+
+          const rawSku = colMap.sku >= 0 ? String(row[colMap.sku] ?? '').trim() : '';
+          const rawName = colMap.name >= 0 ? String(row[colMap.name] ?? '').trim() : '';
+          let qty = colMap.qty >= 0 ? parseSmartNumber(row[colMap.qty], true) : null;
+          let price = colMap.price >= 0 ? parseSmartNumber(row[colMap.price]) : null;
+          const lineTotal = colMap.total >= 0 ? parseSmartNumber(row[colMap.total]) : null;
+          const unit = colMap.unit >= 0 ? String(row[colMap.unit] ?? '').trim() : '';
+
+          // Skip repeated header rows or section banners with no numbers
+          if ((qty === null || qty <= 0) && (price === null || price <= 0) && (lineTotal === null || lineTotal <= 0)) {
+            continue;
+          }
+
+          if ((price === null || price <= 0) && lineTotal !== null && lineTotal > 0 && qty && qty > 0) {
+            price = Math.round((lineTotal / qty) * 10000) / 10000;
+          }
+          if ((qty === null || qty <= 0) && lineTotal !== null && lineTotal > 0 && price && price > 0) {
+            qty = Math.max(1, Math.round(lineTotal / price));
+          }
+
+          const cleanSku = rawSku || `SKU-${String(items.length + 1).padStart(2, '0')}`;
+          const cleanName = rawName || rawSku || `Artículo ${items.length + 1}`;
+
+          // Skip pure total/summary rows that slipped past regex (no text at all and huge number)
+          if (!rawSku && !rawName) continue;
+
+          items.push({
+            sku: cleanSku.slice(0, 48),
+            name: cleanName.slice(0, 140),
+            qty: Math.max(1, Math.round(qty || 1)),
+            unit: unit || 'pcs',
+            unitPrice: Math.max(0, Math.round((price || 0) * 10000) / 10000)
+          });
+          lastRowUsed = r;
+        }
+        return { items, lastRowUsed };
+      }
+
+      function extractHeaderMetadata(rows, tableStartRow, tableEndRow, fileName = '') {
+        const meta = {
+          number: '', supplier: '', buyer: '', origin: '', incoterm: '',
+          date: '', eta: '', paymentTerms: '', freight: 0, depositPaid: 0, notes: ''
+        };
+
+        const topLimit = tableStartRow >= 0 ? tableStartRow : Math.min(rows.length, 15);
+        const topRows = rows.slice(0, topLimit);
+        const bottomRows = rows.slice(Math.min(rows.length, tableEndRow + 1));
+        const scanRows = [...topRows, ...bottomRows];
+
+        function findLabeledValue(labelRx, validator = null) {
+          for (const row of scanRows) {
+            for (let c = 0; c < (row || []).length; c++) {
+              const cell = String(row[c] ?? '').replace(/\s+/g, ' ').trim();
+              if (!cell) continue;
+              const m = cell.match(labelRx);
+              if (!m) continue;
+              // Check same-cell value after colon/dot/label
+              const after = cell.slice(m.index + m[0].length).replace(/^[\s.:\-#]+/, '').trim();
+              if (after && (!validator || validator(after))) return after;
+              // Check non-empty cells to the right across the entire row (handles wide proforma tables)
+              for (let k = c + 1; k < row.length; k++) {
+                const nxt = row[k];
+                const nxtStr = String(nxt ?? '').replace(/\s+/g, ' ').trim();
+                if (!nxtStr) continue;
+                if (!validator || validator(nxt)) return nxt;
+                if (!validator) break;
+              }
+            }
+          }
+          return '';
+        }
+
+        // Proforma number
+        const rawNo = findLabeledValue(/\b(proforma\s*(invoice)?\s*(no\.?|#|num(ber)?|nro\.?)|p\.?i\.?\s*(no\.?|#|num|nro\.?)|invoice\s*(no\.?|#)|n[úu]mero\s*(de\s*)?(proforma|pi)|nro\.?\s*(proforma|pi)|ref(\.|erence)?\s*no\.?)\b/i);
+        if (rawNo) meta.number = String(rawNo).trim().slice(0, 40);
+        if (!meta.number) {
+          for (const row of topRows) {
+            for (const cell of (row || [])) {
+              const m = String(cell ?? '').match(/\b(PI[-_\s]?\d{2,4}[-_\s]?\d{2,6}|INV[-_\s]?\d{3,8})\b/i);
+              if (m) { meta.number = m[1].replace(/\s+/g, '-').toUpperCase(); break; }
+            }
+            if (meta.number) break;
+          }
+        }
+        if (!meta.number && fileName) {
+          const fm = fileName.match(/\b(PI[-_\s]?\d{2,4}[-_\s]?\d{2,6}|INV[-_\s]?\d{3,8})\b/i);
+          if (fm) meta.number = fm[1].replace(/\s+/g, '-').toUpperCase();
+        }
+
+        // Supplier
+        const rawSup = findLabeledValue(/\b(supplier|seller|exporter|vendor|beneficiary|company\s*name|proveedor|vendedor|exportador|from)\b/i);
+        if (rawSup) meta.supplier = String(rawSup).trim().slice(0, 90);
+        if (!meta.supplier) {
+          const skipTitle = /^(proforma(\s*invoice)?|invoice|quotation|cotizaci[oó]n|presupuesto|packing\s*list|order|pi|date|fecha|to|attn|buyer|comprador)\b/i;
+          for (let r = 0; r < Math.min(topRows.length, 6); r++) {
+            for (const cell of (topRows[r] || [])) {
+              const s = String(cell ?? '').replace(/\s+/g, ' ').trim();
+              if (s.length >= 5 && s.length <= 90 && !skipTitle.test(s) && parseSmartNumber(s) === null && !parseSmartDate(s)) {
+                meta.supplier = s;
+                break;
+              }
+            }
+            if (meta.supplier) break;
+          }
+        }
+
+        // Buyer
+        const rawBuyer = findLabeledValue(/\b(buyer|comprador|solicitante|attn|attention|contact\s*person|consignee|customer)\b/i);
+        if (rawBuyer) {
+          const bStr = String(rawBuyer).trim();
+          const matchedExisting = state.buyers.find(b => bStr.toLowerCase().includes(b.toLowerCase()));
+          meta.buyer = matchedExisting || bStr.slice(0, 60);
+        }
+
+        // Date
+        const rawDate = findLabeledValue(/\b(issue\s*date|pi\s*date|invoice\s*date|fecha\s*(de\s*)?(emisi[oó]n|proforma|pi)?|date)\b/i, v => Boolean(parseSmartDate(v)));
+        meta.date = parseSmartDate(rawDate);
+
+        // ETA / Delivery Date / Lead Time
+        const rawEta = findLabeledValue(/\b(eta|estimated\s*arrival|delivery\s*date|shipment\s*date|etd|fecha\s*(estimada|entrega|llegada))\b/i, v => Boolean(parseSmartDate(v)));
+        meta.eta = parseSmartDate(rawEta);
+        if (!meta.eta) {
+          const leadRaw = findLabeledValue(/\b(lead\s*time|delivery\s*time|tiempo\s*de\s*entrega|producci[oó]n)\b/i);
+          const dm = String(leadRaw || '').match(/(\d{1,3})\s*(days?|d[ií]as)/i);
+          if (dm) meta.eta = addDaysISO(meta.date || todayISO(), Number(dm[1]));
+        }
+
+        // Incoterm
+        const allText = scanRows.flat().map(c => String(c ?? '')).join(' ');
+        const icMatch = allText.match(/\b(FOB|CIF|EXW|CFR|DDP)\b/i);
+        if (icMatch) meta.incoterm = icMatch[1].toUpperCase();
+
+        // Country / Origin
+        const rawOrigin = findLabeledValue(/\b(country(\s*of\s*origin)?|origin|port\s*of\s*loading|origen|pa[ií]s(\s*de\s*origen)?|puerto\s*de\s*carga)\b/i);
+        if (rawOrigin) meta.origin = String(rawOrigin).trim().slice(0, 45);
+        if (!meta.origin) {
+          const originHints = [
+            [/\b(china|shenzhen|ningbo|shanghai|guangzhou|yiwu|qingdao|xiamen|tianjin|foshan|dongguan|hong\s*kong)\b/i, 'China'],
+            [/\b(korea|corea|seoul|busan|incheon|kwangju)\b/i, 'Corea del Sur'],
+            [/\b(turkey|turqu[ií]a|istanbul|estambul|bursa|izmir)\b/i, 'Turquía'],
+            [/\b(vietnam|ho\s*chi\s*minh|hanoi|hai\s*phong)\b/i, 'Vietnam'],
+            [/\b(india|mumbai|delhi|chennai|nhava\s*sheva)\b/i, 'India'],
+            [/\b(taiwan|taipei|kaohsiung)\b/i, 'Taiwán'],
+            [/\b(mexico|m[eé]xico|guadalajara|monterrey|manzanillo)\b/i, 'México'],
+            [/\b(usa|united\s*states|estados\s*unidos|miami|los\s*angeles|houston)\b/i, 'Estados Unidos'],
+            [/\b(spain|espa[ñn]a|valencia|barcelona|madrid)\b/i, 'España'],
+            [/\b(italy|italia|milan|genoa)\b/i, 'Italia'],
+            [/\b(germany|alemania|hamburg)\b/i, 'Alemania'],
+            [/\b(colombia|bogot[aá]|cartagena|medell[ií]n)\b/i, 'Colombia'],
+            [/\b(brazil|brasil|santos|s[aã]o\s*paulo)\b/i, 'Brasil']
+          ];
+          for (const [rx, label] of originHints) {
+            if (rx.test(allText)) { meta.origin = label; break; }
+          }
+        }
+
+        // Payment Terms
+        const rawTerms = findLabeledValue(/\b(payment\s*terms?|terms\s*of\s*payment|condiciones\s*(de\s*)?pago|forma\s*de\s*pago|payment)\b/i);
+        if (rawTerms) {
+          meta.paymentTerms = String(rawTerms).trim().slice(0, 90);
+        } else {
+          const tm = allText.match(/(\d{1,3}%\s*(?:deposit|advance|t\/t|dep[oó]sito|anticipo)[^;\n]{0,55})/i);
+          if (tm) meta.paymentTerms = tm[1].trim().slice(0, 90);
+        }
+
+        // Freight / Shipping
+        const rawFreight = findLabeledValue(/\b(ocean\s*freight|air\s*freight|freight|shipping(\s*cost)?|flete|env[ií]o|handling|insurance\s*&?\s*freight)\b/i, v => {
+          const n = parseSmartNumber(v);
+          return n !== null && n > 0;
+        });
+        if (rawFreight) meta.freight = Math.round((parseSmartNumber(rawFreight) || 0) * 100) / 100;
+
+        // Deposit Paid
+        const rawDep = findLabeledValue(/\b(deposit\s*paid|paid\s*amount|dep[oó]sito\s*pagado|anticipo\s*pagado|abonado)\b/i, v => {
+          const n = parseSmartNumber(v);
+          return n !== null && n > 0;
+        });
+        if (rawDep) meta.depositPaid = Math.round((parseSmartNumber(rawDep) || 0) * 100) / 100;
+
+        // Notes / Remarks
+        const rawNotes = findLabeledValue(/\b(remarks?|notes?|notas|observaciones|comments?)\b/i);
+        if (rawNotes) meta.notes = String(rawNotes).trim().slice(0, 260);
+
+        return meta;
+      }
+
+      function parseSheetData(wb, sheetName, fileName, customColMap = null) {
+        const ws = wb.Sheets[sheetName];
+        const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: false });
+        const detected = detectTableColumns(rows);
+        const colMap = customColMap ? { ...detected.map, ...customColMap } : detected.map;
+        const headerRowIdx = detected.headerRowIdx;
+        const { items, lastRowUsed } = extractItemsFromRows(rows, headerRowIdx, colMap);
+        const meta = extractHeaderMetadata(rows, headerRowIdx, lastRowUsed, fileName);
+
+        const maxCols = rows.reduce((m, r) => Math.max(m, (r || []).length), 0);
+        const headerRow = headerRowIdx >= 0 ? (rows[headerRowIdx] || []) : (rows[0] || []);
+        const colHeaders = [];
+        for (let c = 0; c < maxCols; c++) {
+          const sample = String(headerRow[c] ?? '').replace(/\s+/g, ' ').trim();
+          colHeaders.push({
+            idx: c,
+            label: sample ? `Col ${colLetter(c)} — ${sample.slice(0, 24)}` : `Col ${colLetter(c)}`
+          });
+        }
+
+        return {
+          wb, fileName, sheetNames: wb.SheetNames, activeSheet: sheetName,
+          headerRowIdx, colHeaders, colMap, items, meta
+        };
+      }
+
+      async function readExcelProformaFile(file) {
+        const XLSX = await ensureXLSX();
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+        if (!wb.SheetNames || !wb.SheetNames.length) {
+          throw new Error('El archivo Excel no contiene hojas válidas.');
+        }
+
+        let best = null;
+        for (const name of wb.SheetNames) {
+          const parsed = parseSheetData(wb, name, file.name);
+          if (!best || parsed.items.length > best.items.length) {
+            best = parsed;
+          }
+        }
+        return best;
+      }
+
+      // =====================================================================
+      // FORM VIEW (MOBILE-OPTIMIZED SKU CARDS + UNIVERSAL EXCEL IMPORTER)
+      // =====================================================================
+      function renderFormSheet(editId = null, prefillExcel = null) {
         const pi = editId ? state.proformas.find(p => p.id === editId) : null;
         document.getElementById('sheet-tabs').classList.add('hidden');
         document.getElementById('sheet-title').textContent = pi ? `Editar ${pi.number}` : 'Cargar Nueva Proforma';
 
         state.pendingFile = pi?.attachment ? { ...pi.attachment } : null;
+        let excelSession = prefillExcel || null;
 
         const allBuyers = Array.from(new Set([...state.buyers, ...state.proformas.map(p => p.buyer).filter(Boolean)]));
         const body = document.getElementById('sheet-body');
@@ -2943,6 +3477,26 @@
 
         body.innerHTML = `
           <form id="pi-form" class="space-y-4">
+            <!-- Universal Excel / CSV Dropzone -->
+            <div id="excel-dropzone" class="rounded-xl border border-dashed border-[var(--border)] surface-subtle p-3 space-y-2.5 transition-colors">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-lg badge-success inline-flex items-center justify-center shrink-0">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="12" y1="10" x2="12" y2="20"/></svg>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-[var(--foreground)]">Autocompletar desde cualquier Excel o CSV</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">Sube o arrastra la proforma (.xlsx, .xls, .csv) para extraer proveedor, fechas y SKUs.</div>
+                  </div>
+                </div>
+                <label class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0">
+                  Seleccionar archivo
+                  <input id="f-excel-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv" class="hidden" />
+                </label>
+              </div>
+              <div id="excel-summary-wrap" class="hidden space-y-2 pt-2 border-t border-[var(--border)]"></div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-medium mb-1">Nº de Proforma *</label>
@@ -2999,11 +3553,18 @@
               </div>
             </div>
 
-            <!-- Responsive SKUs list (stacked cards on mobile, row grid on desktop) -->
+            <!-- Responsive SKUs list with clear column labels + live subtotals -->
             <div class="space-y-2 pt-2 border-t border-[var(--border)]">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-[var(--foreground)]">Artículos / SKUs</span>
                 <button id="btn-add-sku" type="button" class="btn-ghost px-2.5 py-1 rounded-md text-xs cursor-pointer">+ Agregar SKU</button>
+              </div>
+              <div class="hidden sm:grid grid-cols-12 gap-2 px-2.5 text-[11px] font-medium text-[var(--muted-foreground)]">
+                <div class="col-span-3">SKU / Código</div>
+                <div class="col-span-4">Descripción del artículo</div>
+                <div class="col-span-2 text-right">Cantidad</div>
+                <div class="col-span-2 text-right">Precio USD</div>
+                <div class="col-span-1 text-right"></div>
               </div>
               <div id="f-items-list" class="space-y-2"></div>
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
@@ -3084,7 +3645,12 @@
         function recalc() {
           let sub = 0;
           itemsList.querySelectorAll('.sku-item').forEach(row => {
-            sub += (Number(row.querySelector('.i-qty').value) || 0) * (Number(row.querySelector('.i-price').value) || 0);
+            const q = Number(row.querySelector('.i-qty').value) || 0;
+            const p = Number(row.querySelector('.i-price').value) || 0;
+            const lineSub = q * p;
+            sub += lineSub;
+            const subEl = row.querySelector('.i-sub');
+            if (subEl) subEl.textContent = usd(lineSub);
           });
           const tot = Math.round((sub + (Number(document.getElementById('f-freight').value) || 0)) * 100) / 100;
           const dep = Math.max(0, Number(document.getElementById('f-deposit').value) || 0);
@@ -3096,13 +3662,30 @@
 
         function addRow(it = { sku: '', name: '', qty: 100, unit: 'pcs', unitPrice: 0 }) {
           const div = document.createElement('div');
-          div.className = 'sku-item p-2.5 rounded-xl border border-[var(--border)] surface-subtle grid grid-cols-12 gap-2 items-center';
+          div.className = 'sku-item p-2.5 rounded-xl border border-[var(--border)] surface-subtle space-y-1.5';
           div.innerHTML = `
-            <input type="text" required class="i-sku col-span-10 sm:col-span-3 input-field px-2.5 py-1.5 rounded-lg text-xs font-mono" placeholder="SKU-01" value="${esc(it.sku)}" />
-            <button type="button" class="i-del col-span-2 sm:col-span-1 sm:order-last icon-btn icon-btn-danger py-1.5 rounded-lg text-sm font-medium cursor-pointer text-center" title="Quitar">&times;</button>
-            <input type="text" required class="i-name col-span-12 sm:col-span-4 input-field px-2.5 py-1.5 rounded-lg text-xs" placeholder="Descripción del artículo" value="${esc(it.name)}" />
-            <input type="number" required min="1" class="i-qty col-span-6 sm:col-span-2 input-field px-2.5 py-1.5 rounded-lg text-xs text-right tabular-nums" placeholder="Cant." value="${Number(it.qty) || 0}" />
-            <input type="number" required min="0" step="0.0001" class="i-price col-span-6 sm:col-span-2 input-field px-2.5 py-1.5 rounded-lg text-xs text-right tabular-nums" placeholder="Precio USD" value="${Number(it.unitPrice) || 0}" />
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-10 sm:col-span-3">
+                <label class="block sm:hidden text-[10px] text-[var(--muted-foreground)] mb-0.5">SKU / Código</label>
+                <input type="text" required class="i-sku w-full input-field px-2.5 py-1.5 rounded-lg text-xs font-mono" placeholder="SKU-01" value="${esc(it.sku)}" />
+              </div>
+              <button type="button" class="i-del col-span-2 sm:col-span-1 sm:order-last icon-btn icon-btn-danger py-1.5 rounded-lg text-sm font-medium cursor-pointer text-center self-end sm:self-center" title="Quitar fila">&times;</button>
+              <div class="col-span-12 sm:col-span-4">
+                <label class="block sm:hidden text-[10px] text-[var(--muted-foreground)] mb-0.5">Descripción del artículo</label>
+                <input type="text" required class="i-name w-full input-field px-2.5 py-1.5 rounded-lg text-xs" placeholder="Descripción del artículo" value="${esc(it.name)}" />
+              </div>
+              <div class="col-span-6 sm:col-span-2">
+                <label class="block sm:hidden text-[10px] text-[var(--muted-foreground)] mb-0.5">Cantidad</label>
+                <input type="number" required min="1" class="i-qty w-full input-field px-2.5 py-1.5 rounded-lg text-xs text-right tabular-nums" placeholder="Cant." value="${Number(it.qty) || 0}" />
+              </div>
+              <div class="col-span-6 sm:col-span-2">
+                <label class="block sm:hidden text-[10px] text-[var(--muted-foreground)] mb-0.5">Precio unitario USD</label>
+                <input type="number" required min="0" step="0.0001" class="i-price w-full input-field px-2.5 py-1.5 rounded-lg text-xs text-right tabular-nums" placeholder="0.00" value="${Number(it.unitPrice) || 0}" />
+              </div>
+            </div>
+            <div class="flex justify-end text-[11px] text-[var(--muted-foreground)] tabular-nums">
+              <span>Subtotal fila: <strong class="i-sub text-[var(--foreground)]">$0.00</strong></span>
+            </div>
           `;
           itemsList.appendChild(div);
           div.querySelectorAll('.i-qty, .i-price').forEach(el => el.addEventListener('input', recalc));
@@ -3112,8 +3695,157 @@
           recalc();
         }
 
-        if (pi?.items?.length) pi.items.forEach(addRow);
-        else addRow();
+        function applyExcelToForm(parsed, itemsOnly = false) {
+          excelSession = parsed;
+          const m = parsed.meta || {};
+          const detectedTags = [];
+
+          if (!itemsOnly) {
+            if (m.number) { document.getElementById('f-number').value = m.number; detectedTags.push('Nº PI'); }
+            if (m.supplier) { document.getElementById('f-supplier').value = m.supplier; detectedTags.push('Proveedor'); }
+            if (m.buyer) { document.getElementById('f-buyer').value = m.buyer; detectedTags.push('Comprador'); }
+            if (m.origin) { document.getElementById('f-origin').value = m.origin; detectedTags.push('País'); }
+            if (m.incoterm) { document.getElementById('f-incoterm').value = m.incoterm; detectedTags.push(m.incoterm); }
+            if (m.date) { document.getElementById('f-date').value = m.date; detectedTags.push('Fecha'); }
+            if (m.eta) { document.getElementById('f-eta').value = m.eta; detectedTags.push('ETA'); }
+            if (m.paymentTerms) { document.getElementById('f-terms').value = m.paymentTerms; detectedTags.push('Condiciones'); }
+            if (m.freight > 0) { document.getElementById('f-freight').value = m.freight; detectedTags.push('Flete'); }
+            if (m.depositPaid > 0) {
+              document.getElementById('f-deposit').value = m.depositPaid;
+              document.getElementById('f-pay-status').value = 'Depósito pagado';
+              detectedTags.push('Depósito');
+            }
+            if (m.notes) { document.getElementById('f-notes').value = m.notes; }
+          }
+
+          if (parsed.items && parsed.items.length > 0) {
+            itemsList.innerHTML = '';
+            parsed.items.forEach(addRow);
+          }
+          recalc();
+
+          const wrap = document.getElementById('excel-summary-wrap');
+          wrap.classList.remove('hidden');
+
+          const colOptions = (selected) => [
+            `<option value="-1" ${selected < 0 ? 'selected' : ''}>— Sin asignar —</option>`,
+            ...parsed.colHeaders.map(ch => `<option value="${ch.idx}" ${selected === ch.idx ? 'selected' : ''}>${esc(ch.label)}</option>`)
+          ].join('');
+
+          wrap.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <span class="px-2 py-0.5 rounded-md font-medium ${parsed.items.length ? 'badge-success' : 'badge-warning'}">
+                  ${parsed.items.length} artículo${parsed.items.length === 1 ? '' : 's'} extraído${parsed.items.length === 1 ? '' : 's'}
+                </span>
+                <span class="text-[var(--muted-foreground)] ml-1.5 truncate">${esc(parsed.fileName)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${parsed.sheetNames.length > 1 ? `
+                  <select id="xl-sheet-sel" class="input-field px-2 py-1 rounded-md text-[11px]" title="Cambiar hoja de Excel">
+                    ${parsed.sheetNames.map(sn => `<option value="${esc(sn)}" ${sn === parsed.activeSheet ? 'selected' : ''}>Hoja: ${esc(sn)}</option>`).join('')}
+                  </select>
+                ` : ''}
+                <button id="btn-toggle-xl-cols" type="button" class="btn-ghost px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer">
+                  Ajustar columnas
+                </button>
+              </div>
+            </div>
+            ${detectedTags.length ? `<div class="text-[11px] text-[var(--muted-foreground)]">Campos detectados: <strong class="text-[var(--foreground)]">${detectedTags.join(' · ')}</strong></div>` : ''}
+            <div id="xl-col-mapper" class="${parsed.items.length ? 'hidden' : ''} pt-2 border-t border-[var(--border)] grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div>
+                <label class="block text-[10px] text-[var(--muted-foreground)] mb-0.5">SKU / Código</label>
+                <select data-xlcol="sku" class="input-field w-full px-1.5 py-1 rounded text-[11px]">${colOptions(parsed.colMap.sku)}</select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-[var(--muted-foreground)] mb-0.5">Descripción</label>
+                <select data-xlcol="name" class="input-field w-full px-1.5 py-1 rounded text-[11px]">${colOptions(parsed.colMap.name)}</select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-[var(--muted-foreground)] mb-0.5">Cantidad</label>
+                <select data-xlcol="qty" class="input-field w-full px-1.5 py-1 rounded text-[11px]">${colOptions(parsed.colMap.qty)}</select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-[var(--muted-foreground)] mb-0.5">Precio USD</label>
+                <select data-xlcol="price" class="input-field w-full px-1.5 py-1 rounded text-[11px]">${colOptions(parsed.colMap.price)}</select>
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-[10px] text-[var(--muted-foreground)] mb-0.5">Subtotal (opc.)</label>
+                <select data-xlcol="total" class="input-field w-full px-1.5 py-1 rounded text-[11px]">${colOptions(parsed.colMap.total)}</select>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('btn-toggle-xl-cols').addEventListener('click', () => {
+            document.getElementById('xl-col-mapper').classList.toggle('hidden');
+          });
+
+          const sheetSel = document.getElementById('xl-sheet-sel');
+          if (sheetSel) {
+            sheetSel.addEventListener('change', (e) => {
+              const reparsed = parseSheetData(excelSession.wb, e.target.value, excelSession.fileName);
+              applyExcelToForm(reparsed, false);
+              toast(`Hoja "${e.target.value}" cargada (${reparsed.items.length} SKUs)`);
+            });
+          }
+
+          wrap.querySelectorAll('[data-xlcol]').forEach(sel => {
+            sel.addEventListener('change', () => {
+              const customMap = { ...excelSession.colMap };
+              wrap.querySelectorAll('[data-xlcol]').forEach(s => {
+                customMap[s.getAttribute('data-xlcol')] = Number(s.value);
+              });
+              const reparsed = parseSheetData(excelSession.wb, excelSession.activeSheet, excelSession.fileName, customMap);
+              applyExcelToForm(reparsed, true);
+              document.getElementById('xl-col-mapper').classList.remove('hidden');
+            });
+          });
+        }
+
+        async function handleFormExcelFile(file) {
+          if (!file) return;
+          toast('Leyendo archivo Excel...', 'warning');
+          try {
+            const parsed = await readExcelProformaFile(file);
+            applyExcelToForm(parsed, false);
+            toast(parsed.items.length
+              ? `Excel importado: ${parsed.items.length} SKUs cargados`
+              : 'Excel leído. Usa "Ajustar columnas" si faltó detectar algún campo.',
+              parsed.items.length ? 'success' : 'warning');
+          } catch (err) {
+            toast(err?.message || 'No se pudo leer el archivo Excel', 'error');
+          }
+        }
+
+        document.getElementById('f-excel-input').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          handleFormExcelFile(file);
+        });
+
+        const dropzone = document.getElementById('excel-dropzone');
+        dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropzone.style.borderColor = 'var(--primary)';
+        });
+        dropzone.addEventListener('dragleave', () => {
+          dropzone.style.borderColor = '';
+        });
+        dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropzone.style.borderColor = '';
+          const file = e.dataTransfer?.files?.[0];
+          if (file) handleFormExcelFile(file);
+        });
+
+        if (excelSession) {
+          applyExcelToForm(excelSession, false);
+          if (!excelSession.items?.length) addRow();
+        } else if (pi?.items?.length) {
+          pi.items.forEach(addRow);
+        } else {
+          addRow();
+        }
 
         function updateFileLbl() {
           const el = document.getElementById('f-file-lbl');
@@ -3272,6 +4004,25 @@
         document.getElementById('btn-new').addEventListener('click', () => openSheet('form', null));
         document.getElementById('btn-new-mobile').addEventListener('click', () => openSheet('form', null));
         document.getElementById('btn-empty-new').addEventListener('click', () => openSheet('form', null));
+
+        const quickExcelInp = document.getElementById('excel-quick-input');
+        document.getElementById('btn-import-excel').addEventListener('click', () => quickExcelInp.click());
+        quickExcelInp.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          toast('Leyendo archivo Excel...', 'warning');
+          try {
+            const parsed = await readExcelProformaFile(file);
+            openSheet('form', null, parsed);
+            toast(parsed.items.length
+              ? `Excel importado: ${parsed.items.length} SKUs listos para revisar`
+              : 'Excel leído. Usa "Ajustar columnas" para asignar los campos.',
+              parsed.items.length ? 'success' : 'warning');
+          } catch (err) {
+            toast(err?.message || 'No se pudo leer el archivo Excel', 'error');
+          }
+        });
 
         document.getElementById('btn-sync').addEventListener('click', openSyncModal);
         document.getElementById('btn-close-sync').addEventListener('click', closeSyncModal);
