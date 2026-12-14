@@ -838,10 +838,13 @@
         <input id="sh-excel-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv" class="hidden" />
       </div>
 
-      <!-- Ordered Caption -->
-      <div class="flex items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)] px-1">
-        <span>Ordenados por fecha estimada de llegada a <strong class="text-[var(--foreground)]">Puerto Cabello</strong> (más próxima primero)</span>
-        <span class="hidden sm:inline">Toca un contenedor para desplegar</span>
+      <!-- Ordered Caption + Live Auto-Sync Status -->
+      <div class="flex items-center justify-between gap-2 flex-wrap text-[11px] text-[var(--muted-foreground)] px-1">
+        <span>Ordenados por llegada estimada a <strong class="text-[var(--foreground)]">Puerto Cabello</strong> (más próxima primero)</span>
+        <span id="sh-live-status" class="inline-flex items-center gap-1.5 font-medium shrink-0">
+          <span id="sh-live-dot" class="w-2 h-2 rounded-full" style="background-color: var(--muted-foreground);"></span>
+          <span id="sh-live-text">Listo para actualizar</span>
+        </span>
       </div>
 
       <!-- SHIPPING CONTAINER CARDS GRID -->
@@ -2896,6 +2899,9 @@
         state.focusIndex = 0;
         window.scrollTo({ top: 0, behavior: 'smooth' });
         renderAll();
+        if (screen === 'shipments') {
+          syncShipmentsFromGoogleSheet({ silent: true });
+        }
       }
 
       function renderAll() {
@@ -3433,22 +3439,58 @@
         });
       }
 
-      function parseShipmentsFromWorkbook(wb) {
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
-        // Propagate merged cell values down/across so multi-row BL shipments stay grouped accurately
-        const merges = ws['!merges'] || [];
-        for (const m of merges) {
-          const anchor = (rows[m.s.r] || [])[m.s.c];
-          if (anchor === undefined || anchor === '') continue;
-          for (let r = m.s.r; r <= m.e.r; r++) {
-            if (!rows[r]) rows[r] = [];
-            for (let c = m.s.c; c <= m.e.c; c++) {
-              if (rows[r][c] === undefined || rows[r][c] === '') rows[r][c] = anchor;
-            }
+      function parseCSVRows(text) {
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+        const s = String(text || '');
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (inQuotes) {
+            if (ch === '"' && s[i + 1] === '"') { cell += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else cell += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { row.push(cell); cell = ''; }
+            else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+            else if (ch !== '\r') cell += ch;
           }
         }
+        if (cell.length || row.length) { row.push(cell); rows.push(row); }
+        return rows;
+      }
 
+      function gvizTableToRows(table) {
+        const rows = [];
+        const cols = Array.isArray(table?.cols) ? table.cols : [];
+        const pad = n => String(n).padStart(2, '0');
+        const hasLabels = cols.some(c => String(c?.label || '').trim().length > 0);
+        if (hasLabels) {
+          rows.push(cols.map(c => String(c?.label || '').trim()));
+        }
+        const rawRows = Array.isArray(table?.rows) ? table.rows : [];
+        for (const r of rawRows) {
+          const cells = Array.isArray(r?.c) ? r.c : [];
+          rows.push(cells.map(c => {
+            if (!c) return '';
+            if (typeof c.v === 'string') {
+              const dm = c.v.match(/^Date\((\d+),(\d+),(\d+)/);
+              if (dm) {
+                const y = Number(dm[1]), m = Number(dm[2]), d = Number(dm[3]);
+                if (y >= 1990 && y <= 2100) return `${y}-${pad(m + 1)}-${pad(d)}`;
+                return c.f != null ? String(c.f) : '';
+              }
+            }
+            if (c.f != null && String(c.f).trim() !== '') return String(c.f);
+            return c.v != null ? String(c.v) : '';
+          }));
+        }
+        return rows;
+      }
+
+      function parseShipmentsFromRows(rows) {
         // Locate header row dynamically
         let hdrIdx = 0;
         const col = { pos: -1, code: -1, concept: -1, qty: -1, cont: -1, fob: -1, ft20: -1, hc40: -1, tipo: -1, bl: -1, oc: -1, emb: -1, eta: -1, udl: -1, rec: -1 };
@@ -3492,11 +3534,12 @@
           const rawBl = String(row[col.bl] ?? '').trim();
           const rawConcept = col.concept >= 0 ? String(row[col.concept] ?? '').replace(/\s+/g, ' ').trim() : '';
           const rawPos = col.pos >= 0 ? (parseInt(row[col.pos], 10) || 0) : 0;
-          if (!rawBl && !rawConcept) continue;
+          if (!rawBl && !rawConcept && !rawPos) continue;
 
-          // Inherit vertical values for CSV exports (where merged cells leave blank sub-rows)
-          if (rawBl) {
-            lastBl = rawBl;
+          // Inherit vertical values across merged sub-rows, while starting a new shipment on new BL or new POS
+          const isNewGroup = Boolean((rawPos && rawPos !== lastPos) || (rawBl && rawBl !== lastBl));
+          if (isNewGroup) {
+            lastBl = rawBl || 'POR CONFIRMAR BL';
             lastPos = rawPos || (lastPos + 1);
             lastFob = col.fob >= 0 ? String(row[col.fob] ?? '').replace(/\s+/g, ' ').trim() : '';
             last20 = col.ft20 >= 0 ? (parseSmartNumber(row[col.ft20], true) || 0) : 0;
@@ -3550,6 +3593,24 @@
         return out;
       }
 
+      function parseShipmentsFromWorkbook(wb) {
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
+        // Propagate merged cell values down/across so multi-row BL shipments stay grouped accurately
+        const merges = ws['!merges'] || [];
+        for (const m of merges) {
+          const anchor = (rows[m.s.r] || [])[m.s.c];
+          if (anchor === undefined || anchor === '') continue;
+          for (let r = m.s.r; r <= m.e.r; r++) {
+            if (!rows[r]) rows[r] = [];
+            for (let c = m.s.c; c <= m.e.c; c++) {
+              if (rows[r][c] === undefined || rows[r][c] === '') rows[r][c] = anchor;
+            }
+          }
+        }
+        return parseShipmentsFromRows(rows);
+      }
+
       async function importShipmentsExcelFile(file) {
         if (!file) return;
         toast('Leyendo Excel de embarques...', 'warning');
@@ -3562,32 +3623,106 @@
           state.shipments = parsed;
           syncAllShipments();
           renderAll();
+          setShipmentsLiveStatus('live', `Excel cargado · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
           toast(`${parsed.length} embarques cargados y sincronizados`);
         } catch (err) {
           toast(err?.message || 'No se pudo leer el archivo de embarques', 'error');
         }
       }
 
-      async function syncShipmentsFromGoogleSheet() {
+      function setShipmentsLiveStatus(mode, text) {
+        const dot = document.getElementById('sh-live-dot');
+        const lbl = document.getElementById('sh-live-text');
+        if (dot) {
+          dot.style.backgroundColor = mode === 'live' ? 'var(--success)'
+            : mode === 'loading' ? 'var(--warning)'
+            : mode === 'error' ? 'var(--error)'
+            : 'var(--muted-foreground)';
+        }
+        if (lbl) lbl.textContent = text;
+      }
+
+      function fetchShipmentsViaGvizJSONP() {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          let settled = false;
+          const cleanup = () => {
+            clearTimeout(timer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+          };
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('Tiempo agotado al leer Google Sheets'));
+          }, 12000);
+
+          window.google = window.google || {};
+          window.google.visualization = window.google.visualization || {};
+          window.google.visualization.Query = {
+            setResponse: (resp) => {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              if (!resp || resp.status === 'error' || !resp.table) {
+                reject(new Error('Respuesta inválida de Google Sheets'));
+                return;
+              }
+              try {
+                const rows = gvizTableToRows(resp.table);
+                resolve(parseShipmentsFromRows(rows));
+              } catch (err) {
+                reject(err);
+              }
+            }
+          };
+
+          script.onerror = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('Error de red cargando Google Sheets'));
+          };
+          script.src = `https://docs.google.com/spreadsheets/d/${SHIPMENTS_SHEET_ID}/gviz/tq?tqx=out:json&headers=1&_t=${Date.now()}`;
+          document.head.appendChild(script);
+        });
+      }
+
+      let shSyncInFlight = false;
+      async function syncShipmentsFromGoogleSheet({ silent = false } = {}) {
+        if (shSyncInFlight) return;
+        shSyncInFlight = true;
         const btn = document.getElementById('btn-sh-sync-sheet');
         if (btn) btn.disabled = true;
-        toast('Sincronizando desde Google Sheets...', 'warning');
+        setShipmentsLiveStatus('loading', 'Leyendo Excel en vivo...');
+        if (!silent) toast('Actualizando embarques desde Google Sheets...', 'warning');
+
         try {
-          const XLSX = await ensureXLSX();
-          const url = `https://docs.google.com/spreadsheets/d/${SHIPMENTS_SHEET_ID}/gviz/tq?tqx=out:csv`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error('No se pudo descargar la hoja de Google Sheets.');
-          const csvText = await res.text();
-          const wb = XLSX.read(csvText, { type: 'string' });
-          const parsed = parseShipmentsFromWorkbook(wb);
-          if (!parsed.length) throw new Error('No se detectaron embarques en Google Sheets.');
+          let parsed = null;
+          // Strategy 1 (Primary, Zero-CORS): Google Visualization JSONP script tag
+          try {
+            parsed = await fetchShipmentsViaGvizJSONP();
+          } catch {
+            // Strategy 2 (Fallback): Direct CSV fetch + built-in RFC-4180 CSV parser
+            const url = `https://docs.google.com/spreadsheets/d/${SHIPMENTS_SHEET_ID}/gviz/tq?tqx=out:csv&_t=${Date.now()}`;
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error('No se pudo leer el archivo de Google Sheets.');
+            const csvText = await res.text();
+            parsed = parseShipmentsFromRows(parseCSVRows(csvText));
+          }
+
+          if (!parsed || !parsed.length) throw new Error('No se detectaron embarques en el archivo.');
           state.shipments = parsed;
           syncAllShipments();
           renderAll();
-          toast(`${parsed.length} embarques actualizados desde Google Sheets`);
+          const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setShipmentsLiveStatus('live', `Excel actualizado · ${nowTime}`);
+          if (!silent) toast(`${parsed.length} embarques actualizados desde Google Sheets`);
         } catch {
-          toast('No se pudo leer directo por CORS; puedes subir el .xlsx con el botón "Excel".', 'warning');
+          setShipmentsLiveStatus('error', 'Mostrando última copia guardada');
+          if (!silent) toast('No se pudo leer en vivo ahora; mostrando copia guardada.', 'warning');
         } finally {
+          shSyncInFlight = false;
           if (btn) btn.disabled = false;
         }
       }
@@ -5818,6 +5953,8 @@
               closeLockOverlay();
               toast(userName ? `Bienvenido, ${userName}` : 'Acceso concedido');
             }
+            // Refresh Detalle de Embarque from live Google Sheet in background right after unlock
+            syncShipmentsFromGoogleSheet({ silent: true });
           } finally {
             btn.disabled = false;
             btn.textContent = 'Entrar';
@@ -5828,11 +5965,19 @@
           if (isAppUnlocked && syncState.dbUrl && syncState.roomHash) {
             forcePullNow();
           }
+          if (isAppUnlocked && state.screen === 'shipments') {
+            syncShipmentsFromGoogleSheet({ silent: true });
+          }
         });
 
         document.addEventListener('visibilitychange', () => {
-          if (isAppUnlocked && document.visibilityState === 'visible' && syncState.dbUrl && syncState.roomHash && !syncState.eventSource) {
-            openEventStream();
+          if (isAppUnlocked && document.visibilityState === 'visible') {
+            if (syncState.dbUrl && syncState.roomHash && !syncState.eventSource) {
+              openEventStream();
+            }
+            if (state.screen === 'shipments') {
+              syncShipmentsFromGoogleSheet({ silent: true });
+            }
           }
         });
 
@@ -5866,7 +6011,10 @@
           if (!btn) return;
           const target = btn.getAttribute('data-shdock');
           if (target === 'home') navigateTo('home');
-          else if (target === 'shipments') window.scrollTo({ top: 0, behavior: 'smooth' });
+          else if (target === 'shipments') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            syncShipmentsFromGoogleSheet({ silent: false });
+          }
           else if (target === 'excel') shExcelInp.click();
           else if (target === 'new') openSheet('shipment-form', null);
         });
@@ -5884,7 +6032,7 @@
           const card = e.target.closest('[data-open-sh]');
           if (card) openSheet('shipment', card.getAttribute('data-open-sh'));
         });
-        document.getElementById('btn-sh-sync-sheet').addEventListener('click', syncShipmentsFromGoogleSheet);
+        document.getElementById('btn-sh-sync-sheet').addEventListener('click', () => syncShipmentsFromGoogleSheet({ silent: false }));
         document.getElementById('btn-sh-import-excel').addEventListener('click', () => shExcelInp.click());
         shExcelInp.addEventListener('change', (e) => {
           const file = e.target.files?.[0];
