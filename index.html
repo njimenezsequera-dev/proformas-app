@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ProformaFlow — Control de Proformas</title>
-  <meta name="theme-color" content="#1d4ed8" />
+  <title>ProformaFlow — Control de Proformas y Órdenes</title>
+  <meta name="theme-color" content="#141519" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,6 +13,9 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
@@ -23,90 +26,155 @@
       padding: 0;
       background-color: var(--background);
       color: var(--foreground);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-size: 14px;
       line-height: 1.5;
-      transition: background-color 160ms ease, color 160ms ease;
+      transition: background-color 180ms ease, color 180ms ease;
     }
 
-    /* Optional user-toggled Light / Dark themes (never touches :root) */
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    }
+
+    /* Sleek Obsidian Dark (default, matching reference) & Crisp Light */
     body[data-theme="light"] {
-      --background: #f6f7f9;
+      --background: #f2f3f7;
       --card: #ffffff;
-      --content: #f8fafc;
-      --sidebar: #f1f5f9;
-      --border: #e2e8f0;
-      --card-border: #e2e8f0;
-      --foreground: #0f172a;
-      --muted-foreground: #64748b;
-      --placeholder: #94a3b8;
-      --primary: #1d4ed8;
+      --card-elevated: #f8f9fc;
+      --content: #f4f5f9;
+      --sidebar: #eceef4;
+      --border: #e3e6ef;
+      --card-border: #e3e6ef;
+      --foreground: #141519;
+      --muted-foreground: #646a78;
+      --placeholder: #949ba8;
+      --primary: #f97316;
       --primary-foreground: #ffffff;
+      --accent-blue: #4f6ef7;
       --success: #15803d;
-      --warning: #b45309;
+      --warning: #c2610c;
       --error: #dc2626;
+      --dock-bg: rgba(255, 255, 255, 0.88);
     }
 
     body[data-theme="dark"] {
-      --background: #0d1015;
-      --card: #151921;
-      --content: #1c212c;
-      --sidebar: #11151c;
-      --border: #262d3a;
-      --card-border: #262d3a;
-      --foreground: #f1f5f9;
-      --muted-foreground: #94a3b8;
-      --placeholder: #64748b;
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
+      --background: #141519;
+      --card: #1d1f26;
+      --card-elevated: #252832;
+      --content: #22252e;
+      --sidebar: #181a20;
+      --border: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --foreground: #f8fafc;
+      --muted-foreground: #98a0b3;
+      --placeholder: #676f82;
+      --primary: #fb923c;
+      --primary-foreground: #141519;
+      --accent-blue: #6b8cff;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #fb7185;
+      --dock-bg: rgba(24, 26, 32, 0.88);
+    }
+
+    /* Modular Bento Cards (inspired by reference aesthetic) */
+    .bento-card {
+      border-radius: 26px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 180ms ease;
+    }
+    .bento-interactive:hover {
+      transform: translateY(-2px);
+    }
+    .bento-interactive:active {
+      transform: scale(0.988);
+    }
+
+    .bento-amber {
+      background: linear-gradient(150deg, #ffd866 0%, #fb9b50 56%, #f4726c 100%);
+      color: #141519;
+      box-shadow: 0 14px 34px -16px rgba(249, 115, 22, 0.45);
+    }
+    .bento-white {
+      background: #ffffff;
+      color: #141519;
+      box-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.25);
+    }
+    .bento-mint {
+      background: linear-gradient(150deg, #86efac 0%, #34d399 58%, #10b981 100%);
+      color: #141519;
+      box-shadow: 0 14px 34px -16px rgba(16, 185, 129, 0.42);
+    }
+    .bento-iris {
+      background: linear-gradient(150deg, #6b8cff 0%, #7c6cf6 52%, #ec7cb8 100%);
+      color: #ffffff;
+      box-shadow: 0 14px 34px -16px rgba(124, 108, 246, 0.45);
+    }
+    .bento-surface {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+    }
+
+    .bento-icon-dark {
+      background: #18191f;
+      color: #ffffff;
+      border-radius: 14px;
+    }
+    .bento-chip-dark {
+      background: rgba(20, 21, 25, 0.14);
+      color: #141519;
+    }
+    .bento-chip-light {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
     }
 
     .badge-success {
-      background-color: color-mix(in srgb, var(--success) 13%, transparent);
+      background-color: color-mix(in srgb, var(--success) 15%, transparent);
       color: var(--success);
     }
     .badge-warning {
-      background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+      background-color: color-mix(in srgb, var(--warning) 16%, transparent);
       color: var(--warning);
     }
     .badge-error {
-      background-color: color-mix(in srgb, var(--error) 13%, transparent);
+      background-color: color-mix(in srgb, var(--error) 15%, transparent);
       color: var(--error);
     }
     .badge-primary {
-      background-color: color-mix(in srgb, var(--primary) 13%, transparent);
+      background-color: color-mix(in srgb, var(--primary) 16%, transparent);
       color: var(--primary);
     }
     .badge-muted {
-      background-color: color-mix(in srgb, var(--muted-foreground) 12%, transparent);
+      background-color: color-mix(in srgb, var(--muted-foreground) 14%, transparent);
       color: var(--muted-foreground);
     }
 
     .surface-subtle {
-      background-color: color-mix(in srgb, var(--foreground) 3.5%, transparent);
+      background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
     }
     .surface-hover:hover {
-      background-color: color-mix(in srgb, var(--foreground) 4.5%, transparent);
+      background-color: color-mix(in srgb, var(--foreground) 5.5%, transparent);
     }
     .progress-track {
-      background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
+      background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
     }
 
     .pill {
       border: 1px solid var(--border);
-      background-color: transparent;
+      background-color: var(--card);
       color: var(--muted-foreground);
-      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
     }
     .pill:hover {
       color: var(--foreground);
-      background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+      background-color: color-mix(in srgb, var(--foreground) 6%, var(--card));
     }
     .pill-active {
       border-color: var(--primary);
-      background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+      background-color: color-mix(in srgb, var(--primary) 16%, var(--card));
       color: var(--primary);
       font-weight: 600;
     }
@@ -115,7 +183,7 @@
       background-color: var(--content);
       color: var(--foreground);
       border: 1px solid var(--border);
-      transition: border-color 120ms ease;
+      transition: border-color 140ms ease;
     }
     .input-field::placeholder { color: var(--placeholder); }
     .input-field:focus {
@@ -126,41 +194,51 @@
     .btn-primary {
       background-color: var(--primary);
       color: var(--primary-foreground);
-      transition: opacity 120ms ease;
+      font-weight: 600;
+      transition: opacity 140ms ease, transform 140ms ease;
     }
-    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.98); }
 
     .btn-ghost {
       background-color: var(--card);
       color: var(--foreground);
       border: 1px solid var(--border);
-      transition: background-color 120ms ease, color 120ms ease;
+      transition: background-color 140ms ease, color 140ms ease;
     }
     .btn-ghost:hover {
-      background-color: color-mix(in srgb, var(--foreground) 5%, var(--card));
+      background-color: color-mix(in srgb, var(--foreground) 6%, var(--card));
     }
 
     .icon-btn {
       color: var(--muted-foreground);
-      transition: background-color 120ms ease, color 120ms ease;
+      transition: background-color 140ms ease, color 140ms ease;
     }
     .icon-btn:hover {
       color: var(--foreground);
-      background-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+      background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
     }
     .icon-btn-danger:hover {
       color: var(--error);
-      background-color: color-mix(in srgb, var(--error) 12%, transparent);
+      background-color: color-mix(in srgb, var(--error) 14%, transparent);
     }
     .icon-btn-armed {
       color: var(--error) !important;
-      background-color: color-mix(in srgb, var(--error) 14%, transparent) !important;
-      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent) !important;
+      background-color: color-mix(in srgb, var(--error) 16%, transparent) !important;
+      border: 1px solid color-mix(in srgb, var(--error) 38%, transparent) !important;
+    }
+
+    .dock-nav {
+      background-color: var(--dock-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.45);
     }
 
     .backdrop {
-      background-color: color-mix(in srgb, var(--background) 68%, transparent);
-      backdrop-filter: blur(3px);
+      background-color: color-mix(in srgb, var(--background) 72%, transparent);
+      backdrop-filter: blur(6px);
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -170,7 +248,13 @@
       from { transform: translateX(20px); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
-    .animate-sheet { animation: slideIn 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .animate-sheet { animation: slideIn 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @keyframes fadeUp {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-screen { animation: fadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1); }
 
     @media print {
       body * { visibility: hidden !important; }
@@ -196,242 +280,432 @@
 <body class="min-h-screen antialiased">
 
   <!-- MAIN CONTAINER -->
-  <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-28 sm:pb-24 space-y-5">
 
-    <!-- MINIMAL RESPONSIVE HEADER -->
-    <header class="space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)] truncate">Control de Proformas</h1>
-          <p class="text-xs text-[var(--muted-foreground)] truncate">Compras Internacionales</p>
-        </div>
+    <!-- MINIMAL TOP BAR -->
+    <header class="flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btn-go-home" type="button" title="Volver al inicio"
+          class="hidden btn-ghost h-9 px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Inicio</span>
+        </button>
 
-        <!-- Mobile quick right actions: Theme + Primary CTA -->
-        <div class="flex sm:hidden items-center gap-1.5 shrink-0">
-          <button id="btn-theme-mobile" type="button" aria-label="Cambiar tema" title="Cambiar tema"
-            class="btn-ghost w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer"></button>
-          <button id="btn-new-mobile" type="button"
-            class="btn-primary h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            <span>Cargar</span>
-          </button>
+        <div id="brand-mark" class="flex items-center gap-2.5 min-w-0">
+          <img src="./icon.svg" alt="ProformaFlow" class="w-9 h-9 rounded-2xl shrink-0" />
+          <div class="min-w-0">
+            <h1 id="topbar-title" class="text-sm sm:text-base font-bold tracking-tight text-[var(--foreground)] truncate">ProformaFlow</h1>
+            <p id="topbar-sub" class="text-[11px] text-[var(--muted-foreground)] truncate">Compras Internacionales</p>
+          </div>
         </div>
       </div>
 
-      <!-- Secondary actions (compact scrollable row on mobile, inline on desktop) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="btn-sync" type="button" title="Sincronización compartida en equipo"
-          class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0">
+          class="btn-ghost h-9 px-3 rounded-full text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
           <span id="sync-dot" class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--muted-foreground);"></span>
           <span id="sync-label">Local</span>
         </button>
 
-        <button id="btn-import-excel" type="button" title="Cargar cualquier Excel o CSV y extraer los datos automáticamente"
-          class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0" style="color: var(--success);">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="8" y1="13" x2="16" y2="13"/>
-            <line x1="8" y1="17" x2="16" y2="17"/>
-            <line x1="12" y1="10" x2="12" y2="20"/>
-          </svg>
-          <span>Importar Excel</span>
+        <button id="btn-import-excel" type="button" title="Importar Excel o CSV"
+          class="hidden sm:inline-flex btn-ghost h-9 px-3 rounded-full text-xs font-medium items-center gap-1.5 whitespace-nowrap cursor-pointer" style="color: var(--success);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="12" y1="10" x2="12" y2="20"/></svg>
+          <span>Excel</span>
         </button>
         <input id="excel-quick-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv" class="hidden" />
 
-        <button id="btn-export-pdf" type="button"
-          class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/>
-          </svg>
-          <span>Resumen PDF</span>
-        </button>
-
-        <button id="btn-export-csv" type="button"
-          class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer shrink-0">
-          CSV
-        </button>
-
-        <button id="btn-clear-all" type="button"
-          class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer shrink-0" style="color: var(--error);">
-          Vaciar lista
-        </button>
-
+        <button id="btn-theme-mobile" type="button" aria-label="Cambiar tema" title="Cambiar tema"
+          class="btn-ghost w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"></button>
         <button id="btn-theme-desktop" type="button" aria-label="Cambiar tema" title="Cambiar tema Claro / Oscuro"
-          class="hidden sm:inline-flex btn-ghost w-8 h-8 rounded-lg items-center justify-center cursor-pointer shrink-0"></button>
+          class="hidden"></button>
 
         <button id="btn-new" type="button"
-          class="hidden sm:inline-flex btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          <span>Cargar Proforma</span>
+          class="hidden sm:inline-flex btn-primary h-9 px-4 rounded-full text-xs items-center gap-1.5 whitespace-nowrap cursor-pointer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span id="btn-new-label">Cargar</span>
         </button>
+        <button id="btn-new-mobile" type="button" class="hidden"></button>
       </div>
     </header>
 
-    <!-- VIEW SWITCHER: ACTIVAS / HISTÓRICO / TODAS -->
-    <nav id="view-tabs" aria-label="Vista de proformas" class="flex items-center justify-between gap-2 flex-wrap">
-      <div class="inline-flex items-center gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--card)]">
-        <button type="button" data-view="active" class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">
-          <span>Activas</span>
-          <span id="count-active" class="px-1.5 py-0.5 rounded-md text-[11px] tabular-nums badge-primary">0</span>
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: HOME GATE (PROFORMAS vs ÓRDENES DE COMPRA)                -->
+    <!-- =================================================================== -->
+    <section id="screen-home" class="animate-screen space-y-6 pt-2 sm:pt-6">
+      <div class="space-y-2 max-w-xl">
+        <div class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--muted-foreground)]">Panel de Compras Internacionales</div>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.06] text-[var(--foreground)]">
+          ¿A qué panel<br/>deseas ingresar?
+        </h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] pt-1">
+          Elige el módulo para ver el resumen modular de depósitos, balances, peso y CBM o revisar documento por documento.
+        </p>
+      </div>
+
+      <!-- Two Modular Entry Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- PROFORMAS ENTRY CARD -->
+        <button id="btn-enter-pi" type="button"
+          class="bento-card bento-interactive bento-amber text-left p-5 sm:p-6 flex flex-col justify-between min-h-[220px] sm:min-h-[250px] cursor-pointer border-0">
+          <div class="flex items-start justify-between gap-3 w-full">
+            <span class="bento-icon-dark w-11 h-11 inline-flex items-center justify-center shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <span id="home-pi-badge" class="bento-chip-dark px-3 py-1 rounded-full text-[11px] font-bold tabular-nums">0 activas</span>
+          </div>
+
+          <div class="space-y-1.5 pt-6">
+            <div class="text-xs font-bold uppercase tracking-wider opacity-75">Panel Principal</div>
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight">Proformas</div>
+            <div id="home-pi-total" class="text-lg sm:text-xl font-bold tabular-nums opacity-90">$0.00</div>
+            <div id="home-pi-meta" class="text-xs font-medium opacity-75">0 kg · 0 m³</div>
+          </div>
+
+          <div class="pt-5 flex items-center justify-between w-full">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-[#141519] text-white">
+              <span>Entrar a Proformas</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+            <span id="home-pi-hist" class="text-[11px] font-semibold opacity-75">0 histórico</span>
+          </div>
         </button>
-        <button type="button" data-view="history" class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-          </svg>
-          <span>Histórico</span>
-          <span id="count-history" class="px-1.5 py-0.5 rounded-md text-[11px] tabular-nums badge-muted">0</span>
-        </button>
-        <button type="button" data-view="all" class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">
-          <span>Todas</span>
-          <span id="count-all" class="px-1.5 py-0.5 rounded-md text-[11px] tabular-nums badge-muted">0</span>
+
+        <!-- ÓRDENES DE COMPRA ENTRY CARD -->
+        <button id="btn-enter-po" type="button"
+          class="bento-card bento-interactive bento-mint text-left p-5 sm:p-6 flex flex-col justify-between min-h-[220px] sm:min-h-[250px] cursor-pointer border-0">
+          <div class="flex items-start justify-between gap-3 w-full">
+            <span class="bento-icon-dark w-11 h-11 inline-flex items-center justify-center shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/><circle cx="16.5" cy="15.5" r="1.5"/></svg>
+            </span>
+            <span id="home-po-badge" class="bento-chip-dark px-3 py-1 rounded-full text-[11px] font-bold tabular-nums">0 activas</span>
+          </div>
+
+          <div class="space-y-1.5 pt-6">
+            <div class="text-xs font-bold uppercase tracking-wider opacity-75">Gestión de Pedidos</div>
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight">Órdenes de Compra</div>
+            <div id="home-po-total" class="text-lg sm:text-xl font-bold tabular-nums opacity-90">$0.00</div>
+            <div id="home-po-meta" class="text-xs font-medium opacity-75">0 kg · 0 m³</div>
+          </div>
+
+          <div class="pt-5 flex items-center justify-between w-full">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-[#141519] text-white">
+              <span>Entrar a Órdenes</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+            <span id="home-po-hist" class="text-[11px] font-semibold opacity-75">0 histórico</span>
+          </div>
         </button>
       </div>
-      <span id="view-subtitle" class="text-xs text-[var(--muted-foreground)] hidden sm:inline">Proformas en curso</span>
-    </nav>
 
-    <!-- COMPACT SUMMARY STRIP (Optimized for mobile & desktop) -->
-    <section aria-label="Resumen en dólares y duración" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:px-5 sm:py-4">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-0 lg:divide-x lg:divide-[var(--border)]">
-        <div class="pb-2.5 lg:pb-0 border-b lg:border-b-0 border-[var(--border)] lg:pr-5">
-          <div id="sum-total-lbl" class="text-xs text-[var(--muted-foreground)]">Total en Proformas (USD)</div>
-          <div id="sum-total" class="text-lg sm:text-xl font-semibold tabular-nums text-[var(--foreground)] mt-0.5">$0.00</div>
-          <div id="sum-count" class="text-xs text-[var(--muted-foreground)] mt-0.5">0 PI · 0 SKUs</div>
-        </div>
-
-        <div class="pb-2.5 lg:pb-0 border-b lg:border-b-0 border-[var(--border)] lg:px-5">
-          <div class="text-xs text-[var(--muted-foreground)]">Depósitos / Pagado</div>
-          <div class="flex items-baseline gap-1.5 mt-0.5 flex-wrap">
-            <span id="sum-paid" class="text-base sm:text-xl font-semibold tabular-nums" style="color: var(--success);">$0.00</span>
-            <span id="sum-paid-pct" class="text-xs font-mono text-[var(--muted-foreground)]">0%</span>
+      <!-- Compact Global Pulse Footer -->
+      <div class="bento-card bento-surface p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-2xl badge-primary inline-flex items-center justify-center shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Resumen global en curso</div>
+            <div id="home-global-pulse" class="text-xs text-[var(--muted-foreground)] truncate">Cargando métricas...</div>
           </div>
-          <div id="sum-paid-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Cobertura de pago</div>
         </div>
-
-        <div class="lg:px-5">
-          <div class="text-xs text-[var(--muted-foreground)]">Balance Pendiente</div>
-          <div class="flex items-baseline gap-1.5 mt-0.5 flex-wrap">
-            <span id="sum-balance" class="text-base sm:text-xl font-semibold tabular-nums text-[var(--foreground)]">$0.00</span>
-            <span id="sum-alerts" class="text-xs text-[var(--muted-foreground)]">Al día</span>
-          </div>
-          <div id="sum-bal-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Por liquidar</div>
-        </div>
-
-        <div class="lg:pl-5">
-          <div id="sum-dur-lbl" class="text-xs text-[var(--muted-foreground)]">Duración Promedio</div>
-          <div class="flex items-baseline gap-1.5 mt-0.5 flex-wrap">
-            <span id="sum-duration" class="text-base sm:text-xl font-semibold tabular-nums text-[var(--foreground)]">—</span>
-            <span id="sum-eta-rate" class="text-xs text-[var(--muted-foreground)]"></span>
-          </div>
-          <div id="sum-dur-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Tiempo de ciclo</div>
-        </div>
+        <button id="btn-home-import-excel" type="button" class="btn-ghost px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0" style="color: var(--success);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span>Importar Excel</span>
+        </button>
       </div>
     </section>
 
-    <!-- BUYER PILLS + COLLAPSIBLE SEARCH / FILTERS -->
-    <section class="space-y-2.5">
-      <!-- Buyer filter pills -->
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-        <div id="buyer-pills" class="flex items-center gap-1.5"></div>
-        <div id="add-buyer-wrap" class="flex items-center gap-1 shrink-0">
-          <button id="btn-show-add-buyer" type="button" class="pill px-2.5 py-1 rounded-full text-xs cursor-pointer whitespace-nowrap">+ Comprador</button>
-          <div id="inline-buyer-form" class="hidden flex items-center gap-1">
-            <input id="inline-buyer-input" type="text" placeholder="Nombre..." class="input-field px-2.5 py-1 rounded-full text-xs w-32 sm:w-36" />
-            <button id="btn-save-buyer" type="button" class="btn-primary px-2.5 py-1 rounded-full text-xs cursor-pointer">OK</button>
-            <button id="btn-cancel-buyer" type="button" class="pill px-2 py-1 rounded-full text-xs cursor-pointer">&times;</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Search + mobile filter toggle -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="relative flex-1 min-w-[180px]">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <input id="search-input" type="search" placeholder="Buscar proforma, proveedor o SKU..."
-            class="input-field w-full pl-8 pr-3 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm" />
-        </div>
-
-        <button id="btn-toggle-filters" type="button"
-          class="sm:hidden btn-ghost px-3 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
-          </svg>
-          <span>Filtros</span>
-          <span id="mobile-filter-badge" class="hidden px-1.5 rounded-full text-xs badge-primary"></span>
-        </button>
-
-        <div id="filters-wrap" class="hidden sm:flex items-center gap-2 w-full sm:w-auto">
-          <select id="filter-status" aria-label="Estatus de proforma" class="input-field flex-1 sm:flex-none px-2.5 py-2 sm:py-1.5 rounded-lg text-xs">
-            <option value="">Estatus: Todos</option>
-            <option value="Pendiente">Pendiente</option>
-            <option value="Aprobada">Aprobada</option>
-            <option value="En producción">En producción</option>
-            <option value="Lista p/ embarque">Lista p/ embarque</option>
-            <option value="En tránsito">En tránsito</option>
-            <option value="Recibida">Recibida</option>
-            <option value="Cancelada">Cancelada</option>
-          </select>
-
-          <select id="filter-payment" aria-label="Estatus de pago" class="input-field flex-1 sm:flex-none px-2.5 py-2 sm:py-1.5 rounded-lg text-xs">
-            <option value="">Pago: Todos</option>
-            <option value="Sin pagar">Sin pagar</option>
-            <option value="Depósito pagado">Depósito pagado</option>
-            <option value="Pago parcial">Pago parcial</option>
-            <option value="Pagado 100%">Pagado 100%</option>
-            <option value="Vencido">Vencido</option>
-          </select>
-
-          <button id="btn-reset-filters" type="button" class="hidden text-xs font-medium px-2 py-1 cursor-pointer shrink-0" style="color: var(--primary);">
-            Limpiar
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: MODULAR SUMMARY BENTO (RESUMEN DEL PANEL)                 -->
+    <!-- =================================================================== -->
+    <section id="screen-summary" class="hidden animate-screen space-y-4">
+      <!-- Scope Switcher + Primary Jump to Card-by-Card -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div id="view-tabs" class="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--border)] bg-[var(--card)]">
+          <button type="button" data-view="active" class="px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+            <span>Activas</span>
+            <span id="count-active" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-primary">0</span>
+          </button>
+          <button type="button" data-view="history" class="px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+            <span>Histórico</span>
+            <span id="count-history" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-muted">0</span>
+          </button>
+          <button type="button" data-view="all" class="px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+            <span>Todas</span>
+            <span id="count-all" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-muted">0</span>
           </button>
         </div>
+
+        <button id="btn-go-cards" type="button"
+          class="btn-primary h-9 px-4 rounded-full text-xs inline-flex items-center gap-1.5 cursor-pointer">
+          <span id="btn-go-cards-label">Ver Proforma por Proforma</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+
+      <!-- 4 SIGNATURE MODULAR BENTO CARDS (2x2 mobile, 4-col desktop) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- CARD 1: TOTAL DEPÓSITOS -->
+        <div data-focus-breakdown="finance" class="bento-card bento-interactive bento-amber p-4 sm:p-5 flex flex-col justify-between min-h-[168px] sm:min-h-[192px] cursor-pointer">
+          <div class="flex items-start justify-between gap-2">
+            <span class="bento-icon-dark w-9 h-9 inline-flex items-center justify-center shrink-0">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <span id="sum-paid-pct" class="bento-chip-dark px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono">0%</span>
+          </div>
+          <div class="space-y-1 pt-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Total Depósitos</div>
+            <div id="sum-paid" class="text-xl sm:text-2xl font-extrabold tabular-nums tracking-tight leading-tight">$0.00</div>
+            <div id="sum-total-ref" class="text-[11px] font-semibold opacity-75 truncate">de $0.00 total</div>
+          </div>
+        </div>
+
+        <!-- CARD 2: TOTAL BALANCES -->
+        <div data-focus-breakdown="finance" class="bento-card bento-interactive bento-white p-4 sm:p-5 flex flex-col justify-between min-h-[168px] sm:min-h-[192px] cursor-pointer">
+          <div class="flex items-start justify-between gap-2">
+            <span class="bento-icon-dark w-9 h-9 inline-flex items-center justify-center shrink-0">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </span>
+            <div id="sum-mini-bars" class="flex items-end gap-1 h-7" aria-hidden="true">
+              <span class="w-1.5 rounded-full" style="height: 45%; background: #fbbf24;"></span>
+              <span class="w-1.5 rounded-full" style="height: 85%; background: #34d399;"></span>
+              <span class="w-1.5 rounded-full" style="height: 62%; background: #818cf8;"></span>
+            </div>
+          </div>
+          <div class="space-y-1 pt-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-60">Total Balances</div>
+            <div id="sum-balance" class="text-xl sm:text-2xl font-extrabold tabular-nums tracking-tight leading-tight">$0.00</div>
+            <div id="sum-alerts" class="text-[11px] font-bold truncate" style="color: #646a78;">Al día</div>
+          </div>
+        </div>
+
+        <!-- CARD 3: PESO ESTIMADO TOTAL -->
+        <div data-focus-breakdown="logistics" class="bento-card bento-interactive bento-mint p-4 sm:p-5 flex flex-col justify-between min-h-[168px] sm:min-h-[192px] cursor-pointer">
+          <div class="flex items-start justify-between gap-2">
+            <span class="bento-icon-dark w-9 h-9 inline-flex items-center justify-center shrink-0">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12a2 2 0 0 0 1.94-2.48l-2-8A2 2 0 0 0 16 8H8a2 2 0 0 0-1.94 1.52l-2 8A2 2 0 0 0 6 20z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+            </span>
+            <span id="sum-weight-tons" class="bento-chip-dark px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono">0 t</span>
+          </div>
+          <div class="space-y-1 pt-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Peso Estimado</div>
+            <div id="sum-weight" class="text-xl sm:text-2xl font-extrabold tabular-nums tracking-tight leading-tight">0 kg</div>
+            <div id="sum-weight-sub" class="text-[11px] font-semibold opacity-75 truncate">Peso bruto total</div>
+          </div>
+        </div>
+
+        <!-- CARD 4: CBM TOTALES -->
+        <div data-focus-breakdown="logistics" class="bento-card bento-interactive bento-iris p-4 sm:p-5 flex flex-col justify-between min-h-[168px] sm:min-h-[192px] cursor-pointer">
+          <div class="flex items-start justify-between gap-2">
+            <span class="bento-icon-dark w-9 h-9 inline-flex items-center justify-center shrink-0">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </span>
+            <span id="sum-cbm-container" class="bento-chip-light px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono">0% 40HC</span>
+          </div>
+          <div class="space-y-1 pt-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-85">CBM Totales</div>
+            <div id="sum-cbm" class="text-xl sm:text-2xl font-extrabold tabular-nums tracking-tight leading-tight">0.00 m³</div>
+            <div id="sum-cbm-sub" class="text-[11px] font-semibold opacity-85 truncate">Volumen estimado</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPACT SECONDARY SUMMARY BAR (TOTAL + CICLO PROMEDIO) -->
+      <div class="bento-card bento-surface p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div>
+            <div id="sum-total-lbl" class="text-[11px] text-[var(--muted-foreground)]">Monto Total USD</div>
+            <div class="flex items-baseline gap-2">
+              <span id="sum-total" class="text-base font-bold tabular-nums text-[var(--foreground)]">$0.00</span>
+              <span id="sum-count" class="text-xs text-[var(--muted-foreground)]">0 PI · 0 SKUs</span>
+            </div>
+          </div>
+          <div class="h-7 w-px bg-[var(--border)] hidden sm:block"></div>
+          <div>
+            <div id="sum-dur-lbl" class="text-[11px] text-[var(--muted-foreground)]">Ciclo Promedio</div>
+            <div class="flex items-baseline gap-2">
+              <span id="sum-duration" class="text-base font-bold tabular-nums text-[var(--foreground)]">—</span>
+              <span id="sum-eta-rate" class="text-xs font-semibold"></span>
+              <span id="sum-dur-sub" class="text-xs text-[var(--muted-foreground)] hidden sm:inline"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btn-export-pdf" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
+            <span>PDF</span>
+          </button>
+          <button id="btn-export-csv" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">CSV</button>
+          <button id="btn-clear-all" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer" style="color: var(--error);">Vaciar</button>
+        </div>
+      </div>
+
+      <!-- DESGLOSE POR SEPARADO (PESO, CBM, DEPÓSITOS Y BALANCES POR PROFORMA) -->
+      <div class="bento-card bento-surface overflow-hidden">
+        <div class="p-4 sm:px-5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h3 id="breakdown-title" class="text-sm font-bold text-[var(--foreground)]">Desglose por Proforma</h3>
+            <p class="text-[11px] text-[var(--muted-foreground)]">Peso, CBM, depósitos y balances separados · toca cualquiera para ver detalle</p>
+          </div>
+          <div id="breakdown-tabs" class="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--border)] bg-[var(--background)]">
+            <button type="button" data-btab="logistics" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Peso y CBM</button>
+            <button type="button" data-btab="finance" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Depósitos / Bal.</button>
+            <button type="button" data-btab="all" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Todo</button>
+          </div>
+        </div>
+
+        <div id="summary-breakdown-list" class="divide-y divide-[var(--border)]"></div>
       </div>
     </section>
 
-    <!-- MAIN LIST (TABLE ON DESKTOP / TOUCH CARDS ON MOBILE) -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
-      <div class="hidden md:block overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-[var(--border)] surface-subtle text-xs font-medium text-[var(--muted-foreground)]">
-              <th class="py-2.5 px-4">Proforma / Proveedor</th>
-              <th class="py-2.5 px-3">SKUs</th>
-              <th class="py-2.5 px-3 text-right">Total USD &amp; Condición</th>
-              <th class="py-2.5 px-3 min-w-[155px]">Depósito / Balance</th>
-              <th class="py-2.5 px-3 min-w-[135px]">Ciclo / Duración</th>
-              <th class="py-2.5 px-3">Estatus</th>
-              <th class="py-2.5 px-4 text-right">Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="table-body" class="divide-y divide-[var(--border)]"></tbody>
-        </table>
+    <!-- =================================================================== -->
+    <!-- SCREEN 3: PROFORMA POR PROFORMA (TARJETA POR TARJETA)               -->
+    <!-- =================================================================== -->
+    <section id="screen-cards" class="hidden animate-screen space-y-4">
+      <!-- Top Controls: Scope + Card Layout Mode (Cuadrícula vs 1 a 1) -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div id="cards-view-tabs" class="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--border)] bg-[var(--card)]">
+          <button type="button" data-view="active" class="px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+            <span>Activas</span>
+            <span data-mirror-count="active" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-primary">0</span>
+          </button>
+          <button type="button" data-view="history" class="px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+            <span>Histórico</span>
+            <span data-mirror-count="history" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-muted">0</span>
+          </button>
+          <button type="button" data-view="all" class="px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+            <span>Todas</span>
+            <span data-mirror-count="all" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-muted">0</span>
+          </button>
+        </div>
+
+        <!-- Card display mode: Grid vs 1-by-1 Deck -->
+        <div id="card-layout-toggle" class="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--border)] bg-[var(--card)]">
+          <button type="button" data-layout="grid" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer">Tarjetas</button>
+          <button type="button" data-layout="focus" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer">1 a 1</button>
+        </div>
       </div>
 
-      <div id="mobile-list" class="md:hidden divide-y divide-[var(--border)]"></div>
+      <!-- Buyer Pills + Search & Filters -->
+      <div class="space-y-2.5">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <div id="buyer-pills" class="flex items-center gap-1.5"></div>
+          <div id="add-buyer-wrap" class="flex items-center gap-1 shrink-0">
+            <button id="btn-show-add-buyer" type="button" class="pill px-2.5 py-1 rounded-full text-xs cursor-pointer whitespace-nowrap">+ Comprador</button>
+            <div id="inline-buyer-form" class="hidden flex items-center gap-1">
+              <input id="inline-buyer-input" type="text" placeholder="Nombre..." class="input-field px-2.5 py-1 rounded-full text-xs w-32 sm:w-36" />
+              <button id="btn-save-buyer" type="button" class="btn-primary px-2.5 py-1 rounded-full text-xs cursor-pointer">OK</button>
+              <button id="btn-cancel-buyer" type="button" class="pill px-2 py-1 rounded-full text-xs cursor-pointer">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[180px]">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="search-input" type="search" placeholder="Buscar proforma, proveedor o SKU..."
+              class="input-field w-full pl-9 pr-3 py-2 rounded-full text-xs sm:text-sm" />
+          </div>
+
+          <button id="btn-toggle-filters" type="button"
+            class="sm:hidden btn-ghost px-3.5 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>Filtros</span>
+            <span id="mobile-filter-badge" class="hidden px-1.5 rounded-full text-xs badge-primary"></span>
+          </button>
+
+          <div id="filters-wrap" class="hidden sm:flex items-center gap-2 w-full sm:w-auto">
+            <select id="filter-status" aria-label="Estatus" class="input-field flex-1 sm:flex-none px-3 py-2 rounded-full text-xs">
+              <option value="">Estatus: Todos</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Aprobada">Aprobada</option>
+              <option value="En producción">En producción</option>
+              <option value="Lista p/ embarque">Lista p/ embarque</option>
+              <option value="En tránsito">En tránsito</option>
+              <option value="Recibida">Recibida</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+
+            <select id="filter-payment" aria-label="Estatus de pago" class="input-field flex-1 sm:flex-none px-3 py-2 rounded-full text-xs">
+              <option value="">Pago: Todos</option>
+              <option value="Sin pagar">Sin pagar</option>
+              <option value="Depósito pagado">Depósito pagado</option>
+              <option value="Pago parcial">Pago parcial</option>
+              <option value="Pagado 100%">Pagado 100%</option>
+              <option value="Vencido">Vencido</option>
+            </select>
+
+            <button id="btn-reset-filters" type="button" class="hidden text-xs font-semibold px-2.5 py-1 cursor-pointer shrink-0" style="color: var(--primary);">
+              Limpiar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-BY-1 FOCUS DECK -->
+      <div id="cards-focus-wrap" class="hidden space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-focus-prev" type="button" class="btn-ghost h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Anterior</span>
+          </button>
+          <div id="focus-counter" class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">1 / 1</div>
+          <button id="btn-focus-next" type="button" class="btn-ghost h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+            <span>Siguiente</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div id="cards-focus-slot"></div>
+      </div>
+
+      <!-- MODULAR CARD-BY-CARD GRID -->
+      <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
 
       <!-- Empty State -->
-      <div id="empty-state" class="hidden py-12 px-5 text-center space-y-3">
-        <p id="empty-title" class="text-sm font-medium text-[var(--foreground)]">No hay proformas registradas</p>
-        <p id="empty-sub" class="text-xs text-[var(--muted-foreground)]">Carga tu primera proforma con sus SKUs, proveedor y condiciones de pago.</p>
+      <div id="empty-state" class="hidden bento-card bento-surface py-12 px-5 text-center space-y-3">
+        <p id="empty-title" class="text-sm font-semibold text-[var(--foreground)]">No hay registros todavía</p>
+        <p id="empty-sub" class="text-xs text-[var(--muted-foreground)]">Carga el primer registro manualmente o importa un Excel.</p>
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-          <button id="btn-empty-new" type="button" class="btn-primary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer">
-            + Cargar Proforma
+          <button id="btn-empty-new" type="button" class="btn-primary px-4 py-2 rounded-full text-xs cursor-pointer">
+            + Cargar nuevo
           </button>
-          <button id="btn-restore-demo" type="button" class="btn-ghost px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
+          <button id="btn-restore-demo" type="button" class="btn-ghost px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer">
             Cargar ejemplos
           </button>
         </div>
       </div>
     </section>
+
+    <!-- Legacy hidden compatibility refs (kept empty to avoid breaking any checks) -->
+    <span id="view-subtitle" class="hidden"></span>
   </div>
+
+  <!-- FLOATING BOTTOM DOCK NAVIGATION (Visible inside Proformas or Órdenes) -->
+  <nav id="bottom-dock" aria-label="Navegación principal" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-24px)] max-w-md">
+    <div class="dock-nav rounded-full px-2 py-1.5 grid grid-cols-5 gap-1 items-center">
+      <button type="button" data-dock="home" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-semibold cursor-pointer transition-colors">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="mt-0.5">Inicio</span>
+      </button>
+      <button type="button" data-dock="summary" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-semibold cursor-pointer transition-colors">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="mt-0.5">Resumen</span>
+      </button>
+      <button type="button" data-dock="cards" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-semibold cursor-pointer transition-colors">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><line x1="6" y1="9" x2="14" y2="9"/><line x1="6" y1="13" x2="18" y2="13"/></svg>
+        <span class="mt-0.5">Tarjetas</span>
+      </button>
+      <button type="button" data-dock="excel" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-semibold cursor-pointer transition-colors" style="color: var(--success);">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+        <span class="mt-0.5">Excel</span>
+      </button>
+      <button type="button" data-dock="new" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-bold cursor-pointer btn-primary">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="mt-0.5">Cargar</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- ===================================================================== -->
   <!-- SINGLE UNIFIED SIDE SHEET (Full-screen on mobile, drawer on desktop)  -->
@@ -646,6 +920,7 @@
       const DEMO_PROFORMAS = [
         {
           id: 'pi-101',
+          docType: 'pi',
           number: 'PI-2026-0148',
           date: '2026-11-28',
           eta: '2027-01-12',
@@ -661,6 +936,8 @@
           depositPaid: 14550,
           balanceDueDate: '2026-12-22',
           freight: 0,
+          weightKg: 4280,
+          cbm: 18.4,
           notes: 'Producción al 65%. Inspección SGS antes de liberar balance.',
           attachment: null,
           statusHistory: [
@@ -676,6 +953,7 @@
         },
         {
           id: 'pi-102',
+          docType: 'pi',
           number: 'PI-2026-0142',
           date: '2026-11-18',
           eta: '2026-12-19',
@@ -691,6 +969,8 @@
           depositPaid: 64200,
           balanceDueDate: '2026-11-30',
           freight: 3200,
+          weightKg: 9640,
+          cbm: 26.5,
           notes: 'Contenedor 40HC en tránsito (MSC Aurora).',
           attachment: null,
           statusHistory: [
@@ -708,6 +988,7 @@
         },
         {
           id: 'pi-103',
+          docType: 'pi',
           number: 'PI-2026-0151',
           date: '2026-12-02',
           eta: '2027-01-25',
@@ -723,6 +1004,8 @@
           depositPaid: 0,
           balanceDueDate: '2026-12-15',
           freight: 0,
+          weightKg: 6150,
+          cbm: 14.2,
           notes: 'Pendiente aprobación para transferir depósito del 50%.',
           attachment: null,
           statusHistory: [
@@ -735,6 +1018,7 @@
         },
         {
           id: 'pi-104',
+          docType: 'pi',
           number: 'PI-2026-0136',
           date: '2026-11-05',
           eta: '2026-12-14',
@@ -750,6 +1034,8 @@
           depositPaid: 11880,
           balanceDueDate: '2026-12-04',
           freight: 1600,
+          weightKg: 3420,
+          cbm: 21.8,
           notes: 'Urge transferir balance para confirmar espacio en buque.',
           attachment: null,
           statusHistory: [
@@ -765,6 +1051,7 @@
         },
         {
           id: 'pi-091',
+          docType: 'pi',
           number: 'PI-2026-0119',
           date: '2026-09-10',
           eta: '2026-10-25',
@@ -780,6 +1067,8 @@
           depositPaid: 38400,
           balanceDueDate: '2026-10-10',
           freight: 1400,
+          weightKg: 3890,
+          cbm: 16.0,
           notes: 'Recibida en almacén sin incidencias. Calidad validada 100%.',
           attachment: null,
           statusHistory: [
@@ -797,6 +1086,7 @@
         },
         {
           id: 'pi-087',
+          docType: 'pi',
           number: 'PI-2026-0104',
           date: '2026-08-04',
           eta: '2026-09-15',
@@ -812,6 +1102,8 @@
           depositPaid: 45900,
           balanceDueDate: '2026-08-26',
           freight: 2900,
+          weightKg: 7120,
+          cbm: 22.3,
           notes: 'Retraso de 5 días por congestión portuaria en transbordo. Mercancía completa.',
           attachment: null,
           statusHistory: [
@@ -829,6 +1121,7 @@
         },
         {
           id: 'pi-082',
+          docType: 'pi',
           number: 'PI-2026-0095',
           date: '2026-07-14',
           eta: '2026-08-30',
@@ -844,6 +1137,8 @@
           depositPaid: 0,
           balanceDueDate: '2026-07-25',
           freight: 0,
+          weightKg: 3900,
+          cbm: 10.5,
           notes: 'Cancelada antes de depósito por cambio a proveedor coreano con mejor lead time.',
           attachment: null,
           statusHistory: [
@@ -853,13 +1148,81 @@
           items: [
             { sku: 'PKG-STR-23M', name: 'Film Stretch Automático 23 Micras', qty: 800, unit: 'rollos', unitPrice: 26.00 }
           ]
+        },
+        {
+          id: 'po-201',
+          docType: 'po',
+          number: 'OC-2026-0041',
+          date: '2026-12-06',
+          eta: '2027-01-20',
+          closedDate: '',
+          archived: false,
+          buyer: 'María González',
+          supplier: 'Yiwu AromaTech Goods Co.',
+          origin: 'China',
+          incoterm: 'FOB',
+          status: 'Aprobada',
+          paymentStatus: 'Depósito pagado',
+          paymentTerms: '30% Depósito / 70% contra B/L',
+          depositPaid: 1722,
+          balanceDueDate: '2027-01-05',
+          freight: 0,
+          weightKg: 1850,
+          cbm: 8.6,
+          notes: 'Orden de compra aprobada para reposición de aromatizantes Q1.',
+          attachment: null,
+          statusHistory: [
+            { status: 'Pendiente', date: '2026-12-06', note: 'Orden de compra generada' },
+            { status: 'Aprobada', date: '2026-12-08', note: 'Aprobada y anticipo enviado' }
+          ],
+          items: [
+            { sku: 'ARO-FRE', name: 'Aromatizante Fresa', qty: 15000, unit: 'pcs', unitPrice: 0.14 },
+            { sku: 'ARO-COC', name: 'Aromatizante Coco', qty: 12000, unit: 'pcs', unitPrice: 0.14 },
+            { sku: 'ARO-DRK', name: 'Aromatizante Dark Ice', qty: 14000, unit: 'pcs', unitPrice: 0.14 }
+          ]
+        },
+        {
+          id: 'po-202',
+          docType: 'po',
+          number: 'OC-2026-0038',
+          date: '2026-11-25',
+          eta: '2027-01-08',
+          closedDate: '',
+          archived: false,
+          buyer: 'Carlos Mendoza',
+          supplier: 'Foshan AutoCare Accessories',
+          origin: 'China',
+          incoterm: 'CIF',
+          status: 'En producción',
+          paymentStatus: 'Depósito pagado',
+          paymentTerms: '30% Depósito / 70% antes de embarque',
+          depositPaid: 5850,
+          balanceDueDate: '2026-12-28',
+          freight: 1100,
+          weightKg: 2940,
+          cbm: 12.4,
+          notes: 'Empaque personalizado con marca propia.',
+          attachment: null,
+          statusHistory: [
+            { status: 'Pendiente', date: '2026-11-25', note: 'Orden emitida' },
+            { status: 'En producción', date: '2026-11-29', note: 'Producción en curso' }
+          ],
+          items: [
+            { sku: 'AC-MF-40', name: 'Paño Microfibra 40x40cm 380gsm', qty: 12000, unit: 'pcs', unitPrice: 0.85 },
+            { sku: 'AC-SHP-1L', name: 'Shampoo Cera Automotriz 1L', qty: 3500, unit: 'pcs', unitPrice: 2.3428 }
+          ]
         }
       ];
 
       let state = {
         proformas: [],
         buyers: [],
-        view: 'active', // 'active' | 'history' | 'all'
+        screen: 'home',         // 'home' | 'summary' | 'cards'
+        module: 'pi',           // 'pi' (Proformas) | 'po' (Órdenes de Compra)
+        view: 'active',         // 'active' | 'history' | 'all'
+        breakdownTab: 'logistics', // 'logistics' | 'finance' | 'all'
+        cardLayout: 'grid',     // 'grid' | 'focus' (1 a 1)
+        focusIndex: 0,
         search: '',
         filterBuyer: '',
         filterStatus: '',
@@ -867,40 +1230,26 @@
         sheetMode: null,
         activeId: null,
         pendingFile: null,
-        theme: null // null (host default) | 'light' | 'dark'
+        theme: null // null (defaults to obsidian dark) | 'light' | 'dark'
       };
 
       // =====================================================================
-      // THEME MANAGEMENT (Claro / Oscuro)
+      // THEME MANAGEMENT (Obsidian Dark default / Crisp Light)
       // =====================================================================
       const ICON_SUN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
       const ICON_MOON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
       function isCurrentlyDark() {
-        if (state.theme === 'dark') return true;
         if (state.theme === 'light') return false;
-        const bg = getComputedStyle(document.body).backgroundColor || '';
-        const m = bg.match(/\d+/g);
-        if (m && m.length >= 3) {
-          const lum = 0.299 * Number(m[0]) + 0.587 * Number(m[1]) + 0.114 * Number(m[2]);
-          return lum < 128;
-        }
-        return !document.documentElement.classList.contains('light');
+        return true;
       }
 
       function applyTheme() {
-        if (state.theme === 'light' || state.theme === 'dark') {
-          document.body.setAttribute('data-theme', state.theme);
-        } else {
-          const hostBg = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
-          if (!hostBg) {
-            const prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            document.body.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-          } else {
-            document.body.removeAttribute('data-theme');
-          }
-        }
-        const dark = isCurrentlyDark();
+        const mode = state.theme === 'light' ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', mode);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', mode === 'dark' ? '#141519' : '#f2f3f7');
+        const dark = mode === 'dark';
         const icon = dark ? ICON_SUN : ICON_MOON;
         const label = dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
         ['btn-theme-mobile', 'btn-theme-desktop'].forEach(id => {
@@ -921,8 +1270,42 @@
       }
 
       // =====================================================================
-      // DATE, DURATION & HISTORY HELPERS
+      // DATE, DURATION, LOGISTICS & HISTORY HELPERS
       // =====================================================================
+      function docNoun(plural = false, mod = state.module) {
+        if (mod === 'po') return plural ? 'Órdenes de Compra' : 'Orden de Compra';
+        return plural ? 'Proformas' : 'Proforma';
+      }
+
+      function docShortCode(mod = state.module) {
+        return mod === 'po' ? 'OC' : 'PI';
+      }
+
+      function fmtWeight(kg) {
+        const n = Math.max(0, Number(kg) || 0);
+        if (n === 0) return '0 kg';
+        return `${n.toLocaleString('en-US', { maximumFractionDigits: 1 })} kg`;
+      }
+
+      function fmtTons(kg) {
+        const n = Math.max(0, Number(kg) || 0);
+        if (n === 0) return '0 t';
+        return `${(n / 1000).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} t`;
+      }
+
+      function fmtCbm(cbm) {
+        const n = Math.max(0, Number(cbm) || 0);
+        return `${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 === 0 ? 1 : 2, maximumFractionDigits: 2 })} m³`;
+      }
+
+      function fmtContainerHint(cbm) {
+        const n = Math.max(0, Number(cbm) || 0);
+        if (n <= 0) return '0% 40HC';
+        if (n <= 28) return `${Math.round((n / 28) * 100)}% 20GP`;
+        if (n <= 68) return `${Math.round((n / 68) * 100)}% 40HC`;
+        return `${(n / 68).toFixed(1)}× 40HC`;
+      }
+
       function todayISO() {
         const now = new Date();
         const pad = n => String(n).padStart(2, '0');
@@ -953,8 +1336,11 @@
 
       function normalizeProforma(raw) {
         const pi = { ...raw };
+        pi.docType = pi.docType === 'po' ? 'po' : 'pi';
         pi.archived = Boolean(pi.archived);
         pi.closedDate = pi.closedDate || '';
+        pi.weightKg = Math.max(0, Number(pi.weightKg) || 0);
+        pi.cbm = Math.max(0, Number(pi.cbm) || 0);
         const baseDate = pi.date || todayISO();
 
         if (!Array.isArray(pi.statusHistory) || pi.statusHistory.length === 0) {
@@ -1775,10 +2161,15 @@
         toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
       }
 
-      function getViewScopedProformas() {
-        if (state.view === 'active') return state.proformas.filter(pi => !isHistorical(pi));
-        if (state.view === 'history') return state.proformas.filter(pi => isHistorical(pi));
-        return state.proformas;
+      function getModuleScopedProformas(mod = state.module) {
+        return state.proformas.filter(pi => (pi.docType === 'po' ? 'po' : 'pi') === mod);
+      }
+
+      function getViewScopedProformas(mod = state.module) {
+        const modList = getModuleScopedProformas(mod);
+        if (state.view === 'active') return modList.filter(pi => !isHistorical(pi));
+        if (state.view === 'history') return modList.filter(pi => isHistorical(pi));
+        return modList;
       }
 
       function getFiltered() {
@@ -1807,8 +2198,11 @@
       // =====================================================================
       function generateSummaryPDF() {
         const list = getFiltered();
+        const nounPlural = docNoun(true);
+        const nounUpper = nounPlural.toUpperCase();
+        const shortCode = docShortCode();
         if (list.length === 0) {
-          toast('No hay proformas en pantalla para generar el PDF', 'warning');
+          toast(`No hay ${nounPlural.toLowerCase()} en pantalla para generar el PDF`, 'warning');
           return;
         }
 
@@ -1872,13 +2266,12 @@
         const balUSD = list.reduce((s, p) => s + calcBalance(p), 0);
         const paidPct = totalUSD > 0 ? Math.round((paidUSD / totalUSD) * 100) : 0;
         const totalSKUs = list.reduce((s, p) => s + (p.items?.length || 0), 0);
-        const overdueCount = list.filter(p => p.paymentStatus === 'Vencido').length;
+        const totalWeight = list.reduce((s, p) => s + (Number(p.weightKg) || 0), 0);
+        const totalCbm = list.reduce((s, p) => s + (Number(p.cbm) || 0), 0);
         const durs = list.map(calcDurationDays).filter(d => d !== null);
         const avgDur = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : null;
-        const receivedWithEta = list.filter(p => p.status === 'Recibida' && p.eta);
-        const onTimeCount = receivedWithEta.filter(p => (calcEtaDelta(p) ?? 1) <= 0).length;
 
-        const viewLabel = state.view === 'history' ? 'Histórico (anteriores)' : state.view === 'active' ? 'Proformas activas' : 'Todas las proformas';
+        const viewLabel = state.view === 'history' ? 'Histórico (anteriores)' : state.view === 'active' ? `${nounPlural} activas` : `Todas (${nounPlural})`;
         const filterNotes = [`Vista: ${viewLabel}`];
         if (state.filterBuyer) filterNotes.push(`Comprador: ${state.filterBuyer}`);
         if (state.filterStatus) filterNotes.push(`Estatus: ${state.filterStatus}`);
@@ -1888,10 +2281,10 @@
 
         // Column definitions (total usable width = 792 - 72 = 720)
         const cols = [
-          { label: 'PROFORMA',   x: M + 4,   w: 76,  align: 'left' },
+          { label: shortCode === 'OC' ? 'ORDEN' : 'PROFORMA', x: M + 4,   w: 76,  align: 'left' },
           { label: 'PROVEEDOR',  x: M + 82,  w: 138, align: 'left' },
           { label: 'COMPRADOR',  x: M + 222, w: 78,  align: 'left' },
-          { label: 'SKUs',       x: M + 302, w: 40,  align: 'left' },
+          { label: 'CARGA',      x: M + 302, w: 40,  align: 'left' },
           { label: 'TOTAL USD',  x: M + 408, w: 66,  align: 'right' },
           { label: 'DEPOSITO',   x: M + 476, w: 66,  align: 'right' },
           { label: 'BALANCE',    x: M + 544, w: 66,  align: 'right' },
@@ -1917,10 +2310,10 @@
           setFill(0.11, 0.30, 0.84);
           rect(0, H - 5, W, 5, 'f');
 
-          const pdfTitle = state.view === 'history' ? 'HISTÓRICO DE PROFORMAS ANTERIORES' : 'RESUMEN EJECUTIVO DE PROFORMAS';
+          const pdfTitle = state.view === 'history' ? `HISTÓRICO DE ${nounUpper}` : `RESUMEN EJECUTIVO DE ${nounUpper}`;
           const pdfSub = state.view === 'history'
-            ? 'Compras Internacionales · Registro histórico, estatus y duración de ciclo'
-            : 'Compras Internacionales · Estado actual de procesos';
+            ? 'Compras Internacionales · Registro histórico, carga logística y duración de ciclo'
+            : 'Compras Internacionales · Depósitos, balances, peso estimado y CBM';
 
           if (isFirst) {
             text(pdfTitle, M, H - 30, 14, true, [0.06, 0.09, 0.16]);
@@ -1936,25 +2329,12 @@
             const kpiH = 44;
             const gap = 10;
             const kpiW = (W - 2 * M - 3 * gap) / 4;
-            const kpi4 = state.view === 'history'
-              ? {
-                  lbl: 'DURACIÓN PROMEDIO',
-                  val: avgDur !== null ? fmtDays(avgDur) : '—',
-                  sub: receivedWithEta.length ? `${onTimeCount}/${receivedWithEta.length} recibidas en ETA` : `${list.filter(p => p.status === 'Recibida').length} recibidas`,
-                  col: [0.11, 0.30, 0.84]
-                }
-              : {
-                  lbl: 'ALERTAS / CICLO PROM.',
-                  val: overdueCount > 0 ? `${overdueCount} vencida${overdueCount > 1 ? 's' : ''}` : (avgDur !== null ? `${fmtDays(avgDur)} prom.` : 'Sin vencidos'),
-                  sub: `${list.filter(p => !isHistorical(p)).length} activas · ${list.filter(isHistorical).length} en histórico`,
-                  col: overdueCount > 0 ? [0.82, 0.14, 0.14] : [0.08, 0.50, 0.24]
-                };
 
             const kpis = [
-              { lbl: 'MONTO TOTAL (USD)', val: usd(totalUSD), sub: `${list.length} proformas · ${totalSKUs} SKUs`, col: [0.06, 0.09, 0.16] },
-              { lbl: 'DEPOSITADO / PAGADO', val: usd(paidUSD), sub: `${paidPct}% del total cubierto`, col: [0.08, 0.50, 0.24] },
-              { lbl: 'BALANCE PENDIENTE', val: usd(balUSD), sub: `${100 - paidPct}% por pagar`, col: [0.70, 0.33, 0.04] },
-              kpi4
+              { lbl: 'MONTO TOTAL (USD)', val: usd(totalUSD), sub: `${list.length} ${shortCode} · ${totalSKUs} SKUs`, col: [0.06, 0.09, 0.16] },
+              { lbl: 'TOTAL DEPÓSITOS', val: usd(paidUSD), sub: `${paidPct}% del total cubierto`, col: [0.08, 0.50, 0.24] },
+              { lbl: 'TOTAL BALANCES', val: usd(balUSD), sub: `${100 - paidPct}% pendiente por pagar`, col: [0.70, 0.33, 0.04] },
+              { lbl: 'PESO EST. / CBM TOTALES', val: `${fmtWeight(totalWeight)}`, sub: `${fmtCbm(totalCbm)} (${fmtContainerHint(totalCbm)})`, col: [0.11, 0.30, 0.84] }
             ];
 
             kpis.forEach((k, idx) => {
@@ -1978,7 +2358,7 @@
               byBuyer.set(b, entry);
             });
             const buyerSummaryStr = Array.from(byBuyer.entries())
-              .map(([b, v]) => `${b}: ${v.count} PI (${usd(v.total, true)} / Bal ${usd(v.bal, true)})`)
+              .map(([b, v]) => `${b}: ${v.count} ${shortCode} (${usd(v.total, true)} / Bal ${usd(v.bal, true)})`)
               .join('   |   ');
 
             text('RESUMEN POR COMPRADOR:', M, H - 125, 7, true, [0.35, 0.41, 0.50]);
@@ -2013,6 +2393,8 @@
           const skuShort = (pi.items || []).slice(0, 2).map(i => i.sku).join(', ');
           const durDays = calcDurationDays(pi);
           const etaMeta = etaDeltaMeta(calcEtaDelta(pi));
+          const w = Number(pi.weightKg) || 0;
+          const cbm = Number(pi.cbm) || 0;
 
           const payCol = pi.paymentStatus === 'Pagado 100%'
             ? [0.08, 0.50, 0.24]
@@ -2024,7 +2406,7 @@
           text(trunc(pi.number, 15), cols[0].x, y - 9, 8, true, [0.06, 0.09, 0.16]);
           text(trunc(pi.supplier, 27), cols[1].x, y - 9, 8, true, [0.06, 0.09, 0.16]);
           text(trunc(pi.buyer, 15), cols[2].x, y - 9, 8, false, [0.15, 0.20, 0.28]);
-          text(`${skuCount} SKU${skuCount === 1 ? '' : 's'}`, cols[3].x, y - 9, 8, true, [0.15, 0.20, 0.28]);
+          text(trunc(w > 0 ? fmtWeight(w) : `${skuCount} SKUs`, 11), cols[3].x, y - 9, 7.5, true, [0.15, 0.20, 0.28]);
           textRight(usd(total), cols[4].x, y - 9, 8, true, [0.06, 0.09, 0.16]);
           textRight(usd(paid), cols[5].x, y - 9, 8, false, [0.08, 0.50, 0.24]);
           textRight(usd(bal), cols[6].x, y - 9, 8, true, bal > 0 ? [0.70, 0.33, 0.04] : [0.42, 0.48, 0.58]);
@@ -2037,7 +2419,8 @@
             : `${fmtDate(pi.date)} · ${pi.incoterm || 'FOB'}`;
           text(trunc(dateSpan, 19), cols[0].x, y - 19.5, 6.8, false, [0.45, 0.51, 0.60]);
           text(trunc(`${pi.origin || 'Internacional'}${pi.eta ? ' · ETA ' + fmtDate(pi.eta) : ''}`, 30), cols[1].x, y - 19.5, 6.8, false, [0.45, 0.51, 0.60]);
-          text(trunc(skuShort, 26), cols[2].x, y - 19.5, 6.5, false, [0.45, 0.51, 0.60]);
+          text(trunc(skuShort, 18), cols[2].x, y - 19.5, 6.5, false, [0.45, 0.51, 0.60]);
+          text(trunc(cbm > 0 ? fmtCbm(cbm) : `${skuCount} SKUs`, 11), cols[3].x, y - 19.5, 6.5, false, [0.11, 0.30, 0.84]);
           text(trunc(pi.paymentTerms, 22), cols[7].x, y - 19.5, 6.5, false, [0.45, 0.51, 0.60]);
           text(trunc(pi.status, 16), cols[8].x, y - 19.5, 6.8, false, [0.35, 0.41, 0.50]);
 
@@ -2053,7 +2436,7 @@
         }
         setFill(0.94, 0.96, 0.98);
         rect(M, y - 20, W - 2 * M, 20, 'f');
-        text(`TOTALES (${list.length} proformas · ${totalSKUs} SKUs)`, cols[0].x, y - 13, 8, true, [0.06, 0.09, 0.16]);
+        text(`TOTALES (${list.length} ${shortCode} · ${fmtWeight(totalWeight)} · ${fmtCbm(totalCbm)})`, cols[0].x, y - 13, 7.6, true, [0.06, 0.09, 0.16]);
         textRight(usd(totalUSD), cols[4].x, y - 13, 8.5, true, [0.06, 0.09, 0.16]);
         textRight(usd(paidUSD), cols[5].x, y - 13, 8.5, true, [0.08, 0.50, 0.24]);
         textRight(usd(balUSD), cols[6].x, y - 13, 8.5, true, [0.70, 0.33, 0.04]);
@@ -2066,7 +2449,7 @@
         const totalPages = pages.length;
         pages.forEach((pCmds, i) => {
           pCmds.push(`0.86 0.89 0.93 RG 0.5 w ${M} 30 m ${W - M} 30 l S`);
-          pCmds.push(`0.45 0.51 0.60 rg BT /F1 7 Tf ${M} 18 Td ${pdfStr(`ProformaFlow · Resumen de Compras Internacionales · Generado el ${dateLong}`)} Tj ET`);
+          pCmds.push(`0.45 0.51 0.60 rg BT /F1 7 Tf ${M} 18 Td ${pdfStr(`ProformaFlow · Resumen de ${nounPlural} · Generado el ${dateLong}`)} Tj ET`);
           const pgLbl = `Página ${i + 1} de ${totalPages}`;
           const pgX = W - M - pgLbl.length * 3.8;
           pCmds.push(`BT /F1 7 Tf ${pgX.toFixed(1)} 18 Td ${pdfStr(pgLbl)} Tj ET`);
@@ -2115,7 +2498,8 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        const prefix = state.view === 'history' ? 'Historico_Proformas' : 'Resumen_Proformas';
+        const modSlug = state.module === 'po' ? 'Ordenes_Compra' : 'Proformas';
+        const prefix = state.view === 'history' ? `Historico_${modSlug}` : `Resumen_${modSlug}`;
         a.download = `${prefix}_${dateISO}.pdf`;
         document.body.appendChild(a);
         a.click();
@@ -2125,18 +2509,31 @@
       }
 
       // =====================================================================
-      // MAIN RENDER
+      // NAVIGATION & MAIN RENDER (HOME / SUMMARY BENTO / CARD-BY-CARD)
       // =====================================================================
+      function navigateTo(screen, mod = null) {
+        if (mod) state.module = mod;
+        state.screen = screen;
+        state.focusIndex = 0;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderAll();
+      }
+
       function renderAll() {
+        renderTopbarAndDock();
+        renderHomeScreen();
         renderViewTabs();
-        const list = getFiltered();
-        renderSummary(list);
+
+        const viewScoped = getViewScopedProformas();
+        const filtered = getFiltered();
+
+        renderSummary(viewScoped);
         renderBuyerPills();
-        renderList(list);
+        renderList(filtered);
 
         const hasFilters = Boolean(state.search.trim() || state.filterBuyer || state.filterStatus || state.filterPayment);
         document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasFilters);
-        document.getElementById('btn-clear-all').classList.toggle('hidden', state.proformas.length === 0);
+        document.getElementById('btn-clear-all').classList.toggle('hidden', getModuleScopedProformas().length === 0);
 
         const mFilterCount = [state.filterStatus, state.filterPayment].filter(Boolean).length;
         const mBadge = document.getElementById('mobile-filter-badge');
@@ -2148,32 +2545,120 @@
         }
       }
 
+      function renderTopbarAndDock() {
+        const isHome = state.screen === 'home';
+        document.getElementById('screen-home').classList.toggle('hidden', !isHome);
+        document.getElementById('screen-summary').classList.toggle('hidden', state.screen !== 'summary');
+        document.getElementById('screen-cards').classList.toggle('hidden', state.screen !== 'cards');
+        document.getElementById('bottom-dock').classList.toggle('hidden', isHome);
+        document.getElementById('btn-go-home').classList.toggle('hidden', isHome);
+
+        const titleEl = document.getElementById('topbar-title');
+        const subEl = document.getElementById('topbar-sub');
+        const newLbl = document.getElementById('btn-new-label');
+        const goCardsLbl = document.getElementById('btn-go-cards-label');
+        const bdTitle = document.getElementById('breakdown-title');
+
+        if (isHome) {
+          titleEl.textContent = 'ProformaFlow';
+          subEl.textContent = 'Compras Internacionales';
+          newLbl.textContent = 'Cargar';
+        } else {
+          const isPO = state.module === 'po';
+          titleEl.textContent = isPO ? 'Órdenes de Compra' : 'Proformas';
+          subEl.textContent = state.screen === 'summary' ? 'Resumen modular' : 'Vista tarjeta por tarjeta';
+          newLbl.textContent = isPO ? 'Cargar Orden' : 'Cargar Proforma';
+          goCardsLbl.textContent = isPO ? 'Ver Orden por Orden' : 'Ver Proforma por Proforma';
+          bdTitle.textContent = isPO ? 'Desglose por Orden de Compra' : 'Desglose por Proforma';
+          document.getElementById('search-input').placeholder = isPO
+            ? 'Buscar orden, proveedor o SKU...'
+            : 'Buscar proforma, proveedor o SKU...';
+        }
+
+        // Active dock pill styling
+        document.querySelectorAll('#bottom-dock [data-dock]').forEach(btn => {
+          const target = btn.getAttribute('data-dock');
+          if (target === 'new' || target === 'excel') return;
+          const active = target === state.screen;
+          btn.style.backgroundColor = active ? 'color-mix(in srgb, var(--primary) 16%, transparent)' : 'transparent';
+          btn.style.color = active ? 'var(--primary)' : 'var(--muted-foreground)';
+        });
+      }
+
+      function renderHomeScreen() {
+        const piAll = getModuleScopedProformas('pi');
+        const piAct = piAll.filter(p => !isHistorical(p));
+        const piHist = piAll.filter(isHistorical);
+        const piTotal = piAct.reduce((s, p) => s + calcTotal(p), 0);
+        const piWeight = piAct.reduce((s, p) => s + (Number(p.weightKg) || 0), 0);
+        const piCbm = piAct.reduce((s, p) => s + (Number(p.cbm) || 0), 0);
+
+        document.getElementById('home-pi-badge').textContent = `${piAct.length} activa${piAct.length === 1 ? '' : 's'}`;
+        document.getElementById('home-pi-total').textContent = usd(piTotal);
+        document.getElementById('home-pi-meta').textContent = `${fmtWeight(piWeight)} · ${fmtCbm(piCbm)}`;
+        document.getElementById('home-pi-hist').textContent = `${piHist.length} en histórico`;
+
+        const poAll = getModuleScopedProformas('po');
+        const poAct = poAll.filter(p => !isHistorical(p));
+        const poHist = poAll.filter(isHistorical);
+        const poTotal = poAct.reduce((s, p) => s + calcTotal(p), 0);
+        const poWeight = poAct.reduce((s, p) => s + (Number(p.weightKg) || 0), 0);
+        const poCbm = poAct.reduce((s, p) => s + (Number(p.cbm) || 0), 0);
+
+        document.getElementById('home-po-badge').textContent = `${poAct.length} activa${poAct.length === 1 ? '' : 's'}`;
+        document.getElementById('home-po-total').textContent = usd(poTotal);
+        document.getElementById('home-po-meta').textContent = `${fmtWeight(poWeight)} · ${fmtCbm(poCbm)}`;
+        document.getElementById('home-po-hist').textContent = `${poHist.length} en histórico`;
+
+        const allActive = [...piAct, ...poAct];
+        const gBal = allActive.reduce((s, p) => s + calcBalance(p), 0);
+        const gWeight = piWeight + poWeight;
+        const gCbm = piCbm + poCbm;
+        const gOverdue = allActive.filter(p => p.paymentStatus === 'Vencido').length;
+        const overdueTxt = gOverdue > 0 ? ` · ${gOverdue} vencida${gOverdue > 1 ? 's' : ''}` : '';
+        document.getElementById('home-global-pulse').textContent =
+          `Balance pendiente ${usd(gBal, true)} · ${fmtWeight(gWeight)} · ${fmtCbm(gCbm)}${overdueTxt}`;
+      }
+
       function renderViewTabs() {
-        const activeCount = state.proformas.filter(p => !isHistorical(p)).length;
-        const histCount = state.proformas.filter(isHistorical).length;
-        const allCount = state.proformas.length;
+        const modList = getModuleScopedProformas();
+        const activeCount = modList.filter(p => !isHistorical(p)).length;
+        const histCount = modList.filter(isHistorical).length;
+        const allCount = modList.length;
 
         document.getElementById('count-active').textContent = String(activeCount);
         document.getElementById('count-history').textContent = String(histCount);
         document.getElementById('count-all').textContent = String(allCount);
 
-        const sub = document.getElementById('view-subtitle');
-        sub.textContent = state.view === 'history'
-          ? 'Proformas recibidas, canceladas o archivadas con historial y duración'
-          : state.view === 'all'
-            ? 'Vista consolidada de proformas activas e históricas'
-            : 'Proformas en curso';
+        document.querySelectorAll('[data-mirror-count="active"]').forEach(el => { el.textContent = String(activeCount); });
+        document.querySelectorAll('[data-mirror-count="history"]').forEach(el => { el.textContent = String(histCount); });
+        document.querySelectorAll('[data-mirror-count="all"]').forEach(el => { el.textContent = String(allCount); });
 
-        document.querySelectorAll('#view-tabs [data-view]').forEach(btn => {
-          const v = btn.getAttribute('data-view');
-          const active = v === state.view;
-          btn.style.backgroundColor = active ? 'color-mix(in srgb, var(--primary) 12%, transparent)' : 'transparent';
+        ['#view-tabs', '#cards-view-tabs'].forEach(sel => {
+          document.querySelectorAll(`${sel} [data-view]`).forEach(btn => {
+            const v = btn.getAttribute('data-view');
+            const active = v === state.view;
+            btn.style.backgroundColor = active ? 'color-mix(in srgb, var(--primary) 16%, transparent)' : 'transparent';
+            btn.style.color = active ? 'var(--primary)' : 'var(--muted-foreground)';
+            const badge = btn.querySelector('span[id^="count-"], span[data-mirror-count]');
+            if (badge) {
+              badge.className = `px-1.5 py-0.5 rounded-full text-[11px] tabular-nums ${active ? 'badge-primary' : 'badge-muted'}`;
+            }
+          });
+        });
+
+        // Card layout mode pills (Tarjetas vs 1 a 1)
+        document.querySelectorAll('#card-layout-toggle [data-layout]').forEach(btn => {
+          const active = btn.getAttribute('data-layout') === state.cardLayout;
+          btn.style.backgroundColor = active ? 'color-mix(in srgb, var(--primary) 16%, transparent)' : 'transparent';
           btn.style.color = active ? 'var(--primary)' : 'var(--muted-foreground)';
-          btn.style.fontWeight = active ? '600' : '500';
-          const badge = btn.querySelector('span[id^="count-"]');
-          if (badge) {
-            badge.className = `px-1.5 py-0.5 rounded-md text-[11px] tabular-nums ${active ? 'badge-primary' : 'badge-muted'}`;
-          }
+        });
+
+        // Breakdown tab pills
+        document.querySelectorAll('#breakdown-tabs [data-btab]').forEach(btn => {
+          const active = btn.getAttribute('data-btab') === state.breakdownTab;
+          btn.style.backgroundColor = active ? 'var(--card)' : 'transparent';
+          btn.style.color = active ? 'var(--foreground)' : 'var(--muted-foreground)';
         });
       }
 
@@ -2184,41 +2669,71 @@
         const pct = total > 0 ? Math.round((paid / total) * 100) : 0;
         const skus = list.reduce((s, p) => s + (p.items?.length || 0), 0);
         const overdue = list.filter(p => p.paymentStatus === 'Vencido').length;
+        const totalWeight = list.reduce((s, p) => s + (Number(p.weightKg) || 0), 0);
+        const totalCbm = list.reduce((s, p) => s + (Number(p.cbm) || 0), 0);
+        const avgWeight = list.length ? Math.round(totalWeight / list.length) : 0;
+        const avgCbm = list.length ? (totalCbm / list.length) : 0;
 
+        // Bento Card 1: Depósitos
+        document.getElementById('sum-paid').textContent = usd(paid);
+        document.getElementById('sum-paid-pct').textContent = `${pct}%`;
+        document.getElementById('sum-total-ref').textContent = `de ${usd(total, true)} total · ${list.length} ${docShortCode()}`;
+
+        // Bento Card 2: Balances + mini visual bar chart
+        document.getElementById('sum-balance').textContent = usd(bal);
+        const alertEl = document.getElementById('sum-alerts');
+        if (overdue > 0) {
+          alertEl.textContent = `${overdue} vencida${overdue > 1 ? 's' : ''} por pagar`;
+          alertEl.style.color = '#dc2626';
+        } else {
+          alertEl.textContent = bal > 0 ? `${100 - pct}% pendiente de pago` : 'Saldado 100%';
+          alertEl.style.color = bal > 0 ? '#646a78' : '#15803d';
+        }
+
+        const miniBars = document.getElementById('sum-mini-bars');
+        if (miniBars) {
+          const sample = list.slice(0, 4);
+          const maxB = Math.max(1, ...sample.map(p => calcTotal(p)));
+          const colors = ['#fbbf24', '#34d399', '#818cf8', '#fb7185'];
+          miniBars.innerHTML = sample.length
+            ? sample.map((p, i) => {
+                const h = Math.max(24, Math.round((calcTotal(p) / maxB) * 100));
+                return `<span class="w-1.5 rounded-full" style="height: ${h}%; background: ${colors[i % colors.length]};"></span>`;
+              }).join('')
+            : '<span class="w-1.5 rounded-full" style="height: 35%; background: #e2e8f0;"></span><span class="w-1.5 rounded-full" style="height: 55%; background: #cbd5e1;"></span><span class="w-1.5 rounded-full" style="height: 40%; background: #e2e8f0;"></span>';
+        }
+
+        // Bento Card 3: Peso Estimado Total
+        document.getElementById('sum-weight').textContent = fmtWeight(totalWeight);
+        document.getElementById('sum-weight-tons').textContent = fmtTons(totalWeight);
+        document.getElementById('sum-weight-sub').textContent = list.length
+          ? `Prom. ${fmtWeight(avgWeight)} por ${docShortCode()}`
+          : 'Sin peso registrado';
+
+        // Bento Card 4: CBM Totales
+        document.getElementById('sum-cbm').textContent = fmtCbm(totalCbm);
+        document.getElementById('sum-cbm-container').textContent = fmtContainerHint(totalCbm);
+        document.getElementById('sum-cbm-sub').textContent = list.length
+          ? `Prom. ${fmtCbm(avgCbm)} por ${docShortCode()}`
+          : 'Sin volumen registrado';
+
+        // Secondary compact strip
         document.getElementById('sum-total-lbl').textContent = state.view === 'history'
           ? 'Total Histórico (USD)'
           : state.view === 'all'
             ? 'Total General (USD)'
-            : 'Total en Proformas (USD)';
+            : `Total en ${docNoun(true)} (USD)`;
         document.getElementById('sum-total').textContent = usd(total);
-        document.getElementById('sum-count').textContent = `${list.length} PI · ${skus} SKUs`;
-        document.getElementById('sum-paid').textContent = usd(paid);
-        document.getElementById('sum-paid-pct').textContent = `${pct}%`;
-        document.getElementById('sum-balance').textContent = usd(bal);
+        document.getElementById('sum-count').textContent = `${list.length} ${docShortCode()} · ${skus} SKUs`;
 
-        const alertEl = document.getElementById('sum-alerts');
-        if (overdue > 0) {
-          alertEl.textContent = `${overdue} vencida${overdue > 1 ? 's' : ''}`;
-          alertEl.style.color = 'var(--error)';
-        } else {
-          alertEl.textContent = bal > 0 ? 'Pendiente' : 'Saldado';
-          alertEl.style.color = 'var(--muted-foreground)';
-        }
-
-        // Duration & ETA compliance metrics
         const durs = list.map(calcDurationDays).filter(d => d !== null);
         const avgDur = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : null;
         const minDur = durs.length ? Math.min(...durs) : null;
         const maxDur = durs.length ? Math.max(...durs) : null;
-
         const receivedWithEta = list.filter(p => p.status === 'Recibida' && p.eta);
         const onTime = receivedWithEta.filter(p => (calcEtaDelta(p) ?? 1) <= 0).length;
 
-        document.getElementById('sum-dur-lbl').textContent = state.view === 'history'
-          ? 'Duración Promedio (Cierre)'
-          : state.view === 'active'
-            ? 'Tiempo Transcurrido Prom.'
-            : 'Duración Promedio';
+        document.getElementById('sum-dur-lbl').textContent = state.view === 'history' ? 'Duración Promedio' : 'Ciclo Promedio';
         document.getElementById('sum-duration').textContent = avgDur !== null ? fmtDays(avgDur) : '—';
 
         const etaRateEl = document.getElementById('sum-eta-rate');
@@ -2228,17 +2743,100 @@
           etaRateEl.style.color = rate >= 70 ? 'var(--success)' : 'var(--warning)';
         } else {
           etaRateEl.textContent = '';
-          etaRateEl.style.color = 'var(--muted-foreground)';
         }
 
         const durSubEl = document.getElementById('sum-dur-sub');
-        if (durs.length > 1) {
-          durSubEl.textContent = `Rango: ${minDur}–${maxDur} días`;
-        } else if (durs.length === 1) {
-          durSubEl.textContent = state.view === 'history' ? 'Ciclo total registrado' : 'Desde fecha de emisión';
-        } else {
-          durSubEl.textContent = 'Sin registros';
+        durSubEl.textContent = durs.length > 1 ? `(${minDur}–${maxDur}d)` : '';
+
+        renderSummaryBreakdown(list);
+      }
+
+      function renderSummaryBreakdown(list) {
+        const container = document.getElementById('summary-breakdown-list');
+        if (!container) return;
+
+        if (!list.length) {
+          container.innerHTML = `
+            <div class="py-10 px-5 text-center space-y-2.5">
+              <p class="text-xs font-semibold text-[var(--foreground)]">No hay ${docNoun(true).toLowerCase()} en esta vista</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Carga una nueva o importa un Excel para ver el desglose de peso, CBM y finanzas.</p>
+            </div>
+          `;
+          return;
         }
+
+        const sorted = [...list].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const maxCbm = Math.max(1, ...sorted.map(p => Number(p.cbm) || 0));
+        const tab = state.breakdownTab;
+
+        container.innerHTML = sorted.map(pi => {
+          const total = calcTotal(pi);
+          const paid = Math.min(total, Number(pi.depositPaid) || 0);
+          const bal = calcBalance(pi);
+          const pct = calcPct(pi);
+          const w = Number(pi.weightKg) || 0;
+          const cbm = Number(pi.cbm) || 0;
+          const cbmPct = cbm > 0 ? Math.max(10, Math.round((cbm / maxCbm) * 100)) : 0;
+
+          const rightStats = tab === 'logistics'
+            ? `
+              <div class="text-right shrink-0 space-y-0.5">
+                <div class="text-xs sm:text-sm font-bold tabular-nums text-[var(--foreground)]">${fmtWeight(w)}</div>
+                <div class="text-xs font-mono font-semibold" style="color: var(--accent-blue);">${fmtCbm(cbm)}</div>
+              </div>
+            `
+            : tab === 'finance'
+              ? `
+                <div class="text-right shrink-0 space-y-0.5">
+                  <div class="text-xs sm:text-sm font-bold tabular-nums" style="color: var(--success);">Dep: ${usd(paid, true)}</div>
+                  <div class="text-xs tabular-nums text-[var(--muted-foreground)]">Bal: <strong class="text-[var(--foreground)]">${usd(bal, true)}</strong></div>
+                </div>
+              `
+              : `
+                <div class="grid grid-cols-2 sm:flex sm:items-center gap-x-4 gap-y-1 text-right shrink-0 text-xs tabular-nums">
+                  <div>
+                    <div class="text-[10px] text-[var(--muted-foreground)]">Depósito</div>
+                    <div class="font-bold" style="color: var(--success);">${usd(paid, true)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-[var(--muted-foreground)]">Balance</div>
+                    <div class="font-bold text-[var(--foreground)]">${usd(bal, true)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-[var(--muted-foreground)]">Peso</div>
+                    <div class="font-bold text-[var(--foreground)]">${fmtWeight(w)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-[var(--muted-foreground)]">CBM</div>
+                    <div class="font-bold font-mono" style="color: var(--accent-blue);">${fmtCbm(cbm)}</div>
+                  </div>
+                </div>
+              `;
+
+          return `
+            <div data-open="${esc(pi.id)}" class="p-3.5 sm:px-5 surface-hover cursor-pointer transition-colors">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono text-xs font-bold text-[var(--foreground)]">${esc(pi.number)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${stClass(pi.status)}">${esc(pi.status)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
+                  </div>
+                  <div class="text-sm font-semibold text-[var(--foreground)] truncate mt-0.5">${esc(pi.supplier)}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] truncate">
+                    ${esc(pi.buyer)} · ${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')} · ${pct}% pag.
+                  </div>
+                  ${tab === 'logistics' && cbm > 0 ? `
+                    <div class="mt-2 w-full max-w-[200px] h-1.5 rounded-full progress-track overflow-hidden">
+                      <div class="h-full rounded-full" style="width: ${cbmPct}%; background: linear-gradient(90deg, #34d399, #6b8cff);"></div>
+                    </div>
+                  ` : ''}
+                </div>
+                ${rightStats}
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
       function renderBuyerPills() {
@@ -2265,194 +2863,151 @@
         document.getElementById('buyer-pills').innerHTML = pills.join('');
       }
 
+      function buildProformaCardHTML(pi, isFocus = false) {
+        const total = calcTotal(pi);
+        const paid = Math.min(total, Number(pi.depositPaid) || 0);
+        const bal = calcBalance(pi);
+        const pct = calcPct(pi);
+        const skuCount = (pi.items || []).length;
+        const barColor = pi.paymentStatus === 'Vencido' ? 'var(--error)' : pct === 100 ? 'var(--success)' : 'var(--primary)';
+        const hist = isHistorical(pi);
+        const dur = calcDurationDays(pi);
+        const etaMeta = etaDeltaMeta(calcEtaDelta(pi));
+        const w = Number(pi.weightKg) || 0;
+        const cbm = Number(pi.cbm) || 0;
+        const dateSpan = hist && pi.closedDate
+          ? `${fmtDateShort(pi.date)} → ${fmtDateShort(pi.closedDate)}`
+          : `Emisión ${fmtDateShort(pi.date)}${pi.eta ? ' · ETA ' + fmtDateShort(pi.eta) : ''}`;
+
+        return `
+          <article data-open="${esc(pi.id)}" class="bento-card bento-surface bento-interactive ${isFocus ? 'p-5 sm:p-6 max-w-xl mx-auto' : 'p-4 sm:p-5'} flex flex-col justify-between gap-4 cursor-pointer">
+            <!-- Header -->
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full surface-subtle text-[var(--foreground)]">${esc(pi.number)}</span>
+                  ${pi.archived ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold badge-muted">Archivada</span>' : ''}
+                </div>
+                <div class="flex items-center gap-1 flex-wrap justify-end">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stClass(pi.status)}">${esc(pi.status)}</span>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="${isFocus ? 'text-lg sm:text-xl' : 'text-base'} font-bold text-[var(--foreground)] leading-snug truncate">${esc(pi.supplier)}</h3>
+                <p class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">
+                  ${esc(pi.buyer)} · ${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')} · ${skuCount} SKU${skuCount === 1 ? '' : 's'}
+                </p>
+              </div>
+            </div>
+
+            <!-- Modular 2x2 Metrics Inside Card: Depósito, Balance, Peso, CBM -->
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-2xl surface-subtle p-3">
+                <div class="text-[10px] uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Depósito (${pct}%)</div>
+                <div class="text-sm sm:text-base font-bold tabular-nums mt-0.5" style="color: var(--success);">${usd(paid, true)}</div>
+              </div>
+              <div class="rounded-2xl surface-subtle p-3">
+                <div class="text-[10px] uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Balance</div>
+                <div class="text-sm sm:text-base font-bold tabular-nums text-[var(--foreground)] mt-0.5">${usd(bal, true)}</div>
+              </div>
+              <div class="rounded-2xl surface-subtle p-3">
+                <div class="text-[10px] uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Peso Est.</div>
+                <div class="text-sm font-bold tabular-nums text-[var(--foreground)] mt-0.5">${fmtWeight(w)}</div>
+              </div>
+              <div class="rounded-2xl surface-subtle p-3">
+                <div class="text-[10px] uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">CBM</div>
+                <div class="text-sm font-bold font-mono tabular-nums mt-0.5" style="color: var(--accent-blue);">${fmtCbm(cbm)}</div>
+              </div>
+            </div>
+
+            <!-- Total + Progress + Cycle -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">Total <strong class="text-[var(--foreground)] tabular-nums">${usd(total)}</strong></span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
+                <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${barColor};"></div>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
+                <span class="truncate">${dateSpan}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="font-semibold tabular-nums text-[var(--foreground)]">${fmtDays(dur)}</span>
+                  ${etaMeta ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${etaMeta.cls}">${esc(etaMeta.text)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer Actions -->
+            <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="history" data-id="${esc(pi.id)}" class="btn-ghost px-2.5 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer">Historial</button>
+                <button type="button" data-action="doc" data-id="${esc(pi.id)}" class="btn-ghost px-2.5 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer">Ver ${docShortCode()}</button>
+              </div>
+              <div class="flex items-center gap-0.5">
+                <button type="button" data-action="edit" data-id="${esc(pi.id)}" title="Editar" class="icon-btn p-1.5 rounded-full cursor-pointer">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button type="button" data-action="archive" data-id="${esc(pi.id)}" title="${hist ? 'Reactivar en Activas' : 'Mover al histórico'}" class="icon-btn p-1.5 rounded-full cursor-pointer">
+                  ${hist
+                    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
+                    : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>'}
+                </button>
+                <button type="button" data-action="delete" data-id="${esc(pi.id)}" title="Borrar" class="icon-btn icon-btn-danger px-2 py-1.5 rounded-full text-[11px] inline-flex items-center cursor-pointer">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
       function renderList(list) {
-        const tbody = document.getElementById('table-body');
-        const mobile = document.getElementById('mobile-list');
+        const grid = document.getElementById('cards-grid');
+        const focusWrap = document.getElementById('cards-focus-wrap');
+        const focusSlot = document.getElementById('cards-focus-slot');
         const empty = document.getElementById('empty-state');
 
         if (list.length === 0) {
-          tbody.innerHTML = '';
-          mobile.innerHTML = '';
+          grid.innerHTML = '';
+          grid.classList.add('hidden');
+          focusWrap.classList.add('hidden');
           empty.classList.remove('hidden');
-          const hasAny = state.proformas.length > 0;
+
+          const hasAny = getModuleScopedProformas().length > 0;
           const hasViewAny = getViewScopedProformas().length > 0;
           if (!hasAny) {
-            document.getElementById('empty-title').textContent = 'No hay proformas registradas';
-            document.getElementById('empty-sub').textContent = 'Haz clic en "+ Cargar Proforma" para ingresar tu primera proforma.';
+            document.getElementById('empty-title').textContent = `No hay ${docNoun(true).toLowerCase()} registradas`;
+            document.getElementById('empty-sub').textContent = `Pulsa "+ Cargar" o importa un Excel para crear tu primera ${docNoun(false).toLowerCase()}.`;
           } else if (!hasViewAny && state.view === 'history') {
-            document.getElementById('empty-title').textContent = 'Aún no hay proformas en el histórico';
-            document.getElementById('empty-sub').textContent = 'Cuando marques una proforma como "Recibida", "Cancelada" o la archives, aparecerá aquí con su duración y trazabilidad.';
+            document.getElementById('empty-title').textContent = 'Aún no hay registros en el histórico';
+            document.getElementById('empty-sub').textContent = 'Cuando marques un registro como "Recibida", "Cancelada" o lo archives, aparecerá aquí.';
           } else if (!hasViewAny && state.view === 'active') {
-            document.getElementById('empty-title').textContent = 'No hay proformas activas en curso';
-            document.getElementById('empty-sub').textContent = 'Todas tus proformas están en el Histórico o puedes cargar una nueva.';
+            document.getElementById('empty-title').textContent = `No hay ${docNoun(true).toLowerCase()} activas`;
+            document.getElementById('empty-sub').textContent = 'Todas están en el Histórico o puedes cargar una nueva.';
           } else {
             document.getElementById('empty-title').textContent = 'Sin resultados para este filtro';
-            document.getElementById('empty-sub').textContent = 'Prueba borrando la búsqueda o cambiando de comprador o vista.';
+            document.getElementById('empty-sub').textContent = 'Prueba limpiando la búsqueda o cambiando de comprador.';
           }
-          document.getElementById('btn-restore-demo').classList.toggle('hidden', hasAny);
+          document.getElementById('btn-restore-demo').classList.toggle('hidden', state.proformas.length > 0);
           return;
         }
         empty.classList.add('hidden');
 
-        // Desktop table
-        tbody.innerHTML = list.map(pi => {
-          const total = calcTotal(pi);
-          const paid = Math.min(total, Number(pi.depositPaid) || 0);
-          const bal = calcBalance(pi);
-          const pct = calcPct(pi);
-          const skuCount = (pi.items || []).length;
-          const skuList = (pi.items || []).slice(0, 2).map(i => i.sku).join(', ') + (skuCount > 2 ? ` +${skuCount - 2}` : '');
-          const barColor = pi.paymentStatus === 'Vencido' ? 'var(--error)' : pct === 100 ? 'var(--success)' : 'var(--primary)';
-
-          const hist = isHistorical(pi);
-          const dur = calcDurationDays(pi);
-          const etaMeta = etaDeltaMeta(calcEtaDelta(pi));
-          const stepsCount = (pi.statusHistory || []).length;
-          const dateLine = hist && pi.closedDate
-            ? `${fmtDateShort(pi.date)} → ${fmtDateShort(pi.closedDate)}`
-            : `Desde ${fmtDateShort(pi.date)}`;
-
-          return `
-            <tr data-open="${esc(pi.id)}" class="surface-hover transition-colors cursor-pointer">
-              <td class="py-3.5 px-4 align-top">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-mono text-xs font-semibold text-[var(--foreground)]">${esc(pi.number)}</span>
-                  <span class="text-xs text-[var(--muted-foreground)]">${esc(pi.buyer)}</span>
-                  ${pi.archived ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium badge-muted">Archivada</span>' : ''}
-                </div>
-                <div class="text-sm font-medium text-[var(--foreground)] truncate max-w-[240px] mt-0.5">${esc(pi.supplier)}</div>
-                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')}</div>
-              </td>
-
-              <td class="py-3.5 px-3 align-top">
-                <div class="text-xs font-medium text-[var(--foreground)]">${skuCount} SKU${skuCount === 1 ? '' : 's'}</div>
-                <div class="text-xs font-mono text-[var(--muted-foreground)] truncate max-w-[140px] mt-0.5">${esc(skuList || '—')}</div>
-              </td>
-
-              <td class="py-3.5 px-3 align-top text-right whitespace-nowrap">
-                <div class="text-sm font-semibold tabular-nums text-[var(--foreground)]">${usd(total)}</div>
-                <div class="text-xs text-[var(--muted-foreground)] truncate max-w-[165px] ml-auto mt-0.5" title="${esc(pi.paymentTerms)}">${esc(pi.paymentTerms)}</div>
-              </td>
-
-              <td class="py-3.5 px-3 align-top">
-                <div class="flex justify-between text-xs tabular-nums mb-1">
-                  <span style="color: var(--success);">${usd(paid, true)}</span>
-                  <span class="text-[var(--muted-foreground)]">Bal: <strong class="text-[var(--foreground)]">${usd(bal, true)}</strong></span>
-                </div>
-                <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
-                  <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${barColor};"></div>
-                </div>
-              </td>
-
-              <td class="py-3.5 px-3 align-top whitespace-nowrap">
-                <div class="text-xs font-semibold tabular-nums text-[var(--foreground)]">${fmtDays(dur)}</div>
-                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${dateLine}</div>
-                <div class="mt-1 flex items-center gap-1 flex-wrap">
-                  ${etaMeta
-                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${etaMeta.cls}">${esc(etaMeta.text)}</span>`
-                    : pi.eta
-                      ? `<span class="text-[11px] text-[var(--muted-foreground)]">ETA ${fmtDateShort(pi.eta)}</span>`
-                      : `<span class="text-[11px] text-[var(--muted-foreground)]">${stepsCount} etapa${stepsCount === 1 ? '' : 's'}</span>`}
-                </div>
-              </td>
-
-              <td class="py-3.5 px-3 align-top whitespace-nowrap">
-                <div class="flex flex-col items-start gap-1">
-                  <span class="px-2 py-0.5 rounded-md text-xs font-medium ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
-                  <span class="px-2 py-0.5 rounded-md text-xs font-medium ${stClass(pi.status)}">${esc(pi.status)}</span>
-                </div>
-              </td>
-
-              <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
-                <div class="inline-flex items-center gap-0.5">
-                  <button type="button" data-action="history" data-id="${esc(pi.id)}" title="Ver historial y duración" class="icon-btn p-1.5 rounded-lg cursor-pointer">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  </button>
-                  <button type="button" data-action="doc" data-id="${esc(pi.id)}" title="Ver proforma" class="icon-btn p-1.5 rounded-lg cursor-pointer">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  </button>
-                  <button type="button" data-action="edit" data-id="${esc(pi.id)}" title="Editar" class="icon-btn p-1.5 rounded-lg cursor-pointer">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  </button>
-                  <button type="button" data-action="archive" data-id="${esc(pi.id)}" title="${hist ? 'Reactivar en Activas' : 'Mover al histórico'}" class="icon-btn p-1.5 rounded-lg cursor-pointer">
-                    ${hist
-                      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
-                      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>'}
-                  </button>
-                  <button type="button" data-action="delete" data-id="${esc(pi.id)}" title="Borrar proforma" class="icon-btn icon-btn-danger px-2 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        // Mobile touch-optimized cards
-        mobile.innerHTML = list.map(pi => {
-          const total = calcTotal(pi);
-          const paid = Math.min(total, Number(pi.depositPaid) || 0);
-          const bal = calcBalance(pi);
-          const pct = calcPct(pi);
-          const barColor = pi.paymentStatus === 'Vencido' ? 'var(--error)' : pct === 100 ? 'var(--success)' : 'var(--primary)';
-          const hist = isHistorical(pi);
-          const dur = calcDurationDays(pi);
-          const etaMeta = etaDeltaMeta(calcEtaDelta(pi));
-          const dateSpan = hist && pi.closedDate
-            ? `${fmtDateShort(pi.date)} → ${fmtDateShort(pi.closedDate)}`
-            : `Emisión ${fmtDateShort(pi.date)}${pi.eta ? ' · ETA ' + fmtDateShort(pi.eta) : ''}`;
-
-          return `
-            <div data-open="${esc(pi.id)}" class="p-3.5 space-y-2.5 surface-hover cursor-pointer">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-xs text-[var(--muted-foreground)] truncate">
-                    <span class="font-mono font-semibold text-[var(--foreground)]">${esc(pi.number)}</span> · ${esc(pi.buyer)}
-                  </div>
-                  <div class="text-sm font-medium text-[var(--foreground)] truncate mt-0.5">${esc(pi.supplier)}</div>
-                  <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">${(pi.items || []).length} SKUs · ${esc(pi.origin || 'Int.')} · ${esc(pi.incoterm || 'FOB')}</div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div class="text-sm font-semibold tabular-nums text-[var(--foreground)]">${usd(total)}</div>
-                  <div class="text-xs text-[var(--muted-foreground)]">${pct}% pag.</div>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg surface-subtle">
-                <span class="text-[var(--muted-foreground)] truncate">${dateSpan}</span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="font-semibold tabular-nums text-[var(--foreground)]">${fmtDays(dur)}</span>
-                  ${etaMeta ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${etaMeta.cls}">${esc(etaMeta.text)}</span>` : ''}
-                </div>
-              </div>
-
-              <div class="space-y-1">
-                <div class="flex justify-between text-xs tabular-nums">
-                  <span style="color: var(--success);">Dep: ${usd(paid, true)}</span>
-                  <span class="text-[var(--muted-foreground)]">Bal: <strong class="text-[var(--foreground)]">${usd(bal, true)}</strong></span>
-                </div>
-                <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
-                  <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${barColor};"></div>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between gap-2 pt-1">
-                <div class="flex items-center gap-1 flex-wrap min-w-0">
-                  <span class="px-2 py-0.5 rounded-md text-xs font-medium ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
-                  <span class="px-2 py-0.5 rounded-md text-xs font-medium ${stClass(pi.status)}">${esc(pi.status)}</span>
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" data-action="history" data-id="${esc(pi.id)}" class="btn-ghost px-2 py-1.5 rounded-lg text-xs cursor-pointer">Historial</button>
-                  <button type="button" data-action="doc" data-id="${esc(pi.id)}" class="btn-ghost px-2 py-1.5 rounded-lg text-xs cursor-pointer">PI</button>
-                  <button type="button" data-action="edit" data-id="${esc(pi.id)}" title="Editar" class="icon-btn p-1.5 rounded-lg cursor-pointer">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  </button>
-                  <button type="button" data-action="delete" data-id="${esc(pi.id)}" title="Borrar" class="icon-btn icon-btn-danger px-2 py-1.5 rounded-lg text-xs cursor-pointer">Borrar</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
+        if (state.cardLayout === 'focus') {
+          grid.classList.add('hidden');
+          focusWrap.classList.remove('hidden');
+          if (state.focusIndex >= list.length) state.focusIndex = list.length - 1;
+          if (state.focusIndex < 0) state.focusIndex = 0;
+          const cur = list[state.focusIndex];
+          document.getElementById('focus-counter').textContent = `${state.focusIndex + 1} / ${list.length}`;
+          focusSlot.innerHTML = buildProformaCardHTML(cur, true);
+        } else {
+          focusWrap.classList.add('hidden');
+          grid.classList.remove('hidden');
+          grid.innerHTML = list.map(pi => buildProformaCardHTML(pi, false)).join('');
+        }
       }
 
       // =====================================================================
@@ -2534,6 +3089,10 @@
         const hist = isHistorical(pi);
         const dur = calcDurationDays(pi);
         const etaMeta = etaDeltaMeta(calcEtaDelta(pi));
+        const w = Number(pi.weightKg) || 0;
+        const cbm = Number(pi.cbm) || 0;
+        const docCode = docShortCode(pi.docType);
+        const isPO = pi.docType === 'po';
 
         if (state.sheetMode === 'detail') {
           const stageCount = (pi.statusHistory || []).length;
@@ -2547,15 +3106,24 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-medium badge-muted">${isPO ? 'Orden de Compra' : 'Proforma'}</span>
                   <span class="px-2.5 py-0.5 rounded-md text-xs font-medium ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
                   <span class="px-2.5 py-0.5 rounded-md text-xs font-medium ${stClass(pi.status)}">${esc(pi.status)}</span>
                   ${pi.archived ? '<span class="px-2 py-0.5 rounded-md text-xs font-medium badge-muted">Archivada</span>' : ''}
                 </div>
               </div>
 
-              <!-- Cycle & Duration Quick Strip -->
+              <!-- Cycle & Logistics Quick Strip -->
               <div class="rounded-xl border border-[var(--border)] surface-subtle p-3 flex flex-wrap items-center justify-between gap-2.5">
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                  <div>
+                    <span class="text-[var(--muted-foreground)]">Peso Est.:</span>
+                    <strong class="text-[var(--foreground)] tabular-nums ml-1">${fmtWeight(w)}</strong>
+                  </div>
+                  <div>
+                    <span class="text-[var(--muted-foreground)]">CBM:</span>
+                    <strong class="font-mono tabular-nums ml-1" style="color: var(--accent-blue);">${fmtCbm(cbm)}</strong>
+                  </div>
                   <div>
                     <span class="text-[var(--muted-foreground)]">Duración:</span>
                     <strong class="text-[var(--foreground)] tabular-nums ml-1">${fmtDays(dur)}</strong>
@@ -2686,7 +3254,7 @@
               <button id="sh-archive" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">${hist ? 'Reactivar' : 'Archivar'}</button>
             </div>
             <div class="flex items-center gap-2">
-              <button id="sh-to-doc" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">Ver PI</button>
+              <button id="sh-to-doc" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">Ver ${docCode}</button>
               <button id="sh-edit" type="button" class="btn-primary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer">Editar</button>
             </div>
           `;
@@ -2800,10 +3368,12 @@
 
               <!-- Historical Audit Snapshot (Other Data) -->
               <div class="rounded-xl border border-[var(--border)] p-3.5 space-y-2 text-xs">
-                <div class="font-semibold text-[var(--foreground)]">Datos completos de la proforma</div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
+                <div class="font-semibold text-[var(--foreground)]">Datos completos del documento</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2">
                   <div><span class="text-[var(--muted-foreground)] block">Condiciones</span><strong class="text-[var(--foreground)]">${esc(pi.paymentTerms)}</strong></div>
                   <div><span class="text-[var(--muted-foreground)] block">Límite de Balance</span><strong class="text-[var(--foreground)]">${fmtDate(pi.balanceDueDate)}</strong></div>
+                  <div><span class="text-[var(--muted-foreground)] block">Peso Estimado</span><strong class="text-[var(--foreground)] tabular-nums">${fmtWeight(w)} (${fmtTons(w)})</strong></div>
+                  <div><span class="text-[var(--muted-foreground)] block">CBM / Volumen</span><strong class="font-mono tabular-nums" style="color: var(--accent-blue);">${fmtCbm(cbm)}</strong></div>
                   <div><span class="text-[var(--muted-foreground)] block">Flete / Otros</span><strong class="text-[var(--foreground)] tabular-nums">${usd(pi.freight || 0)}</strong></div>
                   <div><span class="text-[var(--muted-foreground)] block">SKUs / Unidades</span><strong class="text-[var(--foreground)] tabular-nums">${(pi.items || []).length} SKUs · ${totalUnits.toLocaleString('en-US')} uds</strong></div>
                   <div><span class="text-[var(--muted-foreground)] block">Pagado</span><strong style="color: var(--success);" class="tabular-nums">${usd(paid)} (${pct}%)</strong></div>
@@ -2866,14 +3436,14 @@
           const hasAtt = Boolean(pi.attachment && pi.attachment.dataUrl);
           if (hasAtt) {
             body.innerHTML = pi.attachment.type === 'application/pdf'
-              ? `<iframe src="${pi.attachment.dataUrl}" title="Proforma PDF" class="w-full h-[72dvh] rounded-lg border border-[var(--border)]"></iframe>`
+              ? `<iframe src="${pi.attachment.dataUrl}" title="${isPO ? 'Orden de Compra PDF' : 'Proforma PDF'}" class="w-full h-[72dvh] rounded-lg border border-[var(--border)]"></iframe>`
               : `<div class="flex justify-center"><img src="${pi.attachment.dataUrl}" alt="${esc(pi.number)}" class="max-w-full rounded-lg border border-[var(--border)]" /></div>`;
           } else {
             body.innerHTML = `
               <div id="printable-pi" class="border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4 bg-[var(--card)]">
                 <div class="flex flex-wrap justify-between items-start gap-3 pb-3.5 border-b border-[var(--border)]">
                   <div>
-                    <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--primary);">Proforma Invoice</div>
+                    <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--primary);">${isPO ? 'Purchase Order · Orden de Compra' : 'Proforma Invoice'}</div>
                     <div class="text-base sm:text-lg font-bold text-[var(--foreground)] mt-0.5">${esc(pi.supplier)}</div>
                     <div class="text-xs text-[var(--muted-foreground)]">${esc(pi.origin || '')} · ${esc(pi.incoterm || 'FOB')}</div>
                   </div>
@@ -2913,6 +3483,7 @@
                 <div class="flex flex-col sm:flex-row justify-between gap-4 pt-3 border-t border-[var(--border)] text-xs">
                   <div class="space-y-1 text-[var(--muted-foreground)]">
                     <div>Condiciones: <strong class="text-[var(--foreground)]">${esc(pi.paymentTerms)}</strong></div>
+                    ${(w > 0 || cbm > 0) ? `<div>Carga estimada: <strong class="text-[var(--foreground)]">${fmtWeight(w)} · ${fmtCbm(cbm)}</strong></div>` : ''}
                     ${pi.notes ? `<div>Notas: ${esc(pi.notes)}</div>` : ''}
                   </div>
                   <div class="sm:w-60 space-y-1">
@@ -2982,7 +3553,7 @@
         if (!s) return null;
         // Strip leading/trailing currency symbols and common unit suffixes
         s = s.replace(/^(US\$|USD|EUR|RMB|CNY|MXN|\$|€|¥)\s*/i, '')
-             .replace(/\s*(USD|US\$|EUR|PCS|PC|SETS?|UDS?|UNIDADES?|ROLLOS?|CAJAS?|BOXES?|CTNS?|KG|GRS?|LBS?)\.?$/i, '')
+             .replace(/\s*(USD|US\$|EUR|PCS|PC|SETS?|UDS?|UNIDADES?|ROLLOS?|CAJAS?|BOXES?|CTNS?|KGS?|GRS?|LBS?|CBM|M3|M³)\.?$/i, '')
              .trim();
         // Reject strings containing remaining letters or date separators (e.g. SKUs, dates)
         if (/[a-zA-Z\/:]/.test(s)) return null;
@@ -3082,21 +3653,25 @@
           qty: /\b(qty|q'?ty|quantity|cant(idad|\.)?|unidades|units|pcs|pieces|piezas|pzs|cajas|boxes|ctns?|cartons?|rollos|sets|order\s*qty|total\s*qty)\b/i,
           price: /\b(unit\s*price|u\/?p|u\.?\s*price|precio(\s*unit(ario)?)?|p\.?\s*u\.?|price|rate|costo(\s*unit)?|valor\s*unit|fob(\s*price)?|cif(\s*price)?|exw(\s*price)?|usd\s*\/\s*\w+)\b/i,
           total: /\b(amount|total(\s*(price|usd|amount|value|fob|cif))?|sub\s*-?\s*total|importe|monto|ext(\.|ended)?\s*price|line\s*total)\b/i,
-          unit: /\b(unit|unidad|uom|u\.m\.|medida|empaque)\b/i
+          unit: /\b(unit|unidad|uom|u\.m\.|medida|empaque)\b/i,
+          weight: /\b(gross\s*weight|net\s*weight|g\.?\s*w\.?|n\.?\s*w\.?|total\s*weight|peso(\s*(bruto|neto|total|est(\.|imado)?))?|weight|kgs?)\b/i,
+          cbm: /\b(cbm|total\s*cbm|vol(ume|umen)?|m3|m³|meas(\.|urement)?|cubic\s*meters?)\b/i
         };
 
-        let best = { score: 0, headerRowIdx: -1, map: { sku: -1, name: -1, qty: -1, price: -1, total: -1, unit: -1 } };
+        let best = { score: 0, headerRowIdx: -1, map: { sku: -1, name: -1, qty: -1, price: -1, total: -1, unit: -1, weight: -1, cbm: -1 } };
         const maxScan = Math.min(rows.length, 55);
 
         for (let r = 0; r < maxScan; r++) {
           const row = rows[r] || [];
-          const map = { sku: -1, name: -1, qty: -1, price: -1, total: -1, unit: -1 };
+          const map = { sku: -1, name: -1, qty: -1, price: -1, total: -1, unit: -1, weight: -1, cbm: -1 };
           let score = 0;
 
           for (let c = 0; c < row.length; c++) {
             const cell = String(row[c] ?? '').replace(/\s+/g, ' ').trim();
             if (!cell || cell.length > 48) continue;
 
+            if (map.weight === -1 && rx.weight.test(cell)) { map.weight = c; score += 0.5; continue; }
+            if (map.cbm === -1 && rx.cbm.test(cell)) { map.cbm = c; score += 0.5; continue; }
             if (map.qty === -1 && rx.qty.test(cell)) { map.qty = c; score += 2; continue; }
             if (map.price === -1 && rx.price.test(cell) && !/\btotal\b/i.test(cell)) { map.price = c; score += 2; continue; }
             if (map.total === -1 && rx.total.test(cell) && !rx.qty.test(cell)) { map.total = c; score += 1.5; continue; }
@@ -3150,7 +3725,7 @@
 
         const textCols = colStats.filter(s => s.textCount >= Math.max(1, s.nonEmpty * 0.5));
         const numCols = colStats.filter(s => s.numCount >= Math.max(1, s.nonEmpty * 0.5));
-        const map = { sku: -1, name: -1, qty: -1, price: -1, total: -1, unit: -1 };
+        const map = { sku: -1, name: -1, qty: -1, price: -1, total: -1, unit: -1, weight: -1, cbm: -1 };
 
         if (textCols.length >= 2) {
           map.sku = textCols[0].c;
@@ -3212,7 +3787,9 @@
         const items = [];
         const startRow = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
         let lastRowUsed = startRow;
-        const stopRx = /^\s*(grand\s*total|sub\s*-?\s*total|total(\s*(usd|amount|fob|cif|qty|quantity|general|proforma|neto|bruto))?|totales|freight|shipping|ocean\s*freight|flete|env[ií]o|discount|descuento|deposit|anticipo|dep[oó]sito|balance|saldo|bank\s*(details|info|account)|datos\s*bancarios|beneficiary|remarks|notes|notas|observaciones|terms|condiciones|validity|validez|tax|iva)\b/i;
+        let sumWeight = 0;
+        let sumCbm = 0;
+        const stopRx = /^\s*(grand\s*total|sub\s*-?\s*total|total(\s*(usd|amount|fob|cif|qty|quantity|general|proforma|neto|bruto|weight|peso|cbm|volume))?|totales|freight|shipping|ocean\s*freight|flete|env[ií]o|discount|descuento|deposit|anticipo|dep[oó]sito|balance|saldo|bank\s*(details|info|account)|datos\s*bancarios|beneficiary|remarks|notes|notas|observaciones|terms|condiciones|validity|validez|tax|iva)\b/i;
 
         let emptyStreak = 0;
         for (let r = startRow; r < rows.length; r++) {
@@ -3237,6 +3814,8 @@
           let price = colMap.price >= 0 ? parseSmartNumber(row[colMap.price]) : null;
           const lineTotal = colMap.total >= 0 ? parseSmartNumber(row[colMap.total]) : null;
           const unit = colMap.unit >= 0 ? String(row[colMap.unit] ?? '').trim() : '';
+          const rowWeight = colMap.weight >= 0 ? parseSmartNumber(row[colMap.weight]) : null;
+          const rowCbm = colMap.cbm >= 0 ? parseSmartNumber(row[colMap.cbm]) : null;
 
           // Skip repeated header rows or section banners with no numbers
           if ((qty === null || qty <= 0) && (price === null || price <= 0) && (lineTotal === null || lineTotal <= 0)) {
@@ -3256,6 +3835,9 @@
           // Skip pure total/summary rows that slipped past regex (no text at all and huge number)
           if (!rawSku && !rawName) continue;
 
+          if (rowWeight !== null && rowWeight > 0) sumWeight += rowWeight;
+          if (rowCbm !== null && rowCbm > 0) sumCbm += rowCbm;
+
           items.push({
             sku: cleanSku.slice(0, 48),
             name: cleanName.slice(0, 140),
@@ -3265,13 +3847,28 @@
           });
           lastRowUsed = r;
         }
-        return { items, lastRowUsed };
+        return { items, lastRowUsed, sumWeight, sumCbm };
+      }
+
+      function parseWeightKgValue(raw) {
+        if (raw === null || raw === undefined) return null;
+        const s = String(raw).trim();
+        if (!s) return null;
+        const isTons = /\b(tons?|toneladas?|mt|t)\.?$/i.test(s);
+        const isLbs = /\b(lbs?|libras?)\.?$/i.test(s);
+        const cleaned = s.replace(/\s*(tons?|toneladas?|mt|t|lbs?|libras?|kgs?)\.?$/i, '').trim();
+        const num = parseSmartNumber(cleaned);
+        if (num === null || num <= 0) return null;
+        if (isTons) return Math.round(num * 1000 * 10) / 10;
+        if (isLbs) return Math.round(num * 0.453592 * 10) / 10;
+        return Math.round(num * 10) / 10;
       }
 
       function extractHeaderMetadata(rows, tableStartRow, tableEndRow, fileName = '') {
         const meta = {
           number: '', supplier: '', buyer: '', origin: '', incoterm: '',
-          date: '', eta: '', paymentTerms: '', freight: 0, depositPaid: 0, notes: ''
+          date: '', eta: '', paymentTerms: '', freight: 0, depositPaid: 0,
+          weightKg: 0, cbm: 0, notes: ''
         };
 
         const topLimit = tableStartRow >= 0 ? tableStartRow : Math.min(rows.length, 15);
@@ -3302,20 +3899,20 @@
           return '';
         }
 
-        // Proforma number
-        const rawNo = findLabeledValue(/\b(proforma\s*(invoice)?\s*(no\.?|#|num(ber)?|nro\.?)|p\.?i\.?\s*(no\.?|#|num|nro\.?)|invoice\s*(no\.?|#)|n[úu]mero\s*(de\s*)?(proforma|pi)|nro\.?\s*(proforma|pi)|ref(\.|erence)?\s*no\.?)\b/i);
+        // Proforma / PO number
+        const rawNo = findLabeledValue(/\b(proforma\s*(invoice)?\s*(no\.?|#|num(ber)?|nro\.?)|purchase\s*order\s*(no\.?|#|num)?|orden\s*(de\s*compra\s*)?(no\.?|#|nro\.?)|p\.?[io]\.?\s*(no\.?|#|num|nro\.?)|invoice\s*(no\.?|#)|n[úu]mero\s*(de\s*)?(proforma|orden|pi|oc)|nro\.?\s*(proforma|orden|pi|oc)|ref(\.|erence)?\s*no\.?)\b/i);
         if (rawNo) meta.number = String(rawNo).trim().slice(0, 40);
         if (!meta.number) {
           for (const row of topRows) {
             for (const cell of (row || [])) {
-              const m = String(cell ?? '').match(/\b(PI[-_\s]?\d{2,4}[-_\s]?\d{2,6}|INV[-_\s]?\d{3,8})\b/i);
+              const m = String(cell ?? '').match(/\b((?:PI|PO|OC)[-_\s]?\d{2,4}[-_\s]?\d{2,6}|INV[-_\s]?\d{3,8})\b/i);
               if (m) { meta.number = m[1].replace(/\s+/g, '-').toUpperCase(); break; }
             }
             if (meta.number) break;
           }
         }
         if (!meta.number && fileName) {
-          const fm = fileName.match(/\b(PI[-_\s]?\d{2,4}[-_\s]?\d{2,6}|INV[-_\s]?\d{3,8})\b/i);
+          const fm = fileName.match(/\b((?:PI|PO|OC)[-_\s]?\d{2,4}[-_\s]?\d{2,6}|INV[-_\s]?\d{3,8})\b/i);
           if (fm) meta.number = fm[1].replace(/\s+/g, '-').toUpperCase();
         }
 
@@ -3323,7 +3920,7 @@
         const rawSup = findLabeledValue(/\b(supplier|seller|exporter|vendor|beneficiary|company\s*name|proveedor|vendedor|exportador|from)\b/i);
         if (rawSup) meta.supplier = String(rawSup).trim().slice(0, 90);
         if (!meta.supplier) {
-          const skipTitle = /^(proforma(\s*invoice)?|invoice|quotation|cotizaci[oó]n|presupuesto|packing\s*list|order|pi|date|fecha|to|attn|buyer|comprador)\b/i;
+          const skipTitle = /^(proforma(\s*invoice)?|purchase\s*order|orden\s*de\s*compra|invoice|quotation|cotizaci[oó]n|presupuesto|packing\s*list|order|pi|po|oc|date|fecha|to|attn|buyer|comprador)\b/i;
           for (let r = 0; r < Math.min(topRows.length, 6); r++) {
             for (const cell of (topRows[r] || [])) {
               const s = String(cell ?? '').replace(/\s+/g, ' ').trim();
@@ -3345,7 +3942,7 @@
         }
 
         // Date
-        const rawDate = findLabeledValue(/\b(issue\s*date|pi\s*date|invoice\s*date|fecha\s*(de\s*)?(emisi[oó]n|proforma|pi)?|date)\b/i, v => Boolean(parseSmartDate(v)));
+        const rawDate = findLabeledValue(/\b(issue\s*date|pi\s*date|po\s*date|invoice\s*date|fecha\s*(de\s*)?(emisi[oó]n|proforma|orden|pi)?|date)\b/i, v => Boolean(parseSmartDate(v)));
         meta.date = parseSmartDate(rawDate);
 
         // ETA / Delivery Date / Lead Time
@@ -3409,6 +4006,25 @@
         });
         if (rawDep) meta.depositPaid = Math.round((parseSmartNumber(rawDep) || 0) * 100) / 100;
 
+        // Total Estimated Weight (kg / tons / lbs)
+        const rawWeight = findLabeledValue(/\b(total\s*(gross\s*|net\s*)?weight|gross\s*weight|net\s*weight|g\.?\s*w\.?|n\.?\s*w\.?|peso\s*(bruto|neto|total|est(\.|imado)?)?|est(\.|imated)?\s*weight|weight)\b/i, v => {
+          return parseWeightKgValue(v) !== null;
+        });
+        if (rawWeight) {
+          const wVal = parseWeightKgValue(rawWeight);
+          if (wVal !== null) meta.weightKg = wVal;
+        }
+
+        // Total CBM / Volume
+        const rawCbm = findLabeledValue(/\b(total\s*cbm|total\s*vol(ume|umen)?|cbm|volumen(\s*total)?|volume|meas(\.|urement)?|cubic\s*meters?|m3|m³)\b/i, v => {
+          const n = parseSmartNumber(v);
+          return n !== null && n > 0;
+        });
+        if (rawCbm) {
+          const cVal = parseSmartNumber(rawCbm);
+          if (cVal !== null && cVal > 0) meta.cbm = Math.round(cVal * 100) / 100;
+        }
+
         // Notes / Remarks
         const rawNotes = findLabeledValue(/\b(remarks?|notes?|notas|observaciones|comments?)\b/i);
         if (rawNotes) meta.notes = String(rawNotes).trim().slice(0, 260);
@@ -3422,8 +4038,11 @@
         const detected = detectTableColumns(rows);
         const colMap = customColMap ? { ...detected.map, ...customColMap } : detected.map;
         const headerRowIdx = detected.headerRowIdx;
-        const { items, lastRowUsed } = extractItemsFromRows(rows, headerRowIdx, colMap);
+        const { items, lastRowUsed, sumWeight, sumCbm } = extractItemsFromRows(rows, headerRowIdx, colMap);
         const meta = extractHeaderMetadata(rows, headerRowIdx, lastRowUsed, fileName);
+
+        if (meta.weightKg <= 0 && sumWeight > 0) meta.weightKg = Math.round(sumWeight * 10) / 10;
+        if (meta.cbm <= 0 && sumCbm > 0) meta.cbm = Math.round(sumCbm * 100) / 100;
 
         const maxCols = rows.reduce((m, r) => Math.max(m, (r || []).length), 0);
         const headerRow = headerRowIdx >= 0 ? (rows[headerRowIdx] || []) : (rows[0] || []);
@@ -3465,8 +4084,12 @@
       // =====================================================================
       function renderFormSheet(editId = null, prefillExcel = null) {
         const pi = editId ? state.proformas.find(p => p.id === editId) : null;
+        const activeDocType = pi?.docType === 'po' ? 'po' : (pi ? 'pi' : (state.module === 'po' ? 'po' : 'pi'));
+        const isPO = activeDocType === 'po';
         document.getElementById('sheet-tabs').classList.add('hidden');
-        document.getElementById('sheet-title').textContent = pi ? `Editar ${pi.number}` : 'Cargar Nueva Proforma';
+        document.getElementById('sheet-title').textContent = pi
+          ? `Editar ${pi.number}`
+          : (isPO ? 'Cargar Nueva Orden de Compra' : 'Cargar Nueva Proforma');
 
         state.pendingFile = pi?.attachment ? { ...pi.attachment } : null;
         let excelSession = prefillExcel || null;
@@ -3474,6 +4097,7 @@
         const allBuyers = Array.from(new Set([...state.buyers, ...state.proformas.map(p => p.buyer).filter(Boolean)]));
         const body = document.getElementById('sheet-body');
         const footer = document.getElementById('sheet-footer');
+        const defaultNumPrefix = isPO ? 'OC' : 'PI';
 
         body.innerHTML = `
           <form id="pi-form" class="space-y-4">
@@ -3486,7 +4110,7 @@
                   </span>
                   <div class="min-w-0">
                     <div class="text-xs font-semibold text-[var(--foreground)]">Autocompletar desde cualquier Excel o CSV</div>
-                    <div class="text-[11px] text-[var(--muted-foreground)]">Sube o arrastra la proforma (.xlsx, .xls, .csv) para extraer proveedor, fechas y SKUs.</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">Sube o arrastra el archivo (.xlsx, .xls, .csv) para extraer proveedor, fechas, peso, CBM y SKUs.</div>
                   </div>
                 </div>
                 <label class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0">
@@ -3497,10 +4121,17 @@
               <div id="excel-summary-wrap" class="hidden space-y-2 pt-2 border-t border-[var(--border)]"></div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block text-xs font-medium mb-1">Nº de Proforma *</label>
-                <input id="f-number" type="text" required value="${esc(pi ? pi.number : `PI-2026-0${Math.floor(155 + Math.random() * 800)}`)}" class="input-field w-full px-3 py-2 sm:py-1.5 rounded-lg text-xs font-mono" />
+                <label class="block text-xs font-medium mb-1">Tipo de Documento</label>
+                <select id="f-doc-type" class="input-field w-full px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-medium">
+                  <option value="pi" ${activeDocType === 'pi' ? 'selected' : ''}>Proforma (PI)</option>
+                  <option value="po" ${activeDocType === 'po' ? 'selected' : ''}>Orden de Compra (OC)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Nº de Documento *</label>
+                <input id="f-number" type="text" required value="${esc(pi ? pi.number : `${defaultNumPrefix}-2026-0${Math.floor(155 + Math.random() * 800)}`)}" class="input-field w-full px-3 py-2 sm:py-1.5 rounded-lg text-xs font-mono" />
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Comprador *</label>
@@ -3527,7 +4158,7 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               <div>
-                <label class="block text-xs font-medium mb-1">Estatus PI</label>
+                <label class="block text-xs font-medium mb-1">Estatus</label>
                 <select id="f-status" class="input-field w-full px-2.5 py-2 sm:py-1.5 rounded-lg text-xs">
                   ${ALL_STATUSES.map(s => `<option value="${s}" ${(pi?.status || 'Pendiente') === s ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
@@ -3550,6 +4181,18 @@
               <div class="col-span-2 sm:col-span-1">
                 <label class="block text-xs font-medium mb-1">Fecha Cierre</label>
                 <input id="f-closed-date" type="date" value="${esc(pi?.closedDate || '')}" title="Fecha real de recepción o cierre (para cálculo de duración)" class="input-field w-full px-2 py-2 sm:py-1.5 rounded-lg text-xs" />
+              </div>
+            </div>
+
+            <!-- Logística: Peso Estimado & CBM -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1">Peso Estimado (kg)</label>
+                <input id="f-weight" type="number" step="0.1" min="0" value="${Number(pi?.weightKg) || 0}" placeholder="0" class="input-field w-full px-3 py-2 sm:py-1.5 rounded-lg text-xs tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">CBM / Volumen (m³)</label>
+                <input id="f-cbm" type="number" step="0.01" min="0" value="${Number(pi?.cbm) || 0}" placeholder="0.00" class="input-field w-full px-3 py-2 sm:py-1.5 rounded-lg text-xs font-mono tabular-nums" />
               </div>
             </div>
 
@@ -3617,7 +4260,7 @@
             <!-- Archivo + Notas -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--border)]">
               <div>
-                <label class="block text-xs font-medium mb-1">Adjuntar Proforma (PDF o Imagen)</label>
+                <label class="block text-xs font-medium mb-1">Adjuntar Documento (PDF o Imagen)</label>
                 <input id="f-file" type="file" accept=".pdf,image/png,image/jpeg,image/webp" class="text-xs w-full text-[var(--muted-foreground)]" />
                 <div id="f-file-lbl" class="text-xs text-[var(--muted-foreground)] mt-1"></div>
               </div>
@@ -3701,7 +4344,11 @@
           const detectedTags = [];
 
           if (!itemsOnly) {
-            if (m.number) { document.getElementById('f-number').value = m.number; detectedTags.push('Nº PI'); }
+            if (m.number) {
+              document.getElementById('f-number').value = m.number;
+              if (/^(PO|OC)/i.test(m.number)) document.getElementById('f-doc-type').value = 'po';
+              detectedTags.push('Nº Doc');
+            }
             if (m.supplier) { document.getElementById('f-supplier').value = m.supplier; detectedTags.push('Proveedor'); }
             if (m.buyer) { document.getElementById('f-buyer').value = m.buyer; detectedTags.push('Comprador'); }
             if (m.origin) { document.getElementById('f-origin').value = m.origin; detectedTags.push('País'); }
@@ -3710,6 +4357,8 @@
             if (m.eta) { document.getElementById('f-eta').value = m.eta; detectedTags.push('ETA'); }
             if (m.paymentTerms) { document.getElementById('f-terms').value = m.paymentTerms; detectedTags.push('Condiciones'); }
             if (m.freight > 0) { document.getElementById('f-freight').value = m.freight; detectedTags.push('Flete'); }
+            if (m.weightKg > 0) { document.getElementById('f-weight').value = m.weightKg; detectedTags.push('Peso'); }
+            if (m.cbm > 0) { document.getElementById('f-cbm').value = m.cbm; detectedTags.push('CBM'); }
             if (m.depositPaid > 0) {
               document.getElementById('f-deposit').value = m.depositPaid;
               document.getElementById('f-pay-status').value = 'Depósito pagado';
@@ -3909,6 +4558,8 @@
             buyerAdded = true;
           }
 
+          const selectedDocType = document.getElementById('f-doc-type').value === 'po' ? 'po' : 'pi';
+          const docLabel = selectedDocType === 'po' ? 'Orden de compra' : 'Proforma';
           const newStatus = document.getElementById('f-status').value;
           const newDate = document.getElementById('f-date').value || todayISO();
           let newClosedDate = document.getElementById('f-closed-date').value;
@@ -3916,25 +4567,26 @@
 
           let statusHistory = pi && Array.isArray(pi.statusHistory)
             ? pi.statusHistory.map(h => ({ ...h }))
-            : [{ status: newStatus, date: newDate, note: tagUser('Proforma registrada') }];
+            : [{ status: newStatus, date: newDate, note: tagUser(`${docLabel} registrada`) }];
 
           if (pi) {
             if (pi.status !== newStatus) {
               statusHistory.push({
                 status: newStatus,
                 date: isClosedStatus(newStatus) ? (newClosedDate || todayISO()) : todayISO(),
-                note: tagUser('Actualizado al editar proforma')
+                note: tagUser(`Actualizado al editar ${docLabel.toLowerCase()}`)
               });
             }
           } else if (isClosedStatus(newStatus) && newClosedDate && newClosedDate !== newDate) {
             statusHistory = [
-              { status: 'Pendiente', date: newDate, note: tagUser('Proforma emitida') },
+              { status: 'Pendiente', date: newDate, note: tagUser(`${docLabel} emitida`) },
               { status: newStatus, date: newClosedDate, note: tagUser('Registro histórico de cierre') }
             ];
           }
 
           const rec = {
-            id: pi ? pi.id : `pi-${Date.now()}`,
+            id: pi ? pi.id : `${selectedDocType}-${Date.now()}`,
+            docType: selectedDocType,
             number: document.getElementById('f-number').value.trim(),
             date: newDate,
             eta: document.getElementById('f-eta').value,
@@ -3944,6 +4596,8 @@
             supplier: document.getElementById('f-supplier').value.trim(),
             origin: document.getElementById('f-origin').value.trim(),
             incoterm: document.getElementById('f-incoterm').value,
+            weightKg: Math.max(0, Number(document.getElementById('f-weight').value) || 0),
+            cbm: Math.max(0, Number(document.getElementById('f-cbm').value) || 0),
             status: newStatus,
             paymentStatus: document.getElementById('f-pay-status').value,
             paymentTerms: document.getElementById('f-terms').value.trim(),
@@ -3961,12 +4615,14 @@
             if (idx >= 0) state.proformas[idx] = rec;
           } else {
             state.proformas.unshift(rec);
+            state.module = selectedDocType;
+            if (state.screen === 'home') state.screen = 'summary';
           }
           syncUpsertProforma(rec);
           if (buyerAdded) syncBuyers();
           closeSheet();
           renderAll();
-          toast(pi ? `Proforma ${rec.number} actualizada` : `Proforma ${rec.number} cargada`);
+          toast(pi ? `${docLabel} ${rec.number} actualizada` : `${docLabel} ${rec.number} cargada`);
         });
       }
 
@@ -4166,13 +4822,87 @@
         document.getElementById('btn-theme-desktop').addEventListener('click', toggleTheme);
         document.getElementById('btn-export-pdf').addEventListener('click', generateSummaryPDF);
 
-        // View Switcher (Activas / Histórico / Todas)
-        document.getElementById('view-tabs').addEventListener('click', (e) => {
+        // Home Gate & Screen Navigation
+        document.getElementById('btn-go-home').addEventListener('click', () => navigateTo('home'));
+        document.getElementById('btn-enter-pi').addEventListener('click', () => navigateTo('summary', 'pi'));
+        document.getElementById('btn-enter-po').addEventListener('click', () => navigateTo('summary', 'po'));
+        document.getElementById('btn-home-import-excel').addEventListener('click', () => quickExcelInp.click());
+        document.getElementById('btn-go-cards').addEventListener('click', () => navigateTo('cards'));
+
+        // Floating Bottom Dock
+        document.getElementById('bottom-dock').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-dock]');
+          if (!btn) return;
+          const target = btn.getAttribute('data-dock');
+          if (target === 'home') navigateTo('home');
+          else if (target === 'summary') navigateTo('summary');
+          else if (target === 'cards') navigateTo('cards');
+          else if (target === 'excel') quickExcelInp.click();
+          else if (target === 'new') openSheet('form', null);
+        });
+
+        // View Switchers (Activas / Histórico / Todas) on Summary and Cards screens
+        const onViewTabClick = (e) => {
           const btn = e.target.closest('[data-view]');
           if (!btn) return;
           state.view = btn.getAttribute('data-view');
+          state.focusIndex = 0;
+          renderAll();
+        };
+        document.getElementById('view-tabs').addEventListener('click', onViewTabClick);
+        document.getElementById('cards-view-tabs').addEventListener('click', onViewTabClick);
+
+        // Breakdown Tabs & Interactive Bento Cards jump
+        document.getElementById('breakdown-tabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-btab]');
+          if (!btn) return;
+          state.breakdownTab = btn.getAttribute('data-btab');
           renderAll();
         });
+        document.querySelectorAll('[data-focus-breakdown]').forEach(card => {
+          card.addEventListener('click', () => {
+            const tab = card.getAttribute('data-focus-breakdown');
+            if (tab) state.breakdownTab = tab;
+            renderAll();
+            const bd = document.getElementById('summary-breakdown-list');
+            if (bd) bd.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+        document.getElementById('summary-breakdown-list').addEventListener('click', (e) => {
+          const row = e.target.closest('[data-open]');
+          if (row) openSheet('detail', row.getAttribute('data-open'));
+        });
+
+        // Card-by-Card Layout Toggle (Grid vs 1-by-1 Focus Deck) & Deck Navigation
+        document.getElementById('card-layout-toggle').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-layout]');
+          if (!btn) return;
+          state.cardLayout = btn.getAttribute('data-layout');
+          state.focusIndex = 0;
+          renderAll();
+        });
+
+        const stepFocus = (delta) => {
+          const list = getFiltered();
+          if (!list.length) return;
+          state.focusIndex = (state.focusIndex + delta + list.length) % list.length;
+          renderList(list);
+        };
+        document.getElementById('btn-focus-prev').addEventListener('click', () => stepFocus(-1));
+        document.getElementById('btn-focus-next').addEventListener('click', () => stepFocus(1));
+
+        // Touch swipe support on 1-by-1 focus card deck
+        let swipeStartX = null;
+        const focusSlotEl = document.getElementById('cards-focus-slot');
+        focusSlotEl.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length === 1) swipeStartX = e.touches[0].clientX;
+        }, { passive: true });
+        focusSlotEl.addEventListener('touchend', (e) => {
+          if (swipeStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - swipeStartX;
+          swipeStartX = null;
+          if (Math.abs(dx) > 48) stepFocus(dx < 0 ? 1 : -1);
+        }, { passive: true });
 
         window.addEventListener('themechange', () => {
           if (!state.theme) applyTheme();
@@ -4185,31 +4915,32 @@
           fw.classList.toggle('flex');
         });
 
-        // Clear all proformas
+        // Clear all documents in current module
         let clearTimer = null;
         document.getElementById('btn-clear-all').addEventListener('click', (e) => {
           const btn = e.currentTarget;
           if (btn.dataset.armed !== '1') {
             btn.dataset.armed = '1';
-            btn.textContent = '¿Borrar todas?';
+            btn.textContent = '¿Vaciar módulo?';
             btn.classList.add('icon-btn-armed');
             clearTimeout(clearTimer);
             clearTimer = setTimeout(() => {
               btn.dataset.armed = '';
-              btn.textContent = 'Vaciar lista';
+              btn.textContent = 'Vaciar';
               btn.classList.remove('icon-btn-armed');
             }, 3500);
             return;
           }
           clearTimeout(clearTimer);
           btn.dataset.armed = '';
-          btn.textContent = 'Vaciar lista';
+          btn.textContent = 'Vaciar';
           btn.classList.remove('icon-btn-armed');
-          state.proformas = [];
+          const modLabel = docNoun(true).toLowerCase();
+          state.proformas = state.proformas.filter(p => (p.docType === 'po' ? 'po' : 'pi') !== state.module);
           syncPushFullState();
           closeSheet();
           renderAll();
-          toast('Lista vaciada. Ya puedes cargar tus proformas.');
+          toast(`Lista de ${modLabel} vaciada.`);
         });
 
         document.getElementById('btn-restore-demo').addEventListener('click', () => {
@@ -4217,15 +4948,15 @@
           state.buyers = [...DEFAULT_BUYERS];
           syncPushFullState();
           renderAll();
-          toast('Ejemplos restaurados (activas e histórico)');
+          toast('Ejemplos restaurados (Proformas y Órdenes de Compra)');
         });
 
-        // CSV Export (includes historical & duration fields)
+        // CSV Export (includes Tipo, Peso, CBM, historical & duration fields)
         document.getElementById('btn-export-csv').addEventListener('click', () => {
           const headers = [
-            'Nº Proforma','Comprador','Proveedor','País','Incoterm','Estatus PI','Estatus Pago',
-            'Condiciones','SKUs','Total USD','Depósito USD','Balance USD','Fecha Emisión','ETA',
-            'Fecha Cierre','Duración (días)','Desviación vs ETA (días)','Historial de Estatus'
+            'Tipo','Nº Documento','Comprador','Proveedor','País','Incoterm','Estatus','Estatus Pago',
+            'Condiciones','SKUs','Peso Est. (kg)','CBM (m³)','Total USD','Depósito USD','Balance USD',
+            'Fecha Emisión','ETA','Fecha Cierre','Duración (días)','Desviación vs ETA (días)','Historial de Estatus'
           ];
           const rows = getFiltered().map(pi => {
             const dur = calcDurationDays(pi);
@@ -4234,9 +4965,11 @@
               .map(s => `${s.status} (${s.date}${s.days !== null ? ', ' + s.days + 'd' : ''})`)
               .join(' -> ');
             return [
+              pi.docType === 'po' ? 'Orden de Compra' : 'Proforma',
               pi.number, pi.buyer, pi.supplier, pi.origin || '', pi.incoterm || 'FOB',
               pi.status, pi.paymentStatus, pi.paymentTerms,
               (pi.items || []).map(i => `${i.sku} (${i.qty})`).join(' | '),
+              (Number(pi.weightKg) || 0).toFixed(1), (Number(pi.cbm) || 0).toFixed(2),
               calcTotal(pi).toFixed(2), (Number(pi.depositPaid) || 0).toFixed(2), calcBalance(pi).toFixed(2),
               pi.date || '', pi.eta || '', pi.closedDate || '',
               dur !== null ? String(dur) : '', etaD !== null ? String(etaD) : '', histStr
@@ -4245,7 +4978,8 @@
           const csv = [headers, ...rows].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
           const a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
-          const prefix = state.view === 'history' ? 'historico_proformas' : 'proformas';
+          const modSlug = state.module === 'po' ? 'ordenes_compra' : 'proformas';
+          const prefix = state.view === 'history' ? `historico_${modSlug}` : modSlug;
           a.download = `${prefix}_${todayISO()}.csv`;
           a.click();
           toast('CSV exportado');
@@ -4285,6 +5019,7 @@
           const btn = e.target.closest('[data-buyer]');
           if (!btn) return;
           state.filterBuyer = btn.getAttribute('data-buyer');
+          state.focusIndex = 0;
           renderAll();
         });
 
@@ -4320,18 +5055,19 @@
         });
 
         // Search & Filters
-        document.getElementById('search-input').addEventListener('input', (e) => { state.search = e.target.value; renderAll(); });
-        document.getElementById('filter-status').addEventListener('change', (e) => { state.filterStatus = e.target.value; renderAll(); });
-        document.getElementById('filter-payment').addEventListener('change', (e) => { state.filterPayment = e.target.value; renderAll(); });
+        document.getElementById('search-input').addEventListener('input', (e) => { state.search = e.target.value; state.focusIndex = 0; renderAll(); });
+        document.getElementById('filter-status').addEventListener('change', (e) => { state.filterStatus = e.target.value; state.focusIndex = 0; renderAll(); });
+        document.getElementById('filter-payment').addEventListener('change', (e) => { state.filterPayment = e.target.value; state.focusIndex = 0; renderAll(); });
         document.getElementById('btn-reset-filters').addEventListener('click', () => {
           state.search = ''; state.filterBuyer = ''; state.filterStatus = ''; state.filterPayment = '';
+          state.focusIndex = 0;
           document.getElementById('search-input').value = '';
           document.getElementById('filter-status').value = '';
           document.getElementById('filter-payment').value = '';
           renderAll();
         });
 
-        // List clicks
+        // Card-by-Card Clicks (Grid + 1-by-1 Focus Deck)
         const rowDelTimers = new Map();
         const onListClick = (e) => {
           const actBtn = e.target.closest('[data-action]');
@@ -4361,7 +5097,7 @@
                 state.proformas = state.proformas.filter(p => p.id !== id);
                 syncDeleteProforma(id);
                 renderAll();
-                toast(`Proforma ${pi?.number || ''} borrada`);
+                toast(`${pi?.docType === 'po' ? 'Orden' : 'Proforma'} ${pi?.number || ''} borrada`);
               }
             }
             return;
@@ -4369,8 +5105,8 @@
           const row = e.target.closest('[data-open]');
           if (row) openSheet('detail', row.getAttribute('data-open'));
         };
-        document.getElementById('table-body').addEventListener('click', onListClick);
-        document.getElementById('mobile-list').addEventListener('click', onListClick);
+        document.getElementById('cards-grid').addEventListener('click', onListClick);
+        focusSlotEl.addEventListener('click', onListClick);
 
         // Sheet controls
         document.getElementById('btn-close-sheet').addEventListener('click', closeSheet);
@@ -4392,6 +5128,9 @@
           if (e.key === 'Escape') {
             if (!document.getElementById('sync-overlay').classList.contains('hidden')) closeSyncModal();
             else if (state.sheetMode) closeSheet();
+          } else if (state.screen === 'cards' && state.cardLayout === 'focus' && !state.sheetMode && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'SELECT') {
+            if (e.key === 'ArrowRight') stepFocus(1);
+            else if (e.key === 'ArrowLeft') stepFocus(-1);
           }
         });
       }
