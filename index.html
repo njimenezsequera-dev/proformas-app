@@ -131,6 +131,83 @@
       color: #ffffff;
     }
 
+    /* Maritime Shipping Container Card (Bento aesthetic + corrugated steel ribs & corner locks) */
+    .container-card {
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+    }
+    .container-card::before {
+      content: "";
+      position: absolute;
+      inset: 10px 20px 10px 10px;
+      pointer-events: none;
+      border-radius: 8px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(20, 21, 25, 0.065) 0px,
+        rgba(20, 21, 25, 0.065) 4px,
+        rgba(255, 255, 255, 0.06) 4px,
+        rgba(255, 255, 255, 0.06) 6px,
+        transparent 6px,
+        transparent 16px
+      );
+      z-index: 0;
+    }
+    .container-card.bento-iris::before {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.09) 0px,
+        rgba(255, 255, 255, 0.09) 4px,
+        rgba(20, 21, 25, 0.09) 4px,
+        rgba(20, 21, 25, 0.09) 6px,
+        transparent 6px,
+        transparent 16px
+      );
+    }
+    /* Right-side container door seam + vertical locking bars */
+    .container-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 14px;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(20, 21, 25, 0.16) 0 1px, transparent 1px 4px, rgba(20, 21, 25, 0.22) 4px 6px, transparent 6px 9px, rgba(20, 21, 25, 0.22) 9px 11px, transparent 11px);
+      z-index: 1;
+    }
+    .container-card.bento-iris::after {
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 1px, transparent 1px 4px, rgba(255, 255, 255, 0.26) 4px 6px, transparent 6px 9px, rgba(255, 255, 255, 0.26) 9px 11px, transparent 11px);
+    }
+    .container-rail-top {
+      border-bottom: 1.5px solid rgba(20, 21, 25, 0.12);
+    }
+    .container-card.bento-iris .container-rail-top {
+      border-bottom-color: rgba(255, 255, 255, 0.2);
+    }
+    .container-rail-bottom {
+      border-top: 1.5px solid rgba(20, 21, 25, 0.12);
+    }
+    .container-card.bento-iris .container-rail-bottom {
+      border-top-color: rgba(255, 255, 255, 0.2);
+    }
+    .corner-lock {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: rgba(20, 21, 25, 0.24);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .container-card.bento-iris .corner-lock {
+      background: rgba(255, 255, 255, 0.34);
+    }
+
     .badge-success {
       background-color: color-mix(in srgb, var(--success) 15%, transparent);
       color: var(--success);
@@ -342,11 +419,11 @@
         </p>
       </div>
 
-      <!-- Two Modular Entry Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Three Modular Entry Cards (Proformas, Órdenes de Compra, Detalle de Embarque) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- PROFORMAS ENTRY CARD -->
         <button id="btn-enter-pi" type="button"
-          class="bento-card bento-interactive bento-amber text-left p-5 sm:p-6 flex flex-col justify-between min-h-[220px] sm:min-h-[250px] cursor-pointer border-0">
+          class="bento-card bento-interactive bento-amber text-left p-5 sm:p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[240px] cursor-pointer border-0">
           <div class="flex items-start justify-between gap-3 w-full">
             <span class="bento-icon-dark w-11 h-11 inline-flex items-center justify-center shrink-0">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -354,16 +431,16 @@
             <span id="home-pi-badge" class="bento-chip-dark px-3 py-1 rounded-full text-[11px] font-bold tabular-nums">0 activas</span>
           </div>
 
-          <div class="space-y-1.5 pt-6">
+          <div class="space-y-1.5 pt-5">
             <div class="text-xs font-bold uppercase tracking-wider opacity-75">Panel Principal</div>
-            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight">Proformas</div>
-            <div id="home-pi-total" class="text-lg sm:text-xl font-bold tabular-nums opacity-90">$0.00</div>
+            <div class="text-2xl font-extrabold tracking-tight">Proformas</div>
+            <div id="home-pi-total" class="text-lg font-bold tabular-nums opacity-90">$0.00</div>
             <div id="home-pi-meta" class="text-xs font-medium opacity-75">0 kg · 0 m³</div>
           </div>
 
           <div class="pt-5 flex items-center justify-between w-full">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-[#141519] text-white">
-              <span>Entrar a Proformas</span>
+              <span>Entrar</span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </span>
             <span id="home-pi-hist" class="text-[11px] font-semibold opacity-75">0 histórico</span>
@@ -372,7 +449,7 @@
 
         <!-- ÓRDENES DE COMPRA ENTRY CARD -->
         <button id="btn-enter-po" type="button"
-          class="bento-card bento-interactive bento-mint text-left p-5 sm:p-6 flex flex-col justify-between min-h-[220px] sm:min-h-[250px] cursor-pointer border-0">
+          class="bento-card bento-interactive bento-mint text-left p-5 sm:p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[240px] cursor-pointer border-0">
           <div class="flex items-start justify-between gap-3 w-full">
             <span class="bento-icon-dark w-11 h-11 inline-flex items-center justify-center shrink-0">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/><circle cx="16.5" cy="15.5" r="1.5"/></svg>
@@ -380,19 +457,45 @@
             <span id="home-po-badge" class="bento-chip-dark px-3 py-1 rounded-full text-[11px] font-bold tabular-nums">0 activas</span>
           </div>
 
-          <div class="space-y-1.5 pt-6">
+          <div class="space-y-1.5 pt-5">
             <div class="text-xs font-bold uppercase tracking-wider opacity-75">Gestión de Pedidos</div>
-            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight">Órdenes de Compra</div>
-            <div id="home-po-total" class="text-lg sm:text-xl font-bold tabular-nums opacity-90">$0.00</div>
+            <div class="text-2xl font-extrabold tracking-tight">Órdenes de Compra</div>
+            <div id="home-po-total" class="text-lg font-bold tabular-nums opacity-90">$0.00</div>
             <div id="home-po-meta" class="text-xs font-medium opacity-75">0 kg · 0 m³</div>
           </div>
 
           <div class="pt-5 flex items-center justify-between w-full">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-[#141519] text-white">
-              <span>Entrar a Órdenes</span>
+              <span>Entrar</span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </span>
             <span id="home-po-hist" class="text-[11px] font-semibold opacity-75">0 histórico</span>
+          </div>
+        </button>
+
+        <!-- DETALLE DE EMBARQUE ENTRY CARD (CONTAINERS) -->
+        <button id="btn-enter-shipments" type="button"
+          class="bento-card bento-interactive bento-iris text-left p-5 sm:p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[240px] cursor-pointer border-0">
+          <div class="flex items-start justify-between gap-3 w-full">
+            <span class="bento-icon-dark w-11 h-11 inline-flex items-center justify-center shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="7" y1="6" x2="7" y2="18"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="17" y1="6" x2="17" y2="18"/></svg>
+            </span>
+            <span id="home-sh-badge" class="bento-chip-light px-3 py-1 rounded-full text-[11px] font-bold tabular-nums">0 embarques</span>
+          </div>
+
+          <div class="space-y-1.5 pt-5">
+            <div class="text-xs font-bold uppercase tracking-wider opacity-85">Contenedores · Pto. Cabello</div>
+            <div class="text-2xl font-extrabold tracking-tight">Detalle de Embarque</div>
+            <div id="home-sh-total" class="text-lg font-bold tabular-nums opacity-95">0 contenedores</div>
+            <div id="home-sh-meta" class="text-xs font-medium opacity-85">Próxima llegada: —</div>
+          </div>
+
+          <div class="pt-5 flex items-center justify-between w-full">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-[#141519] text-white">
+              <span>Ver Contenedores</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+            <span id="home-sh-sizes" class="text-[11px] font-mono font-bold opacity-85">20FT · 40HC</span>
           </div>
         </button>
       </div>
@@ -687,6 +790,74 @@
       </div>
     </section>
 
+    <!-- =================================================================== -->
+    <!-- SCREEN 4: DETALLE DE EMBARQUE (TARJETAS DE CONTENEDORES)            -->
+    <!-- =================================================================== -->
+    <section id="screen-shipments" class="hidden animate-screen space-y-4">
+      <!-- Top Bar: Filter Scope + Compact Totals -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div id="sh-filter-tabs" class="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--border)] bg-[var(--card)]">
+          <button type="button" data-shview="all" class="px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+            <span>Todos</span>
+            <span id="sh-count-all" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-primary">0</span>
+          </button>
+          <button type="button" data-shview="upcoming" class="px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+            <span>Próximos</span>
+            <span id="sh-count-upcoming" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-muted">0</span>
+          </button>
+          <button type="button" data-shview="arrived" class="px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+            <span>Llegados</span>
+            <span id="sh-count-arrived" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-muted">0</span>
+          </button>
+        </div>
+
+        <div id="sh-summary-pill" class="px-3.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[11px] font-mono font-semibold text-[var(--muted-foreground)]">
+          0 embarques · 0× 20FT · 0× 40HC
+        </div>
+      </div>
+
+      <!-- Search + Quick Excel / Google Sheet Sync -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 min-w-[180px]">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="sh-search-input" type="search" placeholder="Buscar B/L, puerto FOB, concepto o contenedor..."
+            class="input-field w-full pl-9 pr-3 py-2 rounded-full text-xs sm:text-sm" />
+        </div>
+
+        <button id="btn-sh-sync-sheet" type="button" title="Actualizar desde Google Sheets"
+          class="btn-ghost px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0" style="color: var(--accent-blue);">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Google Sheet</span>
+        </button>
+
+        <button id="btn-sh-import-excel" type="button" title="Cargar archivo Excel de embarques"
+          class="btn-ghost px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0" style="color: var(--success);">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span>Excel</span>
+        </button>
+        <input id="sh-excel-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv" class="hidden" />
+      </div>
+
+      <!-- Ordered Caption -->
+      <div class="flex items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)] px-1">
+        <span>Ordenados por fecha estimada de llegada a <strong class="text-[var(--foreground)]">Puerto Cabello</strong> (más próxima primero)</span>
+        <span class="hidden sm:inline">Toca un contenedor para desplegar</span>
+      </div>
+
+      <!-- SHIPPING CONTAINER CARDS GRID -->
+      <div id="shipments-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"></div>
+
+      <!-- Shipments Empty State -->
+      <div id="sh-empty-state" class="hidden bento-card bento-surface py-12 px-5 text-center space-y-3">
+        <p class="text-sm font-semibold text-[var(--foreground)]">No hay contenedores para mostrar</p>
+        <p class="text-xs text-[var(--muted-foreground)]">Prueba cambiando el filtro o carga el Excel de embarques.</p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <button id="btn-sh-reset" type="button" class="btn-ghost px-3.5 py-2 rounded-full text-xs font-semibold cursor-pointer">Limpiar filtros</button>
+          <button id="btn-sh-restore" type="button" class="btn-primary px-4 py-2 rounded-full text-xs font-semibold cursor-pointer">Restaurar embarques del Excel</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Legacy hidden compatibility refs (kept empty to avoid breaking any checks) -->
     <span id="view-subtitle" class="hidden"></span>
   </div>
@@ -713,6 +884,28 @@
       <button type="button" data-dock="new" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-bold cursor-pointer btn-primary">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         <span class="mt-0.5">Cargar</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- FLOATING BOTTOM DOCK FOR DETALLE DE EMBARQUE -->
+  <nav id="shipments-dock" aria-label="Navegación embarques" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-24px)] max-w-sm">
+    <div class="dock-nav rounded-full px-2 py-1.5 grid grid-cols-4 gap-1 items-center">
+      <button type="button" data-shdock="home" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-semibold cursor-pointer text-[var(--muted-foreground)]">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="mt-0.5">Inicio</span>
+      </button>
+      <button type="button" data-shdock="shipments" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-semibold cursor-pointer" style="background-color: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary);">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="7" y1="6" x2="7" y2="18"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="17" y1="6" x2="17" y2="18"/></svg>
+        <span class="mt-0.5">Embarques</span>
+      </button>
+      <button type="button" data-shdock="excel" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-semibold cursor-pointer" style="color: var(--success);">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+        <span class="mt-0.5">Excel</span>
+      </button>
+      <button type="button" data-shdock="new" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-bold cursor-pointer btn-primary">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="mt-0.5">Nuevo</span>
       </button>
     </div>
   </nav>
@@ -911,6 +1104,8 @@
       'use strict';
 
       const STORAGE_KEY = 'proformaflow_v1_data';
+      const SHIPMENTS_KEY = 'proformaflow_v1_shipments';
+      const SHIPMENTS_SHEET_ID = '1_2JkQx5tOzEuTGQTVPe-gir4oJ99t-ed';
       const BUYERS_KEY = 'proformaflow_v1_buyers';
       const THEME_KEY = 'proformaflow_v1_theme';
       const SYNC_CFG_KEY = 'proformaflow_v1_sync_cfg';
@@ -1229,9 +1424,15 @@
         }
       ];
 
+      const DEFAULT_SHIPMENTS = [{"id":"emb-1","pos":1,"bl":"277728417","fob":"MUNDRA, INDIA","ft20":0,"hc40":2,"tipo":"0282A - 31/32 OC ROYAL","fechaEmbarque":"2026-07-30","etaPuertoCabello":"2026-11-28","ultimoDiaLibre":"2026-12-18","recepcionAlmacen":"Del 1 de Diciembre al 18 de Diciembre","containers":["MRSU5900721","MRSU6942125"],"ocSap":["1000001171"],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1487},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":688},{"code":"20080012","name":"GRASA AZUL FC PARA SERVICIO MULTI 16Kg","qty":540},{"code":"20080000","name":"GRASA CALCIO NLGI 2 (AZUL) 250g","qty":12072},{"code":"20080011","name":"GRASA AZUL FC PARA SERVICIO MÚLTIPLE 3Kg","qty":320}]},{"id":"emb-2","pos":2,"bl":"NGP4235451","fob":"NINGBO, CHINA","ft20":0,"hc40":2,"tipo":"CERRADO","fechaEmbarque":"2026-10-15","etaPuertoCabello":"2026-11-30","ultimoDiaLibre":"2026-12-20","recepcionAlmacen":"Del 3 de Diciembre al 20 de Diciembre","containers":["TCNU5545740","TCLU6710482"],"ocSap":["4800000034","4800000035","4800000027","4800000026","4800000025","4800000029"],"concepts":[{"code":"","name":"Filtros de acite y gasolina STP","qty":0},{"code":"","name":"Amortiguadores STP","qty":0},{"code":"","name":"BOMBILLOS HALOGENOS KYOTO","qty":0},{"code":"","name":"BOMBILLOS LED FC","qty":0},{"code":"","name":"MODULOS DE IGNICION","qty":0},{"code":"","name":"ESTOPERAS","qty":0}]},{"id":"emb-3","pos":3,"bl":"MEDUAFJ39102","fob":"NINGBO, CHINA","ft20":0,"hc40":1,"tipo":"CERRADO","fechaEmbarque":"2026-10-09","etaPuertoCabello":"2026-12-03","ultimoDiaLibre":"2026-12-23","recepcionAlmacen":"Del 6 de Diciembre al 23 de Diciembre","containers":["BMOU6171614"],"ocSap":["4800000030","4800000042","4800000043"],"concepts":[{"code":"","name":"FILTROS DE ACEITE","qty":0},{"code":"","name":"CORREAS POLY V Y MULTICANAL - FC","qty":0},{"code":"","name":"MODULOS DE IGNICION","qty":0},{"code":"","name":"AROMATIZANTES","qty":0},{"code":"","name":"ETIQUETAS TERMICAS","qty":0},{"code":"","name":"POP GORRAS","qty":0}]},{"id":"emb-4","pos":4,"bl":"ZIMUMIA943957","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 7","fechaEmbarque":"2026-11-04","etaPuertoCabello":"2026-12-09","ultimoDiaLibre":"2026-12-29","recepcionAlmacen":"Del 12 de Diciembre al 29 de Diciembre","containers":["JXLU4471591"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-5","pos":5,"bl":"ZIMUMIA943956","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 6","fechaEmbarque":"2026-11-04","etaPuertoCabello":"2026-12-09","ultimoDiaLibre":"2026-12-29","recepcionAlmacen":"Del 12 de Diciembre al 29 de Diciembre","containers":["JXLU6639869"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-6","pos":6,"bl":"279178278","fob":"MANZANILLO, PANAMA","ft20":0,"hc40":1,"tipo":"CERRADO","fechaEmbarque":"2026-12-03","etaPuertoCabello":"2026-12-09","ultimoDiaLibre":"2026-12-29","recepcionAlmacen":"Del 12 de Diciembre al 29 de Diciembre","containers":["TRHU4848811"],"ocSap":["4800000036"],"concepts":[{"code":"","name":"PRODUCTOS BOSCH","qty":0},{"code":"","name":"PRODUCTOS KAZE","qty":0}]},{"id":"emb-7","pos":7,"bl":"BGA0557969","fob":"CARTAGENA, COLOMBIA","ft20":0,"hc40":2,"tipo":"CONTENEDORES #24 - #25","fechaEmbarque":"2026-12-09","etaPuertoCabello":"2026-12-13","ultimoDiaLibre":"2027-01-02","recepcionAlmacen":"Del 16 de Diciembre al 2 de Enero","containers":["CMAU6727481","SEGU4737253"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES MOBIL","qty":0}]},{"id":"emb-8","pos":8,"bl":"NAM8822724","fob":"LOS ANGELES, USA","ft20":0,"hc40":1,"tipo":"CERRADO - OC 4","fechaEmbarque":"2026-11-07","etaPuertoCabello":"2026-12-19","ultimoDiaLibre":"2027-01-08","recepcionAlmacen":"Del 22 de Diciembre al 8 de Enero","containers":["TLLU4476650"],"ocSap":["4800000028"],"concepts":[{"code":"","name":"PRODUCTOS DENSO","qty":0}]},{"id":"emb-9","pos":9,"bl":"277314744","fob":"MUNDRA, INDIA","ft20":2,"hc40":0,"tipo":"0460 - 32 OC ROYAL","fechaEmbarque":"2026-09-30","etaPuertoCabello":"2026-12-21","ultimoDiaLibre":"2027-01-10","recepcionAlmacen":"Del 24 de Diciembre al 10 de Enero","containers":["MRKU8897613","MRKU8451621"],"ocSap":[],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":2782}]},{"id":"emb-10","pos":10,"bl":"ZIMUMIA944115","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 9","fechaEmbarque":"2026-11-24","etaPuertoCabello":"2026-12-21","ultimoDiaLibre":"2027-01-10","recepcionAlmacen":"Del 24 de Diciembre al 10 de Enero","containers":["TCLU6619747"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-11","pos":11,"bl":"ZIMUMIA944095","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 8","fechaEmbarque":"2026-11-10","etaPuertoCabello":"2026-12-21","ultimoDiaLibre":"2027-01-10","recepcionAlmacen":"Del 24 de Diciembre al 10 de Enero","containers":["CAAU5456440"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-12","pos":12,"bl":"POR CONFIRMAR BL","fob":"NORFOLK, VA, USA","ft20":0,"hc40":1,"tipo":"CERRADO - OC 4","fechaEmbarque":"2026-12-13","etaPuertoCabello":"2026-12-30","ultimoDiaLibre":"2027-01-19","recepcionAlmacen":"Del 2 de Enero al 19 de Enero","containers":["POR","CONFIRMAR"],"ocSap":[],"concepts":[{"code":"","name":"PRODUCTOS ARMOR ALL/STP","qty":0}]},{"id":"emb-13","pos":13,"bl":"EID1000847","fob":"MUNDRA, INDIA","ft20":0,"hc40":9,"tipo":"0468 - 31/32/33 OC ROYAL","fechaEmbarque":"2026-10-02","etaPuertoCabello":"2027-01-01","ultimoDiaLibre":"2027-01-18","recepcionAlmacen":"Del 4 de Enero al 18 de Enero","containers":["CAIU8650046","CMAU6628555","ECMU7640706","FCIU9370135","FSCU8990676","TCLU5920421","TCNU5027062","TEMU8475585","TXGU8471469"],"ocSap":[],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20010013","name":"ACEITE DE MOTOR FC FULL SINTETICO 0W-20 SN 946mL","qty":3012},{"code":"20020005","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 946ml","qty":14256},{"code":"20020003","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 3.78L","qty":2568},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20080000","name":"GRASA CALCIO NLGI 2 (AZUL) 250g","qty":24012},{"code":"20080011","name":"GRASA AZUL FC PARA SERVICIO MÚLTIPLE 3Kg","qty":3296},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":26400},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":815},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":12000},{"code":"20080012","name":"GRASA AZUL FC PARA SERVICIO MULTI 16Kg","qty":474},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":965},{"code":"20050008","name":"ACEITE DE TRANSMISION FC API-GL-5 85W140 MINERAL 18.9 L","qty":520},{"code":"20020003","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 3.78L","qty":1038},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":5580},{"code":"20050007","name":"ACEITE DE TRANSMISION FC API-GL-5 85W140 MINERAL 946mL","qty":3048},{"code":"20010015","name":"ACEITE DE MOTOR FC API SN FULL SINTETICO SAE 10W30 946mL","qty":2994},{"code":"20010006","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 15W40 946mL","qty":16044}]},{"id":"emb-14","pos":14,"bl":"NGP4373339","fob":"NINGBO, CHINA","ft20":0,"hc40":1,"tipo":"CERRADO","fechaEmbarque":"2026-11-16","etaPuertoCabello":"2027-01-01","ultimoDiaLibre":"2027-01-21","recepcionAlmacen":"Del 4 de Enero al 21 de Enero","containers":["SEKU6357067"],"ocSap":[],"concepts":[{"code":"","name":"SOPORTE DE CARDAN","qty":0},{"code":"","name":"Cepillos Limpia parabrisas","qty":0},{"code":"","name":"SILICON","qty":0},{"code":"","name":"Televisores","qty":0}]},{"id":"emb-15","pos":15,"bl":"279801596","fob":"ROTTERDAM, PAISES BAJOS","ft20":0,"hc40":1,"tipo":"CONTENEDOR #10","fechaEmbarque":"2026-11-21","etaPuertoCabello":"2027-01-06","ultimoDiaLibre":"2027-01-26","recepcionAlmacen":"Del 9 de Enero al 26 de Enero","containers":["MRSU6524526"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES LIQUI MOLY VARIOS","qty":0}]},{"id":"emb-16","pos":16,"bl":"279802279","fob":"ROTTERDAM, PAISES BAJOS","ft20":0,"hc40":1,"tipo":"CONTENEDOR #1","fechaEmbarque":"2026-11-27","etaPuertoCabello":"2027-01-06","ultimoDiaLibre":"2027-01-26","recepcionAlmacen":"Del 9 de Enero al 26 de Enero","containers":["MRSU9992048"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES LIQUI MOLY VARIOS","qty":0}]},{"id":"emb-17","pos":17,"bl":"280305412","fob":"ROTTERDAM, PAISES BAJOS","ft20":0,"hc40":1,"tipo":"CONTENEDOR #12","fechaEmbarque":"2026-11-27","etaPuertoCabello":"2027-01-06","ultimoDiaLibre":"2027-01-26","recepcionAlmacen":"Del 9 de Enero al 26 de Enero","containers":["CAAU7067936"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES LIQUI MOLY VARIOS","qty":0}]},{"id":"emb-18","pos":18,"bl":"EID1006406","fob":"MUNDRA, INDIA","ft20":0,"hc40":1,"tipo":"0501 - 32 OC ROYAL","fechaEmbarque":"2026-10-26","etaPuertoCabello":"2027-01-09","ultimoDiaLibre":"2027-01-29","recepcionAlmacen":"Del 12 de Enero al 29 de Enero","containers":["ECMU5181418"],"ocSap":[],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1318},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":9420}]},{"id":"emb-19","pos":19,"bl":"281919930","fob":"MUNDRA, INDIA","ft20":0,"hc40":2,"tipo":"0671 - OC 32/33/34 ROYAL","fechaEmbarque":"2026-12-09","etaPuertoCabello":"2027-01-27","ultimoDiaLibre":"2027-02-16","recepcionAlmacen":"Del 30 de Enero al 16 de Febrero","containers":["MRSU5521055","MRSU8871761"],"ocSap":[],"concepts":[{"code":"20040000","name":"ACEITE DE MOTOR FC API-TC-W3 2T 946mL","qty":6024},{"code":"20030001","name":"ACEITE DE MOTOR FC API-TC 2T 946mL","qty":42762},{"code":"20050006","name":"ACEITE DE TRANSMISION FC API-GL-5 80W90 MINERAL 946mL","qty":6948}]},{"id":"emb-20","pos":20,"bl":"EID1015005A","fob":"MUNDRA, INDIA","ft20":0,"hc40":1,"tipo":"0612 - OC 32/33 ROYAL","fechaEmbarque":"2026-11-22","etaPuertoCabello":"2027-02-11","ultimoDiaLibre":"2027-03-03","recepcionAlmacen":"Del 14 de Febrero al 3 de Marzo","containers":["UETU7298584"],"ocSap":[],"concepts":[{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":110},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":2304},{"code":"20010010","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 10W30 946mL","qty":4200}]},{"id":"emb-21","pos":21,"bl":"EID1015005B","fob":"MUNDRA, INDIA","ft20":0,"hc40":4,"tipo":"0611 - OC 33 ROYAL","fechaEmbarque":"2026-11-22","etaPuertoCabello":"2027-02-11","ultimoDiaLibre":"2027-03-03","recepcionAlmacen":"Del 14 de Febrero al 3 de Marzo","containers":["FFAU7645410","CAIU9310544","FFAU4804144","ECMU7237542"],"ocSap":[],"concepts":[{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":135},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":135},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136}]},{"id":"emb-22","pos":22,"bl":"EID1018252","fob":"MUNDRA, INDIA","ft20":0,"hc40":4,"tipo":"0650 - OC 32/33 ROYAL","fechaEmbarque":"2026-11-30","etaPuertoCabello":"2027-02-11","ultimoDiaLibre":"2027-03-03","recepcionAlmacen":"Del 14 de Febrero al 3 de Marzo","containers":["CMAU7544295","UETU9033795","TXGU8297655","CXDU2289927"],"ocSap":[],"concepts":[{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":121},{"code":"20080003","name":"GRASA EXTREMA PRESIÓN MULTIPROP 250G","qty":3024},{"code":"20010010","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 10W30 946mL","qty":2082},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":135},{"code":"20060000","name":"ACEITE HIDRAULICO FC ISO 68 AW 18.9 L","qty":15},{"code":"20010009","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 20W50 3.78L","qty":24},{"code":"20010006","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 15W40 946mL","qty":24},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136}]}];
+
       let state = {
         proformas: [],
+        shipments: [],
         buyers: [],
+        shView: 'all',
+        shSearch: '',
+        shMoreOpen: false,
         screen: 'home',         // 'home' | 'summary' | 'cards'
         module: 'pi',           // 'pi' (Proformas) | 'po' (Órdenes de Compra)
         view: 'active',         // 'active' | 'history' | 'all'
@@ -1482,6 +1683,31 @@
       // =====================================================================
       // STORAGE
       // =====================================================================
+      function normalizeShipment(raw, idx = 0) {
+        const s = { ...raw };
+        s.id = String(s.id || `emb-${Date.now()}-${idx}`);
+        s.pos = Number(s.pos) || (idx + 1);
+        s.bl = String(s.bl || 'POR CONFIRMAR BL').trim();
+        s.fob = String(s.fob || '').trim();
+        s.ft20 = Math.max(0, Number(s.ft20) || 0);
+        s.hc40 = Math.max(0, Number(s.hc40) || 0);
+        s.tipo = String(s.tipo || '').trim();
+        s.fechaEmbarque = String(s.fechaEmbarque || '').trim();
+        s.etaPuertoCabello = String(s.etaPuertoCabello || '').trim();
+        s.ultimoDiaLibre = String(s.ultimoDiaLibre || '').trim();
+        s.recepcionAlmacen = String(s.recepcionAlmacen || '').trim();
+        s.containers = Array.isArray(s.containers) ? s.containers.filter(Boolean).map(String) : [];
+        s.ocSap = Array.isArray(s.ocSap) ? s.ocSap.filter(Boolean).map(String) : [];
+        s.concepts = Array.isArray(s.concepts)
+          ? s.concepts.filter(Boolean).map(c => ({
+              code: String(c.code || '').trim(),
+              name: String(c.name || '').trim(),
+              qty: Math.max(0, Number(c.qty) || 0)
+            })).filter(c => c.name)
+          : [];
+        return s;
+      }
+
       function loadData() {
         try {
           const t = localStorage.getItem(THEME_KEY);
@@ -1493,6 +1719,20 @@
           state.buyers = b ? JSON.parse(b) : [...DEFAULT_BUYERS];
           if (!Array.isArray(state.buyers)) state.buyers = [...DEFAULT_BUYERS];
         } catch { state.buyers = [...DEFAULT_BUYERS]; }
+
+        try {
+          const sh = localStorage.getItem(SHIPMENTS_KEY);
+          if (sh) {
+            const parsedSh = JSON.parse(sh);
+            state.shipments = Array.isArray(parsedSh) && parsedSh.length > 0
+              ? parsedSh.map((x, i) => normalizeShipment(x, i))
+              : structuredClone(DEFAULT_SHIPMENTS);
+          } else {
+            state.shipments = structuredClone(DEFAULT_SHIPMENTS);
+          }
+        } catch {
+          state.shipments = structuredClone(DEFAULT_SHIPMENTS);
+        }
 
         try {
           const p = localStorage.getItem(STORAGE_KEY);
@@ -1520,6 +1760,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.proformas));
           localStorage.setItem(BUYERS_KEY, JSON.stringify(state.buyers));
+          localStorage.setItem(SHIPMENTS_KEY, JSON.stringify(state.shipments));
         } catch {
           const slim = state.proformas.map(p =>
             p.attachment?.dataUrl?.length > 400000
@@ -1529,6 +1770,7 @@
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
             localStorage.setItem(BUYERS_KEY, JSON.stringify(state.buyers));
+            localStorage.setItem(SHIPMENTS_KEY, JSON.stringify(state.shipments));
           } catch {}
         }
       }
@@ -1723,9 +1965,31 @@
         }
       }
 
+      function shipmentsToMap(list) {
+        const map = {};
+        (list || []).forEach((s, i) => {
+          if (s && s.id) map[fbKey(s.id)] = normalizeShipment(s, i);
+        });
+        return map;
+      }
+
+      function mapToShipments(raw) {
+        if (!raw) return [];
+        const arr = Array.isArray(raw)
+          ? raw.filter(Boolean)
+          : Object.entries(raw).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => ({ id: v.id || k, ...v }));
+        return arr.map((s, i) => normalizeShipment({
+          ...s,
+          containers: toArray(s.containers),
+          ocSap: toArray(s.ocSap),
+          concepts: toArray(s.concepts)
+        }, i));
+      }
+
       function refreshOpenSheetIfViewing() {
-        if (state.sheetMode && state.sheetMode !== 'form' && state.activeId) {
-          renderDetailOrDocSheet();
+        if (state.sheetMode && state.sheetMode !== 'form' && state.sheetMode !== 'shipment-form' && state.activeId) {
+          if (state.sheetMode === 'shipment') renderShipmentDetailSheet();
+          else renderDetailOrDocSheet();
         }
       }
 
@@ -1735,6 +1999,10 @@
         const remoteBuyers = toArray(data.buyers);
         if (remoteBuyers.length > 0 || data.buyers !== undefined) {
           state.buyers = remoteBuyers;
+        }
+        if (data.shipments !== undefined) {
+          const remoteSh = mapToShipments(data.shipments);
+          if (remoteSh.length > 0) state.shipments = remoteSh;
         }
         syncState.lastSyncAt = new Date();
         saveData();
@@ -1780,6 +2048,47 @@
             const idx = state.proformas.findIndex(p => fbKey(p.id) === key || p.id === norm.id);
             if (idx >= 0) state.proformas[idx] = norm;
             else state.proformas.unshift(norm);
+          }
+          saveData();
+          renderAll();
+          refreshOpenSheetIfViewing();
+          updateSyncUI();
+          return;
+        }
+        if (path === '/shipments') {
+          state.shipments = mapToShipments(data);
+          saveData();
+          renderAll();
+          refreshOpenSheetIfViewing();
+          updateSyncUI();
+          return;
+        }
+        if (path.startsWith('/shipments/')) {
+          const rest = path.slice('/shipments/'.length).split('/').filter(Boolean);
+          const key = rest[0];
+          if (!key) return;
+          if (rest.length > 1) {
+            fetch(workspaceUrl(`/shipments/${encodeURIComponent(key)}`))
+              .then(r => r.ok ? r.json() : null)
+              .then(doc => {
+                if (doc) applyRemotePut(`/shipments/${key}`, doc);
+              }).catch(() => {});
+            return;
+          }
+          if (data === null) {
+            state.shipments = state.shipments.filter(s => fbKey(s.id) !== key);
+            if (state.activeId && fbKey(state.activeId) === key) closeSheet();
+          } else if (typeof data === 'object') {
+            const norm = normalizeShipment({
+              id: data.id || key,
+              ...data,
+              containers: toArray(data.containers),
+              ocSap: toArray(data.ocSap),
+              concepts: toArray(data.concepts)
+            });
+            const idx = state.shipments.findIndex(s => fbKey(s.id) === key || s.id === norm.id);
+            if (idx >= 0) state.shipments[idx] = norm;
+            else state.shipments.push(norm);
           }
           saveData();
           renderAll();
@@ -1906,7 +2215,8 @@
             updatedAt: new Date().toISOString(),
             updatedBy: (userName || '').trim(),
             buyers: state.buyers,
-            proformas: proformasToMap(state.proformas)
+            proformas: proformasToMap(state.proformas),
+            shipments: shipmentsToMap(state.shipments)
           };
           await cloudFetch(testUrl, {
             method: 'PUT',
@@ -1967,6 +2277,57 @@
         }
       }
 
+      async function syncUpsertShipment(sh) {
+        saveData();
+        if (!isCloudActive()) return;
+        try {
+          await cloudFetch(workspaceUrl(`/shipments/${encodeURIComponent(fbKey(sh.id))}`), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(normalizeShipment(sh))
+          });
+          syncState.lastSyncAt = new Date();
+          if (syncState.status !== 'live') syncState.status = 'live';
+        } catch {
+          syncState.status = 'error';
+          toast('Guardado localmente; error al sincronizar embarque', 'warning');
+        } finally {
+          updateSyncUI();
+        }
+      }
+
+      async function syncDeleteShipment(id) {
+        saveData();
+        if (!isCloudActive()) return;
+        try {
+          await cloudFetch(workspaceUrl(`/shipments/${encodeURIComponent(fbKey(id))}`), { method: 'DELETE' });
+          syncState.lastSyncAt = new Date();
+        } catch {
+          syncState.status = 'error';
+        } finally {
+          updateSyncUI();
+        }
+      }
+
+      async function syncAllShipments() {
+        saveData();
+        if (!isCloudActive()) return;
+        try {
+          await cloudFetch(workspaceUrl('/shipments'), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(shipmentsToMap(state.shipments))
+          });
+          syncState.lastSyncAt = new Date();
+          syncState.status = 'live';
+        } catch {
+          syncState.status = 'error';
+          toast('Guardado localmente; error al subir embarques a Firebase', 'warning');
+        } finally {
+          updateSyncUI();
+        }
+      }
+
       async function syncBuyers() {
         saveData();
         if (!isCloudActive()) return;
@@ -1996,7 +2357,8 @@
               updatedAt: new Date().toISOString(),
               updatedBy: syncState.userName || '',
               buyers: state.buyers,
-              proformas: proformasToMap(state.proformas)
+              proformas: proformasToMap(state.proformas),
+              shipments: shipmentsToMap(state.shipments)
             })
           });
           syncState.lastSyncAt = new Date();
@@ -2547,6 +2909,7 @@
         renderSummary(viewScoped);
         renderBuyerPills();
         renderList(filtered);
+        renderShipmentsScreen();
 
         const hasFilters = Boolean(state.search.trim() || state.filterBuyer || state.filterStatus || state.filterPayment);
         document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasFilters);
@@ -2572,10 +2935,13 @@
 
       function renderTopbarAndDock() {
         const isHome = state.screen === 'home';
+        const isShipments = state.screen === 'shipments';
         document.getElementById('screen-home').classList.toggle('hidden', !isHome);
         document.getElementById('screen-summary').classList.toggle('hidden', state.screen !== 'summary');
         document.getElementById('screen-cards').classList.toggle('hidden', state.screen !== 'cards');
-        document.getElementById('bottom-dock').classList.toggle('hidden', isHome);
+        document.getElementById('screen-shipments').classList.toggle('hidden', !isShipments);
+        document.getElementById('bottom-dock').classList.toggle('hidden', isHome || isShipments);
+        document.getElementById('shipments-dock').classList.toggle('hidden', !isShipments);
         document.getElementById('btn-go-home').classList.toggle('hidden', isHome);
 
         const titleEl = document.getElementById('topbar-title');
@@ -2588,6 +2954,10 @@
           titleEl.textContent = 'ProformaFlow';
           subEl.textContent = 'Compras Internacionales';
           newLbl.textContent = 'Cargar';
+        } else if (isShipments) {
+          titleEl.textContent = 'Detalle de Embarque';
+          subEl.textContent = 'Contenedores · Llegada Puerto Cabello';
+          newLbl.textContent = 'Nuevo Embarque';
         } else {
           const isPO = state.module === 'po';
           titleEl.textContent = isPO ? 'Órdenes de Compra' : 'Proformas';
@@ -2607,6 +2977,16 @@
           const active = target === state.screen;
           btn.style.backgroundColor = active ? 'color-mix(in srgb, var(--primary) 16%, transparent)' : 'transparent';
           btn.style.color = active ? 'var(--primary)' : 'var(--muted-foreground)';
+        });
+      }
+
+      function getSortedShipments(list = state.shipments) {
+        return [...(list || [])].sort((a, b) => {
+          const da = a.etaPuertoCabello || '9999-12-31';
+          const db = b.etaPuertoCabello || '9999-12-31';
+          const cmp = String(da).localeCompare(String(db));
+          if (cmp !== 0) return cmp;
+          return (Number(a.pos) || 999) - (Number(b.pos) || 999);
         });
       }
 
@@ -2635,6 +3015,20 @@
         document.getElementById('home-po-meta').textContent = `${fmtWeight(poWeight)} · ${fmtCbm(poCbm)}`;
         document.getElementById('home-po-hist').textContent = `${poHist.length} en histórico`;
 
+        // Shipments card metrics
+        const shSorted = getSortedShipments();
+        const tot20 = shSorted.reduce((a, s) => a + (Number(s.ft20) || 0), 0);
+        const tot40 = shSorted.reduce((a, s) => a + (Number(s.hc40) || 0), 0);
+        const totCont = tot20 + tot40;
+        const today = todayISO();
+        const nextArrival = shSorted.find(s => s.etaPuertoCabello && s.etaPuertoCabello >= today) || shSorted[0];
+        document.getElementById('home-sh-badge').textContent = `${shSorted.length} embarque${shSorted.length === 1 ? '' : 's'}`;
+        document.getElementById('home-sh-total').textContent = `${totCont} contenedor${totCont === 1 ? '' : 'es'}`;
+        document.getElementById('home-sh-meta').textContent = nextArrival?.etaPuertoCabello
+          ? `Próxima llegada: ${fmtDate(nextArrival.etaPuertoCabello)}`
+          : 'Sin llegadas programadas';
+        document.getElementById('home-sh-sizes').textContent = `${tot20}×20FT · ${tot40}×40HC`;
+
         const allActive = [...piAct, ...poAct];
         const gBal = allActive.reduce((s, p) => s + calcBalance(p), 0);
         const gWeight = piWeight + poWeight;
@@ -2643,6 +3037,559 @@
         const overdueTxt = gOverdue > 0 ? ` · ${gOverdue} vencida${gOverdue > 1 ? 's' : ''}` : '';
         document.getElementById('home-global-pulse').textContent =
           `Balance pendiente ${usd(gBal, true)} · ${fmtWeight(gWeight)} · ${fmtCbm(gCbm)}${overdueTxt}`;
+      }
+
+      // =====================================================================
+      // DETALLE DE EMBARQUE (CONTAINERS ORDERED BY ETA PUERTO CABELLO)
+      // =====================================================================
+      function buildContainerCardHTML(sh, rank, idx) {
+        const themes = ['bento-amber', 'bento-white', 'bento-mint', 'bento-iris'];
+        const tone = themes[idx % themes.length];
+        const isIris = tone === 'bento-iris';
+        const chipCls = isIris ? 'bento-chip-light' : 'bento-chip-dark';
+        const ft20 = Number(sh.ft20) || 0;
+        const hc40 = Number(sh.hc40) || 0;
+        const etaLbl = sh.etaPuertoCabello ? fmtDate(sh.etaPuertoCabello) : 'Sin fecha';
+        const daysDiff = sh.etaPuertoCabello ? diffDays(todayISO(), sh.etaPuertoCabello) : null;
+        let etaRel = '';
+        if (daysDiff !== null) {
+          if (daysDiff < 0) etaRel = `Hace ${Math.abs(daysDiff)}d`;
+          else if (daysDiff === 0) etaRel = 'Llega hoy';
+          else etaRel = `En ${daysDiff}d`;
+        }
+
+        const pill20Style = ft20 > 0
+          ? 'background: #141519; color: #ffffff;'
+          : (isIris ? 'background: rgba(255,255,255,0.16); color: rgba(255,255,255,0.8);' : 'background: rgba(20,21,25,0.10); color: rgba(20,21,25,0.65);');
+        const pill40Style = hc40 > 0
+          ? 'background: #141519; color: #ffffff;'
+          : (isIris ? 'background: rgba(255,255,255,0.16); color: rgba(255,255,255,0.8);' : 'background: rgba(20,21,25,0.10); color: rgba(20,21,25,0.65);');
+
+        return `
+          <article data-open-sh="${esc(sh.id)}" class="container-card ${tone} bento-interactive cursor-pointer flex flex-col justify-between min-h-[192px] pr-3.5">
+            <!-- 4 ISO Container Corner Castings -->
+            <span class="corner-lock top-1.5 left-1.5" aria-hidden="true"></span>
+            <span class="corner-lock bottom-1.5 left-1.5" aria-hidden="true"></span>
+
+            <!-- Top Structural Rail: Rank + ETA Puerto Cabello -->
+            <div class="relative z-10 container-rail-top px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="bento-icon-dark px-2 py-0.5 rounded-lg font-mono text-[11px] font-bold shrink-0">#${rank}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider opacity-75 truncate">Pto. Cabello</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="${chipCls} px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums">${esc(etaLbl)}</span>
+              </div>
+            </div>
+
+            <!-- Container Side Wall: BILLING OF LADING + FOB -->
+            <div class="relative z-10 px-4 py-3.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-[0.12em] opacity-70">Billing of Lading</span>
+                ${etaRel ? `<span class="text-[10px] font-mono font-bold opacity-75">${esc(etaRel)}</span>` : ''}
+              </div>
+              <div class="font-mono text-lg sm:text-xl font-extrabold tracking-tight leading-tight break-all">${esc(sh.bl)}</div>
+              <div class="flex items-center gap-1.5 text-xs font-bold opacity-85 pt-0.5">
+                <svg class="shrink-0 opacity-80" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/></svg>
+                <span class="truncate">FOB: ${esc(sh.fob || 'Sin puerto FOB')}</span>
+              </div>
+            </div>
+
+            <!-- Bottom Structural Rail: 20 FT & 40 HC + Open Hint -->
+            <div class="relative z-10 container-rail-bottom px-4 py-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold" style="${pill20Style}">20 FT: ${ft20}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold" style="${pill40Style}">40 HC: ${hc40}</span>
+              </div>
+              <span class="text-[11px] font-bold opacity-80 inline-flex items-center gap-0.5 shrink-0">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderShipmentsScreen() {
+        const sortedAll = getSortedShipments();
+        const today = todayISO();
+        const upcoming = sortedAll.filter(s => !s.etaPuertoCabello || s.etaPuertoCabello >= today);
+        const arrived = sortedAll.filter(s => s.etaPuertoCabello && s.etaPuertoCabello < today);
+
+        document.getElementById('sh-count-all').textContent = String(sortedAll.length);
+        document.getElementById('sh-count-upcoming').textContent = String(upcoming.length);
+        document.getElementById('sh-count-arrived').textContent = String(arrived.length);
+
+        document.querySelectorAll('#sh-filter-tabs [data-shview]').forEach(btn => {
+          const v = btn.getAttribute('data-shview');
+          const active = v === state.shView;
+          btn.style.backgroundColor = active ? 'color-mix(in srgb, var(--primary) 16%, transparent)' : 'transparent';
+          btn.style.color = active ? 'var(--primary)' : 'var(--muted-foreground)';
+          const badge = btn.querySelector('span[id^="sh-count-"]');
+          if (badge) badge.className = `px-1.5 py-0.5 rounded-full text-[11px] tabular-nums ${active ? 'badge-primary' : 'badge-muted'}`;
+        });
+
+        let scoped = state.shView === 'upcoming' ? upcoming : state.shView === 'arrived' ? arrived : sortedAll;
+        const q = state.shSearch.trim().toLowerCase();
+        if (q) {
+          scoped = scoped.filter(s => {
+            const hay = [
+              s.bl, s.fob, s.tipo, s.recepcionAlmacen, s.etaPuertoCabello, s.fechaEmbarque,
+              ...(s.containers || []), ...(s.ocSap || []),
+              ...(s.concepts || []).flatMap(c => [c.code, c.name])
+            ].join(' ').toLowerCase();
+            return hay.includes(q);
+          });
+        }
+
+        const tot20 = scoped.reduce((a, s) => a + (Number(s.ft20) || 0), 0);
+        const tot40 = scoped.reduce((a, s) => a + (Number(s.hc40) || 0), 0);
+        document.getElementById('sh-summary-pill').textContent =
+          `${scoped.length} BL · ${tot20}× 20FT · ${tot40}× 40HC`;
+
+        const grid = document.getElementById('shipments-grid');
+        const empty = document.getElementById('sh-empty-state');
+        if (!scoped.length) {
+          grid.innerHTML = '';
+          grid.classList.add('hidden');
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        grid.classList.remove('hidden');
+        grid.innerHTML = scoped.map((sh, i) => buildContainerCardHTML(sh, i + 1, i)).join('');
+      }
+
+      function renderShipmentDetailSheet() {
+        const sh = state.shipments.find(s => s.id === state.activeId);
+        if (!sh) return closeSheet();
+
+        document.getElementById('sheet-tabs').classList.add('hidden');
+        document.getElementById('sheet-title').textContent = `B/L ${sh.bl}`;
+
+        const body = document.getElementById('sheet-body');
+        const footer = document.getElementById('sheet-footer');
+        const transitDays = (sh.fechaEmbarque && sh.etaPuertoCabello) ? diffDays(sh.fechaEmbarque, sh.etaPuertoCabello) : null;
+        const ft20 = Number(sh.ft20) || 0;
+        const hc40 = Number(sh.hc40) || 0;
+        const concepts = sh.concepts || [];
+        const moreOpen = Boolean(state.shMoreOpen);
+        const hasMore = Boolean((sh.containers?.length) || sh.tipo || (sh.ocSap?.length) || sh.ultimoDiaLibre || sh.recepcionAlmacen);
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <!-- Container Identity Banner -->
+            <div class="container-card bento-iris p-4 sm:p-5 pr-7 space-y-3">
+              <span class="corner-lock top-1.5 left-1.5" aria-hidden="true"></span>
+              <span class="corner-lock bottom-1.5 left-1.5" aria-hidden="true"></span>
+              <div class="relative z-10 flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-[0.14em] opacity-80">Billing of Lading</div>
+                  <div class="font-mono text-xl sm:text-2xl font-extrabold tracking-tight">${esc(sh.bl)}</div>
+                  <div class="text-xs font-semibold opacity-90 mt-0.5">FOB: ${esc(sh.fob || '—')}</div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-[#141519] text-white">20 FT: ${ft20}</span>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-[#141519] text-white">40 HC: ${hc40}</span>
+                </div>
+              </div>
+              <div class="relative z-10 pt-2 border-t border-white/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="opacity-85">Llegada Est. Puerto Cabello</span>
+                <strong class="font-mono text-sm">${fmtDate(sh.etaPuertoCabello)}</strong>
+              </div>
+            </div>
+
+            <!-- 1. CONCEPTO O PRO.FORMA (Primary Expanded Info) -->
+            <div class="bento-card bento-surface p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Concepto o Pro.forma</div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold badge-primary">${concepts.length} registro${concepts.length === 1 ? '' : 's'}</span>
+              </div>
+              ${concepts.length ? `
+                <div class="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] overflow-hidden">
+                  ${concepts.map(c => `
+                    <div class="p-3 flex items-start justify-between gap-3 surface-subtle">
+                      <div class="min-w-0">
+                        <div class="text-xs sm:text-sm font-bold text-[var(--foreground)] leading-snug">${esc(c.name)}</div>
+                        ${c.code ? `<div class="text-[11px] font-mono text-[var(--muted-foreground)] mt-0.5">Código: ${esc(c.code)}</div>` : ''}
+                      </div>
+                      ${c.qty > 0 ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold badge-muted shrink-0">${c.qty.toLocaleString('en-US')} und</span>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : '<p class="text-xs text-[var(--muted-foreground)]">Sin concepto registrado para este B/L.</p>'}
+            </div>
+
+            <!-- 2. FECHA DE EMBARQUE (Displayed right below Concepto o Pro.forma) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bento-card bento-mint p-4 flex flex-col justify-between min-h-[108px]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">Fecha de Embarque</span>
+                  <span class="bento-icon-dark w-7 h-7 inline-flex items-center justify-center">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  </span>
+                </div>
+                <div class="pt-2">
+                  <div class="text-xl font-extrabold tracking-tight">${fmtDate(sh.fechaEmbarque)}</div>
+                  <div class="text-[11px] font-semibold opacity-75 mt-0.5">
+                    ${transitDays !== null && transitDays >= 0 ? `Tránsito estimado: ${fmtDays(transitDays)}` : 'Fecha de zarpe desde puerto FOB'}
+                  </div>
+                </div>
+              </div>
+
+              <div class="bento-card bento-amber p-4 flex flex-col justify-between min-h-[108px]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">Llegada Puerto Cabello</span>
+                  <span class="bento-chip-dark px-2 py-0.5 rounded-full text-[10px] font-bold">Estimada</span>
+                </div>
+                <div class="pt-2">
+                  <div class="text-xl font-extrabold tracking-tight">${fmtDate(sh.etaPuertoCabello)}</div>
+                  <div class="text-[11px] font-semibold opacity-75 mt-0.5 truncate">
+                    ${sh.ultimoDiaLibre ? `Últ. día libre: ${fmtDate(sh.ultimoDiaLibre)}` : 'Puerto Cabello, Venezuela'}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Más datos del embarque (Collapsible to keep view ultra-clean) -->
+            ${hasMore ? `
+            <div class="bento-card bento-surface overflow-hidden">
+              <button id="btn-sh-more" type="button"
+                class="w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer bg-transparent border-0 surface-hover transition-colors">
+                <div>
+                  <div class="text-xs font-bold text-[var(--foreground)]">Más datos del embarque</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">Contenedores, tipo, OC SAP y recepción en almacén</div>
+                </div>
+                <span class="btn-ghost px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0">${moreOpen ? 'Ocultar ▴' : 'Abrir ▾'}</span>
+              </button>
+              <div class="${moreOpen ? '' : 'hidden'} p-3.5 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                ${sh.containers?.length ? `
+                  <div class="sm:col-span-2">
+                    <span class="text-[var(--muted-foreground)] block mb-1">Contenedores (${sh.containers.length})</span>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${sh.containers.map(c => `<span class="px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold surface-subtle border border-[var(--border)] text-[var(--foreground)]">${esc(c)}</span>`).join('')}
+                    </div>
+                  </div>` : ''}
+                ${sh.tipo ? `<div><span class="text-[var(--muted-foreground)] block">Tipo / Ref.</span><strong class="text-[var(--foreground)]">${esc(sh.tipo)}</strong></div>` : ''}
+                ${sh.ocSap?.length ? `<div><span class="text-[var(--muted-foreground)] block">OC SAP</span><strong class="font-mono text-[var(--foreground)]">${esc(sh.ocSap.join(', '))}</strong></div>` : ''}
+                ${sh.ultimoDiaLibre ? `<div><span class="text-[var(--muted-foreground)] block">Último Día Libre</span><strong class="text-[var(--foreground)]">${fmtDate(sh.ultimoDiaLibre)}</strong></div>` : ''}
+                ${sh.recepcionAlmacen ? `<div class="sm:col-span-2"><span class="text-[var(--muted-foreground)] block">Recepción aprox. en almacenes</span><strong class="text-[var(--foreground)]">${esc(sh.recepcionAlmacen)}</strong></div>` : ''}
+              </div>
+            </div>` : ''}
+          </div>
+        `;
+
+        const moreBtn = document.getElementById('btn-sh-more');
+        if (moreBtn) {
+          moreBtn.addEventListener('click', () => {
+            state.shMoreOpen = !state.shMoreOpen;
+            renderShipmentDetailSheet();
+          });
+        }
+
+        footer.innerHTML = `
+          <button id="sh-del-emb" type="button" class="btn-ghost px-3 py-2 rounded-full text-xs font-medium cursor-pointer" style="color: var(--error);">Borrar</button>
+          <button id="sh-edit-emb" type="button" class="btn-primary px-4 py-2 rounded-full text-xs font-semibold cursor-pointer">Editar embarque</button>
+        `;
+
+        document.getElementById('sh-edit-emb').addEventListener('click', () => openSheet('shipment-form', sh.id));
+        const delBtn = document.getElementById('sh-del-emb');
+        let delTimer = null;
+        delBtn.addEventListener('click', () => {
+          if (delBtn.dataset.armed !== '1') {
+            delBtn.dataset.armed = '1';
+            delBtn.textContent = '¿Confirmar?';
+            delBtn.classList.add('icon-btn-armed');
+            clearTimeout(delTimer);
+            delTimer = setTimeout(() => {
+              delBtn.dataset.armed = '';
+              delBtn.textContent = 'Borrar';
+              delBtn.classList.remove('icon-btn-armed');
+            }, 3000);
+            return;
+          }
+          clearTimeout(delTimer);
+          state.shipments = state.shipments.filter(x => x.id !== sh.id);
+          syncDeleteShipment(sh.id);
+          closeSheet();
+          renderAll();
+          toast(`Embarque ${sh.bl} borrado`);
+        });
+      }
+
+      function renderShipmentFormSheet(editId = null) {
+        const sh = editId ? state.shipments.find(s => s.id === editId) : null;
+        document.getElementById('sheet-tabs').classList.add('hidden');
+        document.getElementById('sheet-title').textContent = sh ? `Editar B/L ${sh.bl}` : 'Nuevo Embarque';
+
+        const body = document.getElementById('sheet-body');
+        const footer = document.getElementById('sheet-footer');
+        const conceptsText = (sh?.concepts || []).map(c => c.name).join('\n');
+
+        body.innerHTML = `
+          <form id="sh-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1">BILLING OF LADING *</label>
+                <input id="sf-bl" type="text" required value="${esc(sh?.bl || '')}" placeholder="Ej. NGP4235451" class="input-field w-full px-3 py-2 rounded-lg text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Puerto FOB *</label>
+                <input id="sf-fob" type="text" required value="${esc(sh?.fob || '')}" placeholder="Ej. NINGBO, CHINA" class="input-field w-full px-3 py-2 rounded-lg text-xs" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1">20 FT</label>
+                <input id="sf-ft20" type="number" min="0" value="${Number(sh?.ft20) || 0}" class="input-field w-full px-3 py-2 rounded-lg text-xs font-mono tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">40 HC</label>
+                <input id="sf-hc40" type="number" min="0" value="${Number(sh?.hc40) || 0}" class="input-field w-full px-3 py-2 rounded-lg text-xs font-mono tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Fecha Embarque</label>
+                <input id="sf-emb" type="date" value="${esc(sh?.fechaEmbarque || '')}" class="input-field w-full px-2.5 py-2 rounded-lg text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Llegada Pto. Cabello *</label>
+                <input id="sf-eta" type="date" required value="${esc(sh?.etaPuertoCabello || '')}" class="input-field w-full px-2.5 py-2 rounded-lg text-xs" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium mb-1">Concepto o Pro.forma * (uno por línea)</label>
+              <textarea id="sf-concepts" rows="4" required placeholder="Ej. Filtros de aceite STP&#10;Amortiguadores STP" class="input-field w-full px-3 py-2 rounded-lg text-xs">${esc(conceptsText)}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1">Contenedores (separados por espacio)</label>
+                <input id="sf-containers" type="text" value="${esc((sh?.containers || []).join(' '))}" placeholder="MRSU5900721 MRSU6942125" class="input-field w-full px-3 py-2 rounded-lg text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Tipo / Referencia</label>
+                <input id="sf-tipo" type="text" value="${esc(sh?.tipo || '')}" placeholder="CERRADO / OC ROYAL" class="input-field w-full px-3 py-2 rounded-lg text-xs" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1">Último Día Libre</label>
+                <input id="sf-udl" type="date" value="${esc(sh?.ultimoDiaLibre || '')}" class="input-field w-full px-3 py-2 rounded-lg text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Recepción aprox. en almacenes</label>
+                <input id="sf-rec" type="text" value="${esc(sh?.recepcionAlmacen || '')}" placeholder="Del 12 de Dic al 29 de Dic" class="input-field w-full px-3 py-2 rounded-lg text-xs" />
+              </div>
+            </div>
+          </form>
+        `;
+
+        footer.innerHTML = `
+          <button id="sf-cancel" type="button" class="btn-ghost px-4 py-2 rounded-full text-xs font-medium cursor-pointer">Cancelar</button>
+          <button type="submit" form="sh-form" class="btn-primary px-5 py-2 rounded-full text-xs font-semibold cursor-pointer">Guardar</button>
+        `;
+
+        document.getElementById('sf-cancel').addEventListener('click', closeSheet);
+        document.getElementById('sh-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const lines = document.getElementById('sf-concepts').value
+            .split('\n').map(x => x.trim()).filter(Boolean);
+          const oldConcepts = sh?.concepts || [];
+          const concepts = lines.map((name, i) => ({
+            code: oldConcepts[i]?.name === name ? (oldConcepts[i].code || '') : '',
+            name,
+            qty: oldConcepts[i]?.name === name ? (oldConcepts[i].qty || 0) : 0
+          }));
+
+          const rec = normalizeShipment({
+            id: sh ? sh.id : `emb-${Date.now()}`,
+            pos: sh ? sh.pos : (state.shipments.length + 1),
+            bl: document.getElementById('sf-bl').value.trim(),
+            fob: document.getElementById('sf-fob').value.trim(),
+            ft20: Number(document.getElementById('sf-ft20').value) || 0,
+            hc40: Number(document.getElementById('sf-hc40').value) || 0,
+            fechaEmbarque: document.getElementById('sf-emb').value,
+            etaPuertoCabello: document.getElementById('sf-eta').value,
+            ultimoDiaLibre: document.getElementById('sf-udl').value,
+            recepcionAlmacen: document.getElementById('sf-rec').value.trim(),
+            tipo: document.getElementById('sf-tipo').value.trim(),
+            containers: document.getElementById('sf-containers').value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean),
+            ocSap: sh?.ocSap || [],
+            concepts
+          });
+
+          if (sh) {
+            const idx = state.shipments.findIndex(x => x.id === sh.id);
+            if (idx >= 0) state.shipments[idx] = rec;
+          } else {
+            state.shipments.push(rec);
+          }
+          syncUpsertShipment(rec);
+          closeSheet();
+          renderAll();
+          toast(sh ? `Embarque ${rec.bl} actualizado` : `Embarque ${rec.bl} agregado`);
+        });
+      }
+
+      function parseShipmentsFromWorkbook(wb) {
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
+        // Propagate merged cell values down/across so multi-row BL shipments stay grouped accurately
+        const merges = ws['!merges'] || [];
+        for (const m of merges) {
+          const anchor = (rows[m.s.r] || [])[m.s.c];
+          if (anchor === undefined || anchor === '') continue;
+          for (let r = m.s.r; r <= m.e.r; r++) {
+            if (!rows[r]) rows[r] = [];
+            for (let c = m.s.c; c <= m.e.c; c++) {
+              if (rows[r][c] === undefined || rows[r][c] === '') rows[r][c] = anchor;
+            }
+          }
+        }
+
+        // Locate header row dynamically
+        let hdrIdx = 0;
+        const col = { pos: -1, code: -1, concept: -1, qty: -1, cont: -1, fob: -1, ft20: -1, hc40: -1, tipo: -1, bl: -1, oc: -1, emb: -1, eta: -1, udl: -1, rec: -1 };
+        for (let r = 0; r < Math.min(rows.length, 15); r++) {
+          const row = rows[r] || [];
+          let hits = 0;
+          const tmp = { ...col };
+          row.forEach((cell, c) => {
+            const s = String(cell ?? '').replace(/\s+/g, ' ').trim();
+            if (!s) return;
+            if (/^pos$/i.test(s)) { tmp.pos = c; hits++; }
+            else if (/^c[oó]digo$/i.test(s)) { tmp.code = c; hits++; }
+            else if (/concepto|pro\.?\s*forma/i.test(s)) { tmp.concept = c; hits++; }
+            else if (/total\s*und/i.test(s)) { tmp.qty = c; hits++; }
+            else if (/^container$/i.test(s)) { tmp.cont = c; hits++; }
+            else if (/^fob$/i.test(s)) { tmp.fob = c; hits++; }
+            else if (/20\s*ft/i.test(s)) { tmp.ft20 = c; hits++; }
+            else if (/40\s*hc/i.test(s)) { tmp.hc40 = c; hits++; }
+            else if (/^tipo$/i.test(s)) { tmp.tipo = c; hits++; }
+            else if (/billing\s*of\s*lading|bill\s*of\s*lading|\bb\/?l\b/i.test(s)) { tmp.bl = c; hits += 2; }
+            else if (/oc\s*sap/i.test(s)) { tmp.oc = c; hits++; }
+            else if (/fecha\s*(de\s*)?embarque/i.test(s)) { tmp.emb = c; hits += 2; }
+            else if (/llegada|puerto\s*cabello|\beta\b/i.test(s)) { tmp.eta = c; hits += 2; }
+            else if (/ultimo\s*dia\s*libre|último\s*día\s*libre/i.test(s)) { tmp.udl = c; hits++; }
+            else if (/recepci[oó]n|almacenes/i.test(s)) { tmp.rec = c; hits++; }
+          });
+          if (hits >= 4 && tmp.bl >= 0) {
+            hdrIdx = r;
+            Object.assign(col, tmp);
+            break;
+          }
+        }
+        if (col.bl < 0) throw new Error('No se encontró la columna BILLING OF LADING en este archivo.');
+
+        const out = [];
+        const byKey = new Map();
+        let lastPos = 0, lastBl = '', lastFob = '', last20 = 0, last40 = 0, lastTipo = '', lastEmb = '', lastEta = '', lastUdl = '', lastRec = '';
+
+        for (let r = hdrIdx + 1; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const rawBl = String(row[col.bl] ?? '').trim();
+          const rawConcept = col.concept >= 0 ? String(row[col.concept] ?? '').replace(/\s+/g, ' ').trim() : '';
+          const rawPos = col.pos >= 0 ? (parseInt(row[col.pos], 10) || 0) : 0;
+          if (!rawBl && !rawConcept) continue;
+
+          // Inherit vertical values for CSV exports (where merged cells leave blank sub-rows)
+          if (rawBl) {
+            lastBl = rawBl;
+            lastPos = rawPos || (lastPos + 1);
+            lastFob = col.fob >= 0 ? String(row[col.fob] ?? '').replace(/\s+/g, ' ').trim() : '';
+            last20 = col.ft20 >= 0 ? (parseSmartNumber(row[col.ft20], true) || 0) : 0;
+            last40 = col.hc40 >= 0 ? (parseSmartNumber(row[col.hc40], true) || 0) : 0;
+            lastTipo = col.tipo >= 0 ? String(row[col.tipo] ?? '').replace(/\s+/g, ' ').trim() : '';
+            lastEmb = col.emb >= 0 ? parseSmartDate(row[col.emb]) : '';
+            lastEta = col.eta >= 0 ? parseSmartDate(row[col.eta]) : '';
+            lastUdl = col.udl >= 0 ? parseSmartDate(row[col.udl]) : '';
+            lastRec = col.rec >= 0 ? String(row[col.rec] ?? '').replace(/\s+/g, ' ').trim() : '';
+          }
+          if (!lastBl) continue;
+
+          const key = `${lastPos}::${lastBl}`;
+          let sh = byKey.get(key);
+          if (!sh) {
+            sh = normalizeShipment({
+              id: `emb-${lastPos}-${fbKey(lastBl).slice(0, 14)}`,
+              pos: lastPos,
+              bl: lastBl,
+              fob: lastFob,
+              ft20: last20,
+              hc40: last40,
+              tipo: lastTipo,
+              fechaEmbarque: lastEmb,
+              etaPuertoCabello: lastEta,
+              ultimoDiaLibre: lastUdl,
+              recepcionAlmacen: lastRec,
+              containers: [],
+              ocSap: [],
+              concepts: []
+            }, out.length);
+            byKey.set(key, sh);
+            out.push(sh);
+          }
+
+          if (col.cont >= 0) {
+            String(row[col.cont] ?? '').split(/[\s\n,;]+/).map(x => x.trim()).filter(Boolean).forEach(tok => {
+              if (!sh.containers.includes(tok)) sh.containers.push(tok);
+            });
+          }
+          if (col.oc >= 0) {
+            const oc = String(row[col.oc] ?? '').trim();
+            if (oc && !sh.ocSap.includes(oc)) sh.ocSap.push(oc);
+          }
+          if (rawConcept) {
+            const code = col.code >= 0 ? String(row[col.code] ?? '').trim() : '';
+            const qty = col.qty >= 0 ? (parseSmartNumber(row[col.qty], true) || 0) : 0;
+            sh.concepts.push({ code, name: rawConcept, qty });
+          }
+        }
+        return out;
+      }
+
+      async function importShipmentsExcelFile(file) {
+        if (!file) return;
+        toast('Leyendo Excel de embarques...', 'warning');
+        try {
+          const XLSX = await ensureXLSX();
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+          const parsed = parseShipmentsFromWorkbook(wb);
+          if (!parsed.length) throw new Error('No se encontraron embarques válidos en el archivo.');
+          state.shipments = parsed;
+          syncAllShipments();
+          renderAll();
+          toast(`${parsed.length} embarques cargados y sincronizados`);
+        } catch (err) {
+          toast(err?.message || 'No se pudo leer el archivo de embarques', 'error');
+        }
+      }
+
+      async function syncShipmentsFromGoogleSheet() {
+        const btn = document.getElementById('btn-sh-sync-sheet');
+        if (btn) btn.disabled = true;
+        toast('Sincronizando desde Google Sheets...', 'warning');
+        try {
+          const XLSX = await ensureXLSX();
+          const url = `https://docs.google.com/spreadsheets/d/${SHIPMENTS_SHEET_ID}/gviz/tq?tqx=out:csv`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('No se pudo descargar la hoja de Google Sheets.');
+          const csvText = await res.text();
+          const wb = XLSX.read(csvText, { type: 'string' });
+          const parsed = parseShipmentsFromWorkbook(wb);
+          if (!parsed.length) throw new Error('No se detectaron embarques en Google Sheets.');
+          state.shipments = parsed;
+          syncAllShipments();
+          renderAll();
+          toast(`${parsed.length} embarques actualizados desde Google Sheets`);
+        } catch {
+          toast('No se pudo leer directo por CORS; puedes subir el .xlsx con el botón "Excel".', 'warning');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       }
 
       function renderViewTabs() {
@@ -3028,13 +3975,18 @@
       // SINGLE UNIFIED SHEET (DETAIL / HISTORY / DOC / FORM)
       // =====================================================================
       function openSheet(mode, id = null, extra = null) {
-        if (id !== state.activeId) state.detailOpenSections = {};
+        if (id !== state.activeId) {
+          state.detailOpenSections = {};
+          state.shMoreOpen = false;
+        }
         state.sheetMode = mode;
         state.activeId = id;
         document.getElementById('sheet-overlay').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
 
         if (mode === 'form') renderFormSheet(id, extra);
+        else if (mode === 'shipment') renderShipmentDetailSheet();
+        else if (mode === 'shipment-form') renderShipmentFormSheet(id);
         else renderDetailOrDocSheet();
       }
 
@@ -3042,6 +3994,7 @@
         state.sheetMode = null;
         state.activeId = null;
         state.detailOpenSections = {};
+        state.shMoreOpen = false;
         document.getElementById('sheet-overlay').classList.add('hidden');
         document.body.style.overflow = '';
       }
@@ -4724,12 +5677,20 @@
       // GLOBAL EVENTS
       // =====================================================================
       function bindEvents() {
-        document.getElementById('btn-new').addEventListener('click', () => openSheet('form', null));
+        const quickExcelInp = document.getElementById('excel-quick-input');
+        const shExcelInp = document.getElementById('sh-excel-input');
+
+        document.getElementById('btn-new').addEventListener('click', () => {
+          if (state.screen === 'shipments') openSheet('shipment-form', null);
+          else openSheet('form', null);
+        });
         document.getElementById('btn-new-mobile').addEventListener('click', () => openSheet('form', null));
         document.getElementById('btn-empty-new').addEventListener('click', () => openSheet('form', null));
 
-        const quickExcelInp = document.getElementById('excel-quick-input');
-        document.getElementById('btn-import-excel').addEventListener('click', () => quickExcelInp.click());
+        document.getElementById('btn-import-excel').addEventListener('click', () => {
+          if (state.screen === 'shipments') shExcelInp.click();
+          else quickExcelInp.click();
+        });
         quickExcelInp.addEventListener('change', async (e) => {
           const file = e.target.files?.[0];
           e.target.value = '';
@@ -4883,10 +5844,11 @@
         document.getElementById('btn-go-home').addEventListener('click', () => navigateTo('home'));
         document.getElementById('btn-enter-pi').addEventListener('click', () => navigateTo('summary', 'pi'));
         document.getElementById('btn-enter-po').addEventListener('click', () => navigateTo('summary', 'po'));
+        document.getElementById('btn-enter-shipments').addEventListener('click', () => navigateTo('shipments'));
         document.getElementById('btn-home-import-excel').addEventListener('click', () => quickExcelInp.click());
         document.getElementById('btn-go-cards').addEventListener('click', () => navigateTo('cards'));
 
-        // Floating Bottom Dock
+        // Floating Bottom Dock (Proformas / Órdenes)
         document.getElementById('bottom-dock').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-dock]');
           if (!btn) return;
@@ -4896,6 +5858,53 @@
           else if (target === 'cards') navigateTo('cards');
           else if (target === 'excel') quickExcelInp.click();
           else if (target === 'new') openSheet('form', null);
+        });
+
+        // Floating Bottom Dock & Screen Controls (Detalle de Embarque)
+        document.getElementById('shipments-dock').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-shdock]');
+          if (!btn) return;
+          const target = btn.getAttribute('data-shdock');
+          if (target === 'home') navigateTo('home');
+          else if (target === 'shipments') window.scrollTo({ top: 0, behavior: 'smooth' });
+          else if (target === 'excel') shExcelInp.click();
+          else if (target === 'new') openSheet('shipment-form', null);
+        });
+        document.getElementById('sh-filter-tabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-shview]');
+          if (!btn) return;
+          state.shView = btn.getAttribute('data-shview');
+          renderShipmentsScreen();
+        });
+        document.getElementById('sh-search-input').addEventListener('input', (e) => {
+          state.shSearch = e.target.value;
+          renderShipmentsScreen();
+        });
+        document.getElementById('shipments-grid').addEventListener('click', (e) => {
+          const card = e.target.closest('[data-open-sh]');
+          if (card) openSheet('shipment', card.getAttribute('data-open-sh'));
+        });
+        document.getElementById('btn-sh-sync-sheet').addEventListener('click', syncShipmentsFromGoogleSheet);
+        document.getElementById('btn-sh-import-excel').addEventListener('click', () => shExcelInp.click());
+        shExcelInp.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) importShipmentsExcelFile(file);
+        });
+        document.getElementById('btn-sh-reset').addEventListener('click', () => {
+          state.shView = 'all';
+          state.shSearch = '';
+          document.getElementById('sh-search-input').value = '';
+          renderShipmentsScreen();
+        });
+        document.getElementById('btn-sh-restore').addEventListener('click', () => {
+          state.shipments = structuredClone(DEFAULT_SHIPMENTS);
+          state.shView = 'all';
+          state.shSearch = '';
+          document.getElementById('sh-search-input').value = '';
+          syncAllShipments();
+          renderAll();
+          toast('Embarques restaurados desde el archivo original');
         });
 
         // View Switchers (Activas / Histórico / Todas) on Summary and Cards screens
