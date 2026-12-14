@@ -750,53 +750,46 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- TEAM UNLOCK OVERLAY (Shared PIN / Key Access)                         -->
+  <!-- MANDATORY PASSWORD ACCESS GATE (Always required on every entry)       -->
   <!-- ===================================================================== -->
-  <div id="lock-overlay" class="hidden fixed inset-0 z-50 backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="lock-title">
-    <div class="w-full max-w-sm bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4">
-      <div class="flex items-center gap-3">
-        <img src="./icon.svg" alt="ProformaFlow" class="w-10 h-10 rounded-xl shrink-0" />
+  <div id="lock-overlay" class="fixed inset-0 z-50 bg-[var(--background)] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="w-full max-w-sm bento-card bento-surface p-6 sm:p-7 space-y-5 shadow-2xl">
+      <div class="flex items-center gap-3.5">
+        <img src="./icon.svg" alt="ProformaFlow" class="w-11 h-11 rounded-2xl shrink-0" />
         <div class="min-w-0">
-          <h2 id="lock-title" class="text-base font-semibold text-[var(--foreground)]">Acceso de Equipo</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Sincronización en vivo · ProformaFlow</p>
+          <h2 id="lock-title" class="text-lg font-extrabold tracking-tight text-[var(--foreground)]">ProformaFlow</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Acceso privado · Compras Internacionales</p>
         </div>
       </div>
 
-      <p class="text-xs text-[var(--muted-foreground)]">
-        Ingresa la clave compartida del equipo para ver y editar las mismas proformas en tiempo real.
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        Ingresa la contraseña para acceder al panel de Proformas y Órdenes de Compra.
       </p>
 
-      <form id="lock-form" class="space-y-3">
+      <form id="lock-form" class="space-y-3.5" autocomplete="off">
         <div>
-          <label for="lock-user" class="block text-xs font-medium mb-1">Tu nombre (opcional)</label>
+          <label for="lock-user" class="block text-xs font-semibold mb-1.5 text-[var(--foreground)]">Tu nombre (opcional)</label>
           <input id="lock-user" type="text" autocomplete="name" placeholder="Ej. María González"
-            class="input-field w-full px-3 py-2 rounded-lg text-xs" />
+            class="input-field w-full px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm" />
         </div>
         <div>
-          <label for="lock-pin" class="block text-xs font-medium mb-1">Clave / PIN del equipo *</label>
-          <input id="lock-pin" type="password" required minlength="4" autocomplete="current-password" placeholder="Ingresa la clave compartida"
-            class="input-field w-full px-3 py-2 rounded-lg text-xs" />
+          <label for="lock-pin" class="block text-xs font-semibold mb-1.5 text-[var(--foreground)]">Contraseña *</label>
+          <div class="relative">
+            <input id="lock-pin" type="password" required autocomplete="off" placeholder="Ingresa la contraseña"
+              class="input-field w-full pl-3.5 pr-11 py-2.5 rounded-2xl text-xs sm:text-sm" />
+            <button id="btn-toggle-lock-vis" type="button" aria-label="Mostrar u ocultar contraseña"
+              class="absolute right-2 top-1/2 -translate-y-1/2 icon-btn p-1.5 rounded-full cursor-pointer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
 
-        <div id="lock-error" class="hidden text-xs px-3 py-2 rounded-lg badge-error"></div>
+        <div id="lock-error" class="hidden text-xs px-3.5 py-2.5 rounded-2xl badge-error font-medium"></div>
 
-        <button id="lock-submit" type="submit" class="btn-primary w-full py-2.5 rounded-lg text-xs font-semibold cursor-pointer">
-          Entrar y sincronizar
-        </button>
-
-        <button id="lock-init-new" type="button" class="hidden btn-ghost w-full py-2 rounded-lg text-xs font-medium cursor-pointer">
-          Crear espacio nuevo con esta clave
+        <button id="lock-submit" type="submit" class="btn-primary w-full py-3 rounded-full text-xs sm:text-sm font-bold cursor-pointer">
+          Entrar
         </button>
       </form>
-
-      <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between text-xs">
-        <button id="lock-open-config" type="button" class="cursor-pointer bg-transparent border-0 p-0 font-medium" style="color: var(--primary);">
-          Configurar Firebase
-        </button>
-        <button id="lock-use-local" type="button" class="cursor-pointer bg-transparent border-0 p-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-          Usar modo local
-        </button>
-      </div>
     </div>
   </div>
 
@@ -923,6 +916,9 @@
       const SYNC_CFG_KEY = 'proformaflow_v1_sync_cfg';
       // Base de datos Firebase RTDB fija para todo el equipo:
       const DEFAULT_FIREBASE_DB_URL = 'https://proforma-proyectos-default-rtdb.firebaseio.com';
+      // Hash SHA-256 de la contraseña obligatoria de acceso:
+      const ACCESS_PASS_HASH = 'ab1b284c32751c2ab87c67efb74ea80d21fc39198a7e25696dc923377d02714d';
+      let isAppUnlocked = false;
 
       const DEFAULT_BUYERS = ['María González', 'Carlos Mendoza', 'Sofía Herrera', 'Diego Ramírez'];
       const ALL_STATUSES = ['Pendiente', 'Aprobada', 'En producción', 'Lista p/ embarque', 'En tránsito', 'Recibida', 'Cancelada'];
@@ -1925,7 +1921,7 @@
         syncState.userName = (userName || '').trim();
         syncState.status = 'live';
         syncState.lastSyncAt = new Date();
-        saveSyncCfg({ dbUrl: cleanUrl, roomHash: hash, userName: syncState.userName });
+        saveSyncCfg({ dbUrl: cleanUrl, roomHash: '', userName: syncState.userName });
 
         applyRemoteSnapshot(remoteData);
         openEventStream();
@@ -2057,17 +2053,22 @@
       }
 
       function openLockOverlay() {
+        isAppUnlocked = false;
         const cfg = loadSyncCfg();
         document.getElementById('lock-user').value = syncState.userName || cfg.userName || '';
-        document.getElementById('lock-pin').value = '';
+        const pinEl = document.getElementById('lock-pin');
+        pinEl.value = '';
+        pinEl.type = 'password';
         document.getElementById('lock-error').classList.add('hidden');
-        document.getElementById('lock-init-new').classList.add('hidden');
         document.getElementById('lock-overlay').classList.remove('hidden');
-        setTimeout(() => document.getElementById('lock-pin').focus(), 50);
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => pinEl.focus(), 50);
       }
 
       function closeLockOverlay() {
+        isAppUnlocked = true;
         document.getElementById('lock-overlay').classList.add('hidden');
+        document.body.style.overflow = '';
       }
 
       function openSyncModal() {
@@ -2100,26 +2101,11 @@
         const cfg = loadSyncCfg();
         const dbUrl = getConfiguredDbUrl();
         syncState.userName = cfg.userName || '';
-
-        if (!dbUrl) {
-          syncState.status = 'local';
-          updateSyncUI();
-          return;
-        }
-
-        syncState.dbUrl = dbUrl;
-        if (cfg.roomHash && cfg.dbUrl === dbUrl) {
-          connectCloud({ dbUrl, roomHash: cfg.roomHash, userName: cfg.userName || '', allowInit: false })
-            .catch((err) => {
-              if (err?.code === 'ROOM_NOT_FOUND' || err?.code === 'PERMISSION_DENIED') {
-                disconnectCloud(true);
-                openLockOverlay();
-              }
-            });
-        } else {
-          updateSyncUI();
-          openLockOverlay();
-        }
+        syncState.dbUrl = dbUrl || '';
+        // Always require the access password on every app entry (no auto-unlock)
+        if (cfg.roomHash) saveSyncCfg({ roomHash: '' });
+        updateSyncUI();
+        openLockOverlay();
       }
 
       // =====================================================================
@@ -4824,77 +4810,67 @@
           }
         });
 
-        // Team Lock Overlay events
+        // Mandatory Password Gate events
+        document.getElementById('btn-toggle-lock-vis').addEventListener('click', () => {
+          const inp = document.getElementById('lock-pin');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+          inp.focus();
+        });
+
         document.getElementById('lock-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const errEl = document.getElementById('lock-error');
-          const initBtn = document.getElementById('lock-init-new');
           const btn = document.getElementById('lock-submit');
+          const pinEl = document.getElementById('lock-pin');
           errEl.classList.add('hidden');
-          initBtn.classList.add('hidden');
 
-          const dbUrl = syncState.dbUrl || getConfiguredDbUrl();
-          const pin = document.getElementById('lock-pin').value.trim();
+          const pin = pinEl.value.trim();
           const userName = document.getElementById('lock-user').value.trim();
 
           btn.disabled = true;
           btn.textContent = 'Verificando...';
           try {
-            await connectCloud({ dbUrl, pin, userName, allowInit: false });
-            closeLockOverlay();
-            toast(userName ? `Bienvenido, ${userName}` : 'Conectado en tiempo real');
-          } catch (err) {
-            errEl.textContent = describeSyncError(err);
-            errEl.classList.remove('hidden');
-            if (err?.code === 'ROOM_NOT_FOUND') {
-              initBtn.classList.remove('hidden');
+            const gateHash = await sha256Hex('proformaflow:gate:' + pin);
+            if (gateHash !== ACCESS_PASS_HASH) {
+              errEl.textContent = 'Contraseña incorrecta. Verifica e intenta de nuevo.';
+              errEl.classList.remove('hidden');
+              pinEl.value = '';
+              pinEl.focus();
+              return;
+            }
+
+            syncState.userName = userName;
+            saveSyncCfg({ userName, roomHash: '' });
+
+            const dbUrl = syncState.dbUrl || getConfiguredDbUrl();
+            if (dbUrl) {
+              try {
+                await connectCloud({ dbUrl, pin, userName, allowInit: true });
+                closeLockOverlay();
+                toast(userName ? `Bienvenido, ${userName} · En vivo` : 'Acceso concedido · Sincronizado en vivo');
+              } catch {
+                // Allow entry even if temporarily offline, keeping local data and retrying sync when online
+                closeLockOverlay();
+                toast(userName ? `Bienvenido, ${userName} (sin conexión)` : 'Acceso concedido (modo sin conexión)', 'warning');
+              }
+            } else {
+              closeLockOverlay();
+              toast(userName ? `Bienvenido, ${userName}` : 'Acceso concedido');
             }
           } finally {
             btn.disabled = false;
-            btn.textContent = 'Entrar y sincronizar';
+            btn.textContent = 'Entrar';
           }
-        });
-
-        document.getElementById('lock-init-new').addEventListener('click', async () => {
-          const errEl = document.getElementById('lock-error');
-          const initBtn = document.getElementById('lock-init-new');
-          const dbUrl = syncState.dbUrl || getConfiguredDbUrl();
-          const pin = document.getElementById('lock-pin').value.trim();
-          const userName = document.getElementById('lock-user').value.trim();
-          if (pin.length < 4) return;
-          initBtn.disabled = true;
-          initBtn.textContent = 'Creando espacio...';
-          try {
-            await connectCloud({ dbUrl, pin, userName, allowInit: true });
-            closeLockOverlay();
-            toast('Espacio compartido creado y sincronizado');
-          } catch (err) {
-            errEl.textContent = describeSyncError(err);
-            errEl.classList.remove('hidden');
-          } finally {
-            initBtn.disabled = false;
-            initBtn.textContent = 'Crear espacio nuevo con esta clave';
-          }
-        });
-
-        document.getElementById('lock-open-config').addEventListener('click', () => {
-          closeLockOverlay();
-          openSyncModal();
-        });
-
-        document.getElementById('lock-use-local').addEventListener('click', () => {
-          closeLockOverlay();
-          toast('Modo local activado para esta sesión', 'warning');
         });
 
         window.addEventListener('online', () => {
-          if (syncState.dbUrl && syncState.roomHash) {
+          if (isAppUnlocked && syncState.dbUrl && syncState.roomHash) {
             forcePullNow();
           }
         });
 
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && syncState.dbUrl && syncState.roomHash && !syncState.eventSource) {
+          if (isAppUnlocked && document.visibilityState === 'visible' && syncState.dbUrl && syncState.roomHash && !syncState.eventSource) {
             openEventStream();
           }
         });
