@@ -541,29 +541,36 @@
         </div>
       </div>
 
-      <!-- DESGLOSE POR SEPARADO (PESO, CBM, DEPÓSITOS Y BALANCES POR PROFORMA) -->
-      <div class="bento-card bento-surface overflow-hidden">
-        <div class="p-4 sm:px-5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2.5">
-          <div>
+      <!-- DESGLOSE POR SEPARADO (COLAPSABLE PARA MANTENER VISTA MINIMALISTA) -->
+      <div id="breakdown-card" class="bento-card bento-surface overflow-hidden">
+        <button id="btn-toggle-breakdown" type="button"
+          class="w-full p-4 sm:px-5 flex items-center justify-between gap-3 text-left cursor-pointer bg-transparent border-0 surface-hover transition-colors">
+          <div class="min-w-0">
             <h3 id="breakdown-title" class="text-sm font-bold text-[var(--foreground)]">Desglose por Proforma</h3>
-            <p class="text-[11px] text-[var(--muted-foreground)]">Peso, CBM, depósitos y balances separados · toca cualquiera para ver detalle</p>
+            <p class="text-[11px] text-[var(--muted-foreground)] truncate">Ver peso, CBM, depósitos y balances por separado</p>
           </div>
-          <div id="breakdown-tabs" class="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--border)] bg-[var(--background)]">
-            <button type="button" data-btab="logistics" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Peso y CBM</button>
-            <button type="button" data-btab="finance" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Depósitos / Bal.</button>
-            <button type="button" data-btab="all" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Todo</button>
-          </div>
-        </div>
+          <span id="breakdown-toggle-chip" class="btn-ghost px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0">Abrir ▾</span>
+        </button>
 
-        <div id="summary-breakdown-list" class="divide-y divide-[var(--border)]"></div>
+        <div id="breakdown-body" class="hidden border-t border-[var(--border)]">
+          <div class="px-4 sm:px-5 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] text-[var(--muted-foreground)]">Toca cualquier fila para abrir su tarjeta</span>
+            <div id="breakdown-tabs" class="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--border)] bg-[var(--background)]">
+              <button type="button" data-btab="logistics" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Peso y CBM</button>
+              <button type="button" data-btab="finance" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Depósitos / Bal.</button>
+              <button type="button" data-btab="all" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Todo</button>
+            </div>
+          </div>
+          <div id="summary-breakdown-list" class="divide-y divide-[var(--border)]"></div>
+        </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- SCREEN 3: PROFORMA POR PROFORMA (TARJETA POR TARJETA)               -->
+    <!-- SCREEN 3: PROFORMA POR PROFORMA (TARJETAS BENTO MINIMALISTAS)       -->
     <!-- =================================================================== -->
     <section id="screen-cards" class="hidden animate-screen space-y-4">
-      <!-- Top Controls: Scope + Card Layout Mode (Cuadrícula vs 1 a 1) -->
+      <!-- Top Controls: Scope + Card Layout Mode (Tarjetas vs 1 a 1) -->
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div id="cards-view-tabs" class="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--border)] bg-[var(--card)]">
           <button type="button" data-view="active" class="px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
@@ -587,36 +594,43 @@
         </div>
       </div>
 
-      <!-- Buyer Pills + Search & Filters -->
+      <!-- Minimal Search Bar + Collapsible Filters Drawer -->
       <div class="space-y-2.5">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <div id="buyer-pills" class="flex items-center gap-1.5"></div>
-          <div id="add-buyer-wrap" class="flex items-center gap-1 shrink-0">
-            <button id="btn-show-add-buyer" type="button" class="pill px-2.5 py-1 rounded-full text-xs cursor-pointer whitespace-nowrap">+ Comprador</button>
-            <div id="inline-buyer-form" class="hidden flex items-center gap-1">
-              <input id="inline-buyer-input" type="text" placeholder="Nombre..." class="input-field px-2.5 py-1 rounded-full text-xs w-32 sm:w-36" />
-              <button id="btn-save-buyer" type="button" class="btn-primary px-2.5 py-1 rounded-full text-xs cursor-pointer">OK</button>
-              <button id="btn-cancel-buyer" type="button" class="pill px-2 py-1 rounded-full text-xs cursor-pointer">&times;</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative flex-1 min-w-[180px]">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 min-w-[160px]">
             <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input id="search-input" type="search" placeholder="Buscar proforma, proveedor o SKU..."
               class="input-field w-full pl-9 pr-3 py-2 rounded-full text-xs sm:text-sm" />
           </div>
 
           <button id="btn-toggle-filters" type="button"
-            class="sm:hidden btn-ghost px-3.5 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+            class="btn-ghost px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
             <span>Filtros</span>
-            <span id="mobile-filter-badge" class="hidden px-1.5 rounded-full text-xs badge-primary"></span>
+            <span id="mobile-filter-badge" class="hidden px-1.5 rounded-full text-[11px] badge-primary"></span>
           </button>
 
-          <div id="filters-wrap" class="hidden sm:flex items-center gap-2 w-full sm:w-auto">
-            <select id="filter-status" aria-label="Estatus" class="input-field flex-1 sm:flex-none px-3 py-2 rounded-full text-xs">
+          <button id="btn-reset-filters" type="button" class="hidden text-xs font-semibold px-2 py-1 cursor-pointer shrink-0" style="color: var(--primary);">
+            Limpiar
+          </button>
+        </div>
+
+        <!-- Collapsible Filters Panel (Buyers + Status + Payment) -->
+        <div id="filters-wrap" class="hidden bento-card bento-surface p-3.5 space-y-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <div id="buyer-pills" class="flex items-center gap-1.5"></div>
+            <div id="add-buyer-wrap" class="flex items-center gap-1 shrink-0">
+              <button id="btn-show-add-buyer" type="button" class="pill px-2.5 py-1 rounded-full text-xs cursor-pointer whitespace-nowrap">+ Comprador</button>
+              <div id="inline-buyer-form" class="hidden flex items-center gap-1">
+                <input id="inline-buyer-input" type="text" placeholder="Nombre..." class="input-field px-2.5 py-1 rounded-full text-xs w-32 sm:w-36" />
+                <button id="btn-save-buyer" type="button" class="btn-primary px-2.5 py-1 rounded-full text-xs cursor-pointer">OK</button>
+                <button id="btn-cancel-buyer" type="button" class="pill px-2 py-1 rounded-full text-xs cursor-pointer">&times;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="filter-status" aria-label="Estatus" class="input-field w-full px-3 py-2 rounded-full text-xs">
               <option value="">Estatus: Todos</option>
               <option value="Pendiente">Pendiente</option>
               <option value="Aprobada">Aprobada</option>
@@ -627,7 +641,7 @@
               <option value="Cancelada">Cancelada</option>
             </select>
 
-            <select id="filter-payment" aria-label="Estatus de pago" class="input-field flex-1 sm:flex-none px-3 py-2 rounded-full text-xs">
+            <select id="filter-payment" aria-label="Estatus de pago" class="input-field w-full px-3 py-2 rounded-full text-xs">
               <option value="">Pago: Todos</option>
               <option value="Sin pagar">Sin pagar</option>
               <option value="Depósito pagado">Depósito pagado</option>
@@ -635,10 +649,6 @@
               <option value="Pagado 100%">Pagado 100%</option>
               <option value="Vencido">Vencido</option>
             </select>
-
-            <button id="btn-reset-filters" type="button" class="hidden text-xs font-semibold px-2.5 py-1 cursor-pointer shrink-0" style="color: var(--primary);">
-              Limpiar
-            </button>
           </div>
         </div>
       </div>
@@ -659,8 +669,8 @@
         <div id="cards-focus-slot"></div>
       </div>
 
-      <!-- MODULAR CARD-BY-CARD GRID -->
-      <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      <!-- MODULAR MINIMALIST BENTO PI GRID (2 cols mobile, 3 cols desktop) -->
+      <div id="cards-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
 
       <!-- Empty State -->
       <div id="empty-state" class="hidden bento-card bento-surface py-12 px-5 text-center space-y-3">
@@ -1221,6 +1231,9 @@
         module: 'pi',           // 'pi' (Proformas) | 'po' (Órdenes de Compra)
         view: 'active',         // 'active' | 'history' | 'all'
         breakdownTab: 'logistics', // 'logistics' | 'finance' | 'all'
+        breakdownOpen: false,
+        filtersOpen: false,
+        detailOpenSections: {},
         cardLayout: 'grid',     // 'grid' | 'focus' (1 a 1)
         focusIndex: 0,
         search: '',
@@ -2535,7 +2548,15 @@
         document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasFilters);
         document.getElementById('btn-clear-all').classList.toggle('hidden', getModuleScopedProformas().length === 0);
 
-        const mFilterCount = [state.filterStatus, state.filterPayment].filter(Boolean).length;
+        const bdBody = document.getElementById('breakdown-body');
+        const bdChip = document.getElementById('breakdown-toggle-chip');
+        if (bdBody) bdBody.classList.toggle('hidden', !state.breakdownOpen);
+        if (bdChip) bdChip.textContent = state.breakdownOpen ? 'Ocultar ▴' : 'Abrir ▾';
+
+        const fw = document.getElementById('filters-wrap');
+        if (fw) fw.classList.toggle('hidden', !state.filtersOpen);
+
+        const mFilterCount = [state.filterBuyer, state.filterStatus, state.filterPayment].filter(Boolean).length;
         const mBadge = document.getElementById('mobile-filter-badge');
         if (mFilterCount > 0) {
           mBadge.textContent = String(mFilterCount);
@@ -2863,101 +2884,60 @@
         document.getElementById('buyer-pills').innerHTML = pills.join('');
       }
 
-      function buildProformaCardHTML(pi, isFocus = false) {
+      function buildProformaCardHTML(pi, isFocus = false, idx = 0) {
         const total = calcTotal(pi);
-        const paid = Math.min(total, Number(pi.depositPaid) || 0);
-        const bal = calcBalance(pi);
         const pct = calcPct(pi);
-        const skuCount = (pi.items || []).length;
-        const barColor = pi.paymentStatus === 'Vencido' ? 'var(--error)' : pct === 100 ? 'var(--success)' : 'var(--primary)';
-        const hist = isHistorical(pi);
-        const dur = calcDurationDays(pi);
-        const etaMeta = etaDeltaMeta(calcEtaDelta(pi));
-        const w = Number(pi.weightKg) || 0;
-        const cbm = Number(pi.cbm) || 0;
-        const dateSpan = hist && pi.closedDate
-          ? `${fmtDateShort(pi.date)} → ${fmtDateShort(pi.closedDate)}`
-          : `Emisión ${fmtDateShort(pi.date)}${pi.eta ? ' · ETA ' + fmtDateShort(pi.eta) : ''}`;
+        const themes = ['bento-amber', 'bento-white', 'bento-mint', 'bento-iris'];
+        const tone = themes[idx % themes.length];
+        const chipCls = tone === 'bento-iris' ? 'bento-chip-light' : 'bento-chip-dark';
+        const isPO = pi.docType === 'po';
+        const iconSvg = isPO
+          ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>'
+          : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+
+        if (isFocus) {
+          return `
+            <article data-open="${esc(pi.id)}" class="bento-card ${tone} bento-interactive p-6 sm:p-7 max-w-md mx-auto min-h-[270px] flex flex-col justify-between gap-6 cursor-pointer">
+              <div class="flex items-start justify-between gap-2.5">
+                <span class="bento-icon-dark w-11 h-11 inline-flex items-center justify-center shrink-0">${iconSvg}</span>
+                <span class="${chipCls} px-3 py-1 rounded-full text-[11px] font-bold truncate max-w-[160px]">${esc(pi.status)}</span>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="font-mono text-xs font-bold uppercase tracking-wider opacity-75">${esc(pi.number)}</div>
+                <h3 class="text-2xl font-extrabold tracking-tight leading-tight">${esc(pi.supplier)}</h3>
+                <div class="text-xl font-bold tabular-nums opacity-90 pt-1">${usd(total)}</div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2">
+                <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#141519] text-white">
+                  <span>Abrir tarjetas</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+                <span class="text-xs font-mono font-bold opacity-80">${pct}% pag.</span>
+              </div>
+            </article>
+          `;
+        }
 
         return `
-          <article data-open="${esc(pi.id)}" class="bento-card bento-surface bento-interactive ${isFocus ? 'p-5 sm:p-6 max-w-xl mx-auto' : 'p-4 sm:p-5'} flex flex-col justify-between gap-4 cursor-pointer">
-            <!-- Header -->
-            <div class="space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full surface-subtle text-[var(--foreground)]">${esc(pi.number)}</span>
-                  ${pi.archived ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold badge-muted">Archivada</span>' : ''}
-                </div>
-                <div class="flex items-center gap-1 flex-wrap justify-end">
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stClass(pi.status)}">${esc(pi.status)}</span>
-                </div>
-              </div>
-
-              <div>
-                <h3 class="${isFocus ? 'text-lg sm:text-xl' : 'text-base'} font-bold text-[var(--foreground)] leading-snug truncate">${esc(pi.supplier)}</h3>
-                <p class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">
-                  ${esc(pi.buyer)} · ${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')} · ${skuCount} SKU${skuCount === 1 ? '' : 's'}
-                </p>
-              </div>
+          <article data-open="${esc(pi.id)}" class="bento-card ${tone} bento-interactive p-4 sm:p-5 min-h-[172px] sm:min-h-[192px] flex flex-col justify-between gap-4 cursor-pointer">
+            <div class="flex items-start justify-between gap-1.5">
+              <span class="bento-icon-dark w-9 h-9 inline-flex items-center justify-center shrink-0">${iconSvg}</span>
+              <span class="${chipCls} px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold truncate max-w-[115px]">${esc(pi.status)}</span>
             </div>
 
-            <!-- Modular 2x2 Metrics Inside Card: Depósito, Balance, Peso, CBM -->
-            <div class="grid grid-cols-2 gap-2">
-              <div class="rounded-2xl surface-subtle p-3">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Depósito (${pct}%)</div>
-                <div class="text-sm sm:text-base font-bold tabular-nums mt-0.5" style="color: var(--success);">${usd(paid, true)}</div>
-              </div>
-              <div class="rounded-2xl surface-subtle p-3">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Balance</div>
-                <div class="text-sm sm:text-base font-bold tabular-nums text-[var(--foreground)] mt-0.5">${usd(bal, true)}</div>
-              </div>
-              <div class="rounded-2xl surface-subtle p-3">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Peso Est.</div>
-                <div class="text-sm font-bold tabular-nums text-[var(--foreground)] mt-0.5">${fmtWeight(w)}</div>
-              </div>
-              <div class="rounded-2xl surface-subtle p-3">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">CBM</div>
-                <div class="text-sm font-bold font-mono tabular-nums mt-0.5" style="color: var(--accent-blue);">${fmtCbm(cbm)}</div>
-              </div>
+            <div class="space-y-1 min-w-0">
+              <div class="font-mono text-[11px] font-bold uppercase tracking-wider opacity-70 truncate">${esc(pi.number)}</div>
+              <h3 class="text-sm sm:text-base font-extrabold tracking-tight leading-snug line-clamp-2">${esc(pi.supplier)}</h3>
             </div>
 
-            <!-- Total + Progress + Cycle -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-[var(--muted-foreground)]">Total <strong class="text-[var(--foreground)] tabular-nums">${usd(total)}</strong></span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
-                <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${barColor};"></div>
-              </div>
-              <div class="flex items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
-                <span class="truncate">${dateSpan}</span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="font-semibold tabular-nums text-[var(--foreground)]">${fmtDays(dur)}</span>
-                  ${etaMeta ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${etaMeta.cls}">${esc(etaMeta.text)}</span>` : ''}
-                </div>
-              </div>
-            </div>
-
-            <!-- Card Footer Actions -->
-            <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1">
-                <button type="button" data-action="history" data-id="${esc(pi.id)}" class="btn-ghost px-2.5 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer">Historial</button>
-                <button type="button" data-action="doc" data-id="${esc(pi.id)}" class="btn-ghost px-2.5 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer">Ver ${docShortCode()}</button>
-              </div>
-              <div class="flex items-center gap-0.5">
-                <button type="button" data-action="edit" data-id="${esc(pi.id)}" title="Editar" class="icon-btn p-1.5 rounded-full cursor-pointer">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                </button>
-                <button type="button" data-action="archive" data-id="${esc(pi.id)}" title="${hist ? 'Reactivar en Activas' : 'Mover al histórico'}" class="icon-btn p-1.5 rounded-full cursor-pointer">
-                  ${hist
-                    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
-                    : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>'}
-                </button>
-                <button type="button" data-action="delete" data-id="${esc(pi.id)}" title="Borrar" class="icon-btn icon-btn-danger px-2 py-1.5 rounded-full text-[11px] inline-flex items-center cursor-pointer">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-                </button>
-              </div>
+            <div class="flex items-end justify-between gap-1.5 pt-1">
+              <div class="text-base sm:text-xl font-extrabold tabular-nums tracking-tight leading-none">${usd(total, true)}</div>
+              <span class="text-[11px] font-mono font-bold opacity-75 shrink-0 inline-flex items-center gap-0.5">
+                <span>${pct}%</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
             </div>
           </article>
         `;
@@ -3002,11 +2982,11 @@
           if (state.focusIndex < 0) state.focusIndex = 0;
           const cur = list[state.focusIndex];
           document.getElementById('focus-counter').textContent = `${state.focusIndex + 1} / ${list.length}`;
-          focusSlot.innerHTML = buildProformaCardHTML(cur, true);
+          focusSlot.innerHTML = buildProformaCardHTML(cur, true, state.focusIndex);
         } else {
           focusWrap.classList.add('hidden');
           grid.classList.remove('hidden');
-          grid.innerHTML = list.map(pi => buildProformaCardHTML(pi, false)).join('');
+          grid.innerHTML = list.map((pi, i) => buildProformaCardHTML(pi, false, i)).join('');
         }
       }
 
@@ -3043,6 +3023,7 @@
       // SINGLE UNIFIED SHEET (DETAIL / HISTORY / DOC / FORM)
       // =====================================================================
       function openSheet(mode, id = null, extra = null) {
+        if (id !== state.activeId) state.detailOpenSections = {};
         state.sheetMode = mode;
         state.activeId = id;
         document.getElementById('sheet-overlay').classList.remove('hidden');
@@ -3055,6 +3036,7 @@
       function closeSheet() {
         state.sheetMode = null;
         state.activeId = null;
+        state.detailOpenSections = {};
         document.getElementById('sheet-overlay').classList.add('hidden');
         document.body.style.overflow = '';
       }
@@ -3096,135 +3078,203 @@
 
         if (state.sheetMode === 'detail') {
           const stageCount = (pi.statusHistory || []).length;
+          const skuCount = (pi.items || []).length;
+          const totalUnits = (pi.items || []).reduce((a, i) => a + (Number(i.qty) || 0), 0);
+          const openPay = Boolean(state.detailOpenSections.pay);
+          const openSkus = Boolean(state.detailOpenSections.skus);
+          const openNotes = Boolean(state.detailOpenSections.notes);
+          const hasAtt = Boolean(pi.attachment && pi.attachment.dataUrl);
+
           body.innerHTML = `
-            <div class="space-y-4">
+            <div class="space-y-3.5">
+              <!-- Compact Header -->
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-base font-semibold text-[var(--foreground)]">${esc(pi.supplier)}</div>
+                  <div class="text-base sm:text-lg font-extrabold tracking-tight text-[var(--foreground)]">${esc(pi.supplier)}</div>
                   <div class="text-xs text-[var(--muted-foreground)] mt-0.5">
-                    Comprador: <strong class="text-[var(--foreground)]">${esc(pi.buyer)}</strong> · ${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')}
+                    ${esc(pi.buyer)} · ${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')}
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2.5 py-0.5 rounded-md text-xs font-medium badge-muted">${isPO ? 'Orden de Compra' : 'Proforma'}</span>
-                  <span class="px-2.5 py-0.5 rounded-md text-xs font-medium ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
-                  <span class="px-2.5 py-0.5 rounded-md text-xs font-medium ${stClass(pi.status)}">${esc(pi.status)}</span>
-                  ${pi.archived ? '<span class="px-2 py-0.5 rounded-md text-xs font-medium badge-muted">Archivada</span>' : ''}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold badge-muted">${isPO ? 'Orden de Compra' : 'Proforma'}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${stClass(pi.status)}">${esc(pi.status)}</span>
+                  ${pi.archived ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold badge-muted">Archivada</span>' : ''}
                 </div>
               </div>
 
-              <!-- Cycle & Logistics Quick Strip -->
-              <div class="rounded-xl border border-[var(--border)] surface-subtle p-3 flex flex-wrap items-center justify-between gap-2.5">
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                  <div>
-                    <span class="text-[var(--muted-foreground)]">Peso Est.:</span>
-                    <strong class="text-[var(--foreground)] tabular-nums ml-1">${fmtWeight(w)}</strong>
+              <!-- 4 Modular Bento Mini-Cards for THIS PI -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="bento-card bento-amber p-3.5 flex flex-col justify-between min-h-[112px]">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">Depósito</span>
+                    <span class="bento-chip-dark px-2 py-0.5 rounded-full text-[10px] font-bold font-mono">${pct}%</span>
                   </div>
-                  <div>
-                    <span class="text-[var(--muted-foreground)]">CBM:</span>
-                    <strong class="font-mono tabular-nums ml-1" style="color: var(--accent-blue);">${fmtCbm(cbm)}</strong>
+                  <div class="pt-2">
+                    <div class="text-lg font-extrabold tabular-nums leading-tight">${usd(paid, true)}</div>
+                    <div class="text-[10px] font-semibold opacity-75 truncate">de ${usd(total, true)}</div>
                   </div>
-                  <div>
-                    <span class="text-[var(--muted-foreground)]">Duración:</span>
-                    <strong class="text-[var(--foreground)] tabular-nums ml-1">${fmtDays(dur)}</strong>
-                  </div>
-                  <div>
-                    <span class="text-[var(--muted-foreground)]">Emisión:</span>
-                    <strong class="text-[var(--foreground)] ml-1">${fmtDate(pi.date)}</strong>
-                  </div>
-                  ${pi.closedDate ? `
-                  <div>
-                    <span class="text-[var(--muted-foreground)]">Cierre:</span>
-                    <strong class="text-[var(--foreground)] ml-1">${fmtDate(pi.closedDate)}</strong>
-                  </div>` : ''}
-                  ${etaMeta ? `<span class="px-2 py-0.5 rounded text-[11px] font-medium ${etaMeta.cls}">${esc(etaMeta.text)}</span>` : ''}
                 </div>
-                <button id="btn-open-hist-inline" type="button" class="text-xs font-medium cursor-pointer bg-transparent border-0 p-0" style="color: var(--primary);">
-                  Ver historial (${stageCount}) &rarr;
+
+                <div class="bento-card bento-white p-3.5 flex flex-col justify-between min-h-[112px]">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Balance</span>
+                    <span class="bento-chip-dark px-2 py-0.5 rounded-full text-[10px] font-bold truncate max-w-[95px]">${esc(pi.paymentStatus)}</span>
+                  </div>
+                  <div class="pt-2">
+                    <div class="text-lg font-extrabold tabular-nums leading-tight">${usd(bal, true)}</div>
+                    <div class="text-[10px] font-semibold opacity-65 truncate">${pi.balanceDueDate ? 'Límite ' + fmtDateShort(pi.balanceDueDate) : 'Sin fecha límite'}</div>
+                  </div>
+                </div>
+
+                <div class="bento-card bento-mint p-3.5 flex flex-col justify-between min-h-[104px]">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">Peso Est.</span>
+                    <span class="bento-chip-dark px-2 py-0.5 rounded-full text-[10px] font-bold font-mono">${fmtTons(w)}</span>
+                  </div>
+                  <div class="text-lg font-extrabold tabular-nums leading-tight pt-2">${fmtWeight(w)}</div>
+                </div>
+
+                <div class="bento-card bento-iris p-3.5 flex flex-col justify-between min-h-[104px]">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-85">CBM</span>
+                    <span class="bento-chip-light px-2 py-0.5 rounded-full text-[10px] font-bold font-mono">${fmtContainerHint(cbm)}</span>
+                  </div>
+                  <div class="text-lg font-extrabold tabular-nums leading-tight pt-2">${fmtCbm(cbm)}</div>
+                </div>
+              </div>
+
+              <!-- Nested Progressive-Disclosure Sub-Cards -->
+              <div class="space-y-2.5 pt-1">
+                <!-- Sub-Card 1: Pagos y Estatus (Expandable) -->
+                <div class="bento-card bento-surface overflow-hidden">
+                  <button type="button" data-toggle-sec="pay"
+                    class="w-full p-3.5 flex items-center justify-between gap-2.5 text-left cursor-pointer bg-transparent border-0 surface-hover transition-colors">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-[var(--foreground)]">Pagos y Estatus</div>
+                      <div class="text-[11px] text-[var(--muted-foreground)] truncate">${esc(pi.paymentTerms)} · Total ${usd(total)}</div>
+                    </div>
+                    <span class="btn-ghost px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0">${openPay ? 'Ocultar ▴' : 'Abrir ▾'}</span>
+                  </button>
+                  <div class="${openPay ? '' : 'hidden'} px-3.5 pb-3.5 pt-2.5 border-t border-[var(--border)] space-y-3">
+                    <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
+                      <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${barColor};"></div>
+                    </div>
+                    <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap justify-between gap-1.5">
+                      <span>Condición: <strong class="text-[var(--foreground)]">${esc(pi.paymentTerms)}</strong></span>
+                      <span>Límite: <strong class="text-[var(--foreground)]">${fmtDate(pi.balanceDueDate)}</strong></span>
+                    </div>
+                    <div class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs text-[var(--muted-foreground)]">Pago rápido:</span>
+                        <button type="button" data-qpay="30" class="btn-ghost px-2.5 py-1 rounded-full text-xs cursor-pointer">30%</button>
+                        <button type="button" data-qpay="50" class="btn-ghost px-2.5 py-1 rounded-full text-xs cursor-pointer">50%</button>
+                        <button type="button" data-qpay="100" class="btn-ghost px-2.5 py-1 rounded-full text-xs cursor-pointer" style="color: var(--success);">100%</button>
+                      </div>
+                      <select id="q-status" class="input-field px-2.5 py-1.5 rounded-full text-xs">
+                        ${ALL_STATUSES.map(s => `<option value="${s}" ${pi.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sub-Card 2: Artículos y SKUs (Expandable) -->
+                <div class="bento-card bento-surface overflow-hidden">
+                  <button type="button" data-toggle-sec="skus"
+                    class="w-full p-3.5 flex items-center justify-between gap-2.5 text-left cursor-pointer bg-transparent border-0 surface-hover transition-colors">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-[var(--foreground)]">Artículos y SKUs (${skuCount})</div>
+                      <div class="text-[11px] text-[var(--muted-foreground)] truncate">${totalUnits.toLocaleString('en-US')} uds · Emisión ${fmtDateShort(pi.date)}${pi.eta ? ' · ETA ' + fmtDateShort(pi.eta) : ''}</div>
+                    </div>
+                    <span class="btn-ghost px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0">${openSkus ? 'Ocultar ▴' : 'Abrir ▾'}</span>
+                  </button>
+                  <div class="${openSkus ? '' : 'hidden'} border-t border-[var(--border)]">
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                          <tr class="surface-subtle border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                            <th class="py-2 px-3">SKU</th>
+                            <th class="py-2 px-2.5">Artículo</th>
+                            <th class="py-2 px-2.5 text-right">Cant.</th>
+                            <th class="py-2 px-2.5 text-right">Precio</th>
+                            <th class="py-2 px-3 text-right">Subtotal</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[var(--border)]">
+                          ${(pi.items || []).map(it => `
+                            <tr>
+                              <td class="py-2 px-3 font-mono font-medium whitespace-nowrap">${esc(it.sku)}</td>
+                              <td class="py-2 px-2.5 min-w-[120px]">${esc(it.name)}</td>
+                              <td class="py-2 px-2.5 text-right tabular-nums whitespace-nowrap">${(Number(it.qty) || 0).toLocaleString('en-US')}</td>
+                              <td class="py-2 px-2.5 text-right tabular-nums text-[var(--muted-foreground)] whitespace-nowrap">${usd(it.unitPrice)}</td>
+                              <td class="py-2 px-3 text-right tabular-nums font-medium whitespace-nowrap">${usd((Number(it.qty) || 0) * (Number(it.unitPrice) || 0))}</td>
+                            </tr>
+                          `).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sub-Card 3: Historial y Duración (Opens History Tab) -->
+                <button id="btn-open-hist-inline" type="button"
+                  class="w-full bento-card bento-surface bento-interactive p-3.5 flex items-center justify-between gap-2.5 text-left cursor-pointer">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-[var(--foreground)] flex items-center gap-1.5 flex-wrap">
+                      <span>Historial y Duración</span>
+                      ${etaMeta ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${etaMeta.cls}">${esc(etaMeta.text)}</span>` : ''}
+                    </div>
+                    <div class="text-[11px] text-[var(--muted-foreground)] truncate">
+                      ${fmtDays(dur)} · ${stageCount} etapa${stageCount === 1 ? '' : 's'}${pi.closedDate ? ' · Cierre ' + fmtDateShort(pi.closedDate) : ''}
+                    </div>
+                  </div>
+                  <span class="btn-ghost px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0">Ver &rarr;</span>
                 </button>
+
+                <!-- Sub-Card 4: Documento PI / OC (Opens Doc Tab) -->
+                <button id="btn-open-doc-inline" type="button"
+                  class="w-full bento-card bento-surface bento-interactive p-3.5 flex items-center justify-between gap-2.5 text-left cursor-pointer">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-[var(--foreground)]">Documento ${docCode}</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)] truncate">
+                      ${hasAtt ? `Adjunto: ${esc(pi.attachment.name)}` : 'Vista imprimible / PDF del documento'}
+                    </div>
+                  </div>
+                  <span class="btn-ghost px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0">Abrir &rarr;</span>
+                </button>
+
+                ${pi.notes ? `
+                <!-- Sub-Card 5: Notas (Expandable) -->
+                <div class="bento-card bento-surface overflow-hidden">
+                  <button type="button" data-toggle-sec="notes"
+                    class="w-full p-3.5 flex items-center justify-between gap-2.5 text-left cursor-pointer bg-transparent border-0 surface-hover transition-colors">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-[var(--foreground)]">Notas</div>
+                      <div class="text-[11px] text-[var(--muted-foreground)] truncate">${esc(pi.notes)}</div>
+                    </div>
+                    <span class="btn-ghost px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0">${openNotes ? 'Ocultar ▴' : 'Leer ▾'}</span>
+                  </button>
+                  <div class="${openNotes ? '' : 'hidden'} px-3.5 pb-3.5 pt-2.5 border-t border-[var(--border)] text-xs text-[var(--foreground)] whitespace-pre-line">
+                    ${esc(pi.notes)}
+                  </div>
+                </div>` : ''}
               </div>
-
-              <!-- Financial Box -->
-              <div class="rounded-xl border border-[var(--border)] surface-subtle p-3.5 sm:p-4 space-y-3">
-                <div class="grid grid-cols-3 gap-2 sm:gap-3">
-                  <div>
-                    <div class="text-xs text-[var(--muted-foreground)]">Total USD</div>
-                    <div class="text-sm sm:text-base font-semibold tabular-nums text-[var(--foreground)]">${usd(total)}</div>
-                  </div>
-                  <div>
-                    <div class="text-xs text-[var(--muted-foreground)]">Depósito</div>
-                    <div class="text-sm sm:text-base font-semibold tabular-nums" style="color: var(--success);">${usd(paid)}</div>
-                  </div>
-                  <div>
-                    <div class="text-xs text-[var(--muted-foreground)]">Balance</div>
-                    <div class="text-sm sm:text-base font-semibold tabular-nums text-[var(--foreground)]">${usd(bal)}</div>
-                  </div>
-                </div>
-
-                <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
-                  <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${barColor};"></div>
-                </div>
-
-                <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap justify-between gap-1.5">
-                  <span>Condición: <strong class="text-[var(--foreground)]">${esc(pi.paymentTerms)}</strong></span>
-                  <span>Límite: <strong class="text-[var(--foreground)]">${fmtDate(pi.balanceDueDate)}</strong></span>
-                </div>
-
-                <div class="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-xs text-[var(--muted-foreground)]">Pago:</span>
-                    <button type="button" data-qpay="30" class="btn-ghost px-2.5 py-1 rounded text-xs cursor-pointer">30%</button>
-                    <button type="button" data-qpay="50" class="btn-ghost px-2.5 py-1 rounded text-xs cursor-pointer">50%</button>
-                    <button type="button" data-qpay="100" class="btn-ghost px-2.5 py-1 rounded text-xs cursor-pointer" style="color: var(--success);">100%</button>
-                  </div>
-                  <select id="q-status" class="input-field px-2.5 py-1.5 rounded-md text-xs">
-                    ${ALL_STATUSES.map(s => `<option value="${s}" ${pi.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                  </select>
-                </div>
-              </div>
-
-              <!-- SKUs Table -->
-              <div class="space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
-                  <span class="font-semibold text-[var(--foreground)]">Artículos y SKUs (${(pi.items || []).length})</span>
-                  <span class="text-[var(--muted-foreground)]">Emisión: ${fmtDate(pi.date)} · ETA: ${fmtDate(pi.eta)}</span>
-                </div>
-                <div class="overflow-x-auto border border-[var(--border)] rounded-xl">
-                  <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                      <tr class="surface-subtle border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                        <th class="py-2 px-2.5">SKU</th>
-                        <th class="py-2 px-2.5">Artículo</th>
-                        <th class="py-2 px-2.5 text-right">Cant.</th>
-                        <th class="py-2 px-2.5 text-right">Precio</th>
-                        <th class="py-2 px-2.5 text-right">Subtotal</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[var(--border)]">
-                      ${(pi.items || []).map(it => `
-                        <tr>
-                          <td class="py-2 px-2.5 font-mono font-medium whitespace-nowrap">${esc(it.sku)}</td>
-                          <td class="py-2 px-2.5 min-w-[130px]">${esc(it.name)}</td>
-                          <td class="py-2 px-2.5 text-right tabular-nums whitespace-nowrap">${(Number(it.qty) || 0).toLocaleString('en-US')}</td>
-                          <td class="py-2 px-2.5 text-right tabular-nums text-[var(--muted-foreground)] whitespace-nowrap">${usd(it.unitPrice)}</td>
-                          <td class="py-2 px-2.5 text-right tabular-nums font-medium whitespace-nowrap">${usd((Number(it.qty) || 0) * (Number(it.unitPrice) || 0))}</td>
-                        </tr>
-                      `).join('')}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              ${pi.notes ? `
-              <div class="text-xs space-y-1">
-                <div class="font-semibold text-[var(--muted-foreground)]">Notas</div>
-                <p class="text-[var(--foreground)] whitespace-pre-line">${esc(pi.notes)}</p>
-              </div>` : ''}
             </div>
           `;
 
+          body.querySelectorAll('[data-toggle-sec]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const sec = btn.getAttribute('data-toggle-sec');
+              state.detailOpenSections[sec] = !state.detailOpenSections[sec];
+              renderDetailOrDocSheet();
+            });
+          });
+
           document.getElementById('btn-open-hist-inline').addEventListener('click', () => {
             state.sheetMode = 'history';
+            renderDetailOrDocSheet();
+          });
+          document.getElementById('btn-open-doc-inline').addEventListener('click', () => {
+            state.sheetMode = 'doc';
             renderDetailOrDocSheet();
           });
 
@@ -3250,19 +3300,14 @@
 
           footer.innerHTML = `
             <div class="flex items-center gap-1.5">
-              <button id="sh-delete" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer" style="color: var(--error);">Borrar</button>
-              <button id="sh-archive" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">${hist ? 'Reactivar' : 'Archivar'}</button>
+              <button id="sh-delete" type="button" class="btn-ghost px-3 py-2 rounded-full text-xs font-medium cursor-pointer" style="color: var(--error);">Borrar</button>
+              <button id="sh-archive" type="button" class="btn-ghost px-3 py-2 rounded-full text-xs font-medium cursor-pointer">${hist ? 'Reactivar' : 'Archivar'}</button>
             </div>
             <div class="flex items-center gap-2">
-              <button id="sh-to-doc" type="button" class="btn-ghost px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">Ver ${docCode}</button>
-              <button id="sh-edit" type="button" class="btn-primary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer">Editar</button>
+              <button id="sh-edit" type="button" class="btn-primary px-4 py-2 rounded-full text-xs font-semibold cursor-pointer">Editar</button>
             </div>
           `;
           document.getElementById('sh-archive').addEventListener('click', () => toggleArchiveProforma(pi.id));
-          document.getElementById('sh-to-doc').addEventListener('click', () => {
-            state.sheetMode = 'doc';
-            renderDetailOrDocSheet();
-          });
           document.getElementById('sh-edit').addEventListener('click', () => openSheet('form', pi.id));
           bindArmedDelete(document.getElementById('sh-delete'), pi.id);
 
@@ -4852,19 +4897,25 @@
         document.getElementById('view-tabs').addEventListener('click', onViewTabClick);
         document.getElementById('cards-view-tabs').addEventListener('click', onViewTabClick);
 
-        // Breakdown Tabs & Interactive Bento Cards jump
+        // Breakdown Toggle, Tabs & Interactive Bento Cards jump
+        document.getElementById('btn-toggle-breakdown').addEventListener('click', () => {
+          state.breakdownOpen = !state.breakdownOpen;
+          renderAll();
+        });
         document.getElementById('breakdown-tabs').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-btab]');
           if (!btn) return;
           state.breakdownTab = btn.getAttribute('data-btab');
+          state.breakdownOpen = true;
           renderAll();
         });
         document.querySelectorAll('[data-focus-breakdown]').forEach(card => {
           card.addEventListener('click', () => {
             const tab = card.getAttribute('data-focus-breakdown');
             if (tab) state.breakdownTab = tab;
+            state.breakdownOpen = true;
             renderAll();
-            const bd = document.getElementById('summary-breakdown-list');
+            const bd = document.getElementById('breakdown-card');
             if (bd) bd.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           });
         });
@@ -4908,11 +4959,10 @@
           if (!state.theme) applyTheme();
         });
 
-        // Mobile filter collapse toggle
+        // Collapsible Filters Drawer toggle (mobile & desktop)
         document.getElementById('btn-toggle-filters').addEventListener('click', () => {
-          const fw = document.getElementById('filters-wrap');
-          fw.classList.toggle('hidden');
-          fw.classList.toggle('flex');
+          state.filtersOpen = !state.filtersOpen;
+          renderAll();
         });
 
         // Clear all documents in current module
