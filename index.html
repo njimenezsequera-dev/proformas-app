@@ -932,6 +932,7 @@
           id: 'pi-101',
           docType: 'pi',
           number: 'PI-2026-0148',
+          line: 'Iluminación LED',
           date: '2026-11-28',
           eta: '2027-01-12',
           closedDate: '',
@@ -965,6 +966,7 @@
           id: 'pi-102',
           docType: 'pi',
           number: 'PI-2026-0142',
+          line: 'Herramientas Eléctricas',
           date: '2026-11-18',
           eta: '2026-12-19',
           closedDate: '',
@@ -1000,6 +1002,7 @@
           id: 'pi-103',
           docType: 'pi',
           number: 'PI-2026-0151',
+          line: 'Empaque Industrial',
           date: '2026-12-02',
           eta: '2027-01-25',
           closedDate: '',
@@ -1030,6 +1033,7 @@
           id: 'pi-104',
           docType: 'pi',
           number: 'PI-2026-0136',
+          line: 'Textil & Hogar',
           date: '2026-11-05',
           eta: '2026-12-14',
           closedDate: '',
@@ -1063,6 +1067,7 @@
           id: 'pi-091',
           docType: 'pi',
           number: 'PI-2026-0119',
+          line: 'Iluminación Exterior',
           date: '2026-09-10',
           eta: '2026-10-25',
           closedDate: '2026-10-22',
@@ -1098,6 +1103,7 @@
           id: 'pi-087',
           docType: 'pi',
           number: 'PI-2026-0104',
+          line: 'Ferretería Industrial',
           date: '2026-08-04',
           eta: '2026-09-15',
           closedDate: '2026-09-20',
@@ -1133,6 +1139,7 @@
           id: 'pi-082',
           docType: 'pi',
           number: 'PI-2026-0095',
+          line: 'Film & Embalaje',
           date: '2026-07-14',
           eta: '2026-08-30',
           closedDate: '2026-07-23',
@@ -1163,6 +1170,7 @@
           id: 'po-201',
           docType: 'po',
           number: 'OC-2026-0041',
+          line: 'Aromatizantes',
           date: '2026-12-06',
           eta: '2027-01-20',
           closedDate: '',
@@ -1195,6 +1203,7 @@
           id: 'po-202',
           docType: 'po',
           number: 'OC-2026-0038',
+          line: 'Cuidado Automotriz',
           date: '2026-11-25',
           eta: '2027-01-08',
           closedDate: '',
@@ -1347,9 +1356,18 @@
         return Boolean(pi && (pi.archived || isClosedStatus(pi.status)));
       }
 
+      function displayLineName(pi) {
+        const direct = String(pi?.line || '').trim();
+        if (direct) return direct;
+        const firstItem = String(pi?.items?.[0]?.name || '').trim();
+        if (firstItem) return firstItem;
+        return 'Sin línea asignada';
+      }
+
       function normalizeProforma(raw) {
         const pi = { ...raw };
         pi.docType = pi.docType === 'po' ? 'po' : 'pi';
+        pi.line = String(pi.line || '').trim();
         pi.archived = Boolean(pi.archived);
         pi.closedDate = pi.closedDate || '';
         pi.weightKg = Math.max(0, Number(pi.weightKg) || 0);
@@ -2192,7 +2210,7 @@
           if (state.filterStatus && pi.status !== state.filterStatus) return false;
           if (state.filterPayment && pi.paymentStatus !== state.filterPayment) return false;
           if (q) {
-            const hay = [pi.number, pi.supplier, pi.buyer, pi.origin, pi.paymentTerms, pi.notes,
+            const hay = [pi.number, pi.line, pi.supplier, pi.buyer, pi.origin, pi.paymentTerms, pi.notes,
               ...(pi.items || []).flatMap(i => [i.sku, i.name]),
               ...(pi.statusHistory || []).flatMap(h => [h.status, h.note])
             ].join(' ').toLowerCase();
@@ -2592,8 +2610,8 @@
           goCardsLbl.textContent = isPO ? 'Ver Orden por Orden' : 'Ver Proforma por Proforma';
           bdTitle.textContent = isPO ? 'Desglose por Orden de Compra' : 'Desglose por Proforma';
           document.getElementById('search-input').placeholder = isPO
-            ? 'Buscar orden, proveedor o SKU...'
-            : 'Buscar proforma, proveedor o SKU...';
+            ? 'Buscar línea, orden, proveedor o SKU...'
+            : 'Buscar línea, proforma, proveedor o SKU...';
         }
 
         // Active dock pill styling
@@ -2843,7 +2861,7 @@
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${stClass(pi.status)}">${esc(pi.status)}</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${payClass(pi.paymentStatus)}">${esc(pi.paymentStatus)}</span>
                   </div>
-                  <div class="text-sm font-semibold text-[var(--foreground)] truncate mt-0.5">${esc(pi.supplier)}</div>
+                  <div class="text-sm font-semibold text-[var(--foreground)] truncate mt-0.5">${esc(displayLineName(pi))}</div>
                   <div class="text-[11px] text-[var(--muted-foreground)] truncate">
                     ${esc(pi.buyer)} · ${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')} · ${pct}% pag.
                   </div>
@@ -2887,6 +2905,7 @@
       function buildProformaCardHTML(pi, isFocus = false, idx = 0) {
         const total = calcTotal(pi);
         const pct = calcPct(pi);
+        const lineName = displayLineName(pi);
         const themes = ['bento-amber', 'bento-white', 'bento-mint', 'bento-iris'];
         const tone = themes[idx % themes.length];
         const chipCls = tone === 'bento-iris' ? 'bento-chip-light' : 'bento-chip-dark';
@@ -2905,7 +2924,7 @@
 
               <div class="space-y-1.5">
                 <div class="font-mono text-xs font-bold uppercase tracking-wider opacity-75">${esc(pi.number)}</div>
-                <h3 class="text-2xl font-extrabold tracking-tight leading-tight">${esc(pi.supplier)}</h3>
+                <h3 class="text-2xl font-extrabold tracking-tight leading-tight">${esc(lineName)}</h3>
                 <div class="text-xl font-bold tabular-nums opacity-90 pt-1">${usd(total)}</div>
               </div>
 
@@ -2929,7 +2948,7 @@
 
             <div class="space-y-1 min-w-0">
               <div class="font-mono text-[11px] font-bold uppercase tracking-wider opacity-70 truncate">${esc(pi.number)}</div>
-              <h3 class="text-sm sm:text-base font-extrabold tracking-tight leading-snug line-clamp-2">${esc(pi.supplier)}</h3>
+              <h3 class="text-sm sm:text-base font-extrabold tracking-tight leading-snug line-clamp-2">${esc(lineName)}</h3>
             </div>
 
             <div class="flex items-end justify-between gap-1.5 pt-1">
@@ -3075,6 +3094,7 @@
         const cbm = Number(pi.cbm) || 0;
         const docCode = docShortCode(pi.docType);
         const isPO = pi.docType === 'po';
+        const lineName = displayLineName(pi);
 
         if (state.sheetMode === 'detail') {
           const stageCount = (pi.statusHistory || []).length;
@@ -3087,10 +3107,13 @@
 
           body.innerHTML = `
             <div class="space-y-3.5">
-              <!-- Compact Header -->
+              <!-- Compact Header (Reveals Proveedor upon opening card) -->
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-base sm:text-lg font-extrabold tracking-tight text-[var(--foreground)]">${esc(pi.supplier)}</div>
+                  <div class="text-base sm:text-lg font-extrabold tracking-tight text-[var(--foreground)]">${esc(lineName)}</div>
+                  <div class="text-xs font-semibold text-[var(--foreground)] opacity-85 mt-0.5">
+                    Proveedor: ${esc(pi.supplier || 'Sin proveedor')}
+                  </div>
                   <div class="text-xs text-[var(--muted-foreground)] mt-0.5">
                     ${esc(pi.buyer)} · ${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')}
                   </div>
@@ -3321,7 +3344,8 @@
               <!-- Header Context -->
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-[var(--foreground)]">${esc(pi.supplier)}</div>
+                  <div class="text-sm font-bold text-[var(--foreground)]">${esc(lineName)}</div>
+                  <div class="text-xs font-medium text-[var(--foreground)] opacity-80">Proveedor: ${esc(pi.supplier)}</div>
                   <div class="text-xs text-[var(--muted-foreground)] mt-0.5">
                     ${esc(pi.buyer)} · ${esc(pi.origin || 'Internacional')} · ${esc(pi.incoterm || 'FOB')}
                   </div>
@@ -3911,7 +3935,7 @@
 
       function extractHeaderMetadata(rows, tableStartRow, tableEndRow, fileName = '') {
         const meta = {
-          number: '', supplier: '', buyer: '', origin: '', incoterm: '',
+          number: '', line: '', supplier: '', buyer: '', origin: '', incoterm: '',
           date: '', eta: '', paymentTerms: '', freight: 0, depositPaid: 0,
           weightKg: 0, cbm: 0, notes: ''
         };
@@ -3960,6 +3984,10 @@
           const fm = fileName.match(/\b((?:PI|PO|OC)[-_\s]?\d{2,4}[-_\s]?\d{2,6}|INV[-_\s]?\d{3,8})\b/i);
           if (fm) meta.number = fm[1].replace(/\s+/g, '-').toUpperCase();
         }
+
+        // Product Line / Category
+        const rawLine = findLabeledValue(/\b(l[ií]nea(\s*de\s*producto)?|product\s*line|line\s*name|categor[ií]a|category|marca|brand|departamento|department)\b/i);
+        if (rawLine) meta.line = String(rawLine).trim().slice(0, 70);
 
         // Supplier
         const rawSup = findLabeledValue(/\b(supplier|seller|exporter|vendor|beneficiary|company\s*name|proveedor|vendedor|exportador|from)\b/i);
@@ -4140,6 +4168,7 @@
         let excelSession = prefillExcel || null;
 
         const allBuyers = Array.from(new Set([...state.buyers, ...state.proformas.map(p => p.buyer).filter(Boolean)]));
+        const allLines = Array.from(new Set(state.proformas.map(p => p.line).filter(Boolean)));
         const body = document.getElementById('sheet-body');
         const footer = document.getElementById('sheet-footer');
         const defaultNumPrefix = isPO ? 'OC' : 'PI';
@@ -4155,7 +4184,7 @@
                   </span>
                   <div class="min-w-0">
                     <div class="text-xs font-semibold text-[var(--foreground)]">Autocompletar desde cualquier Excel o CSV</div>
-                    <div class="text-[11px] text-[var(--muted-foreground)]">Sube o arrastra el archivo (.xlsx, .xls, .csv) para extraer proveedor, fechas, peso, CBM y SKUs.</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">Sube o arrastra el archivo (.xlsx, .xls, .csv) para extraer línea, proveedor, fechas, peso, CBM y SKUs.</div>
                   </div>
                 </div>
                 <label class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0">
@@ -4186,7 +4215,12 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="sm:col-span-2">
+              <div>
+                <label class="block text-xs font-medium mb-1">Nombre de la Línea *</label>
+                <input id="f-line" type="text" required list="lines-datalist" value="${esc(pi?.line || '')}" placeholder="Ej. Iluminación LED, Aromatizantes..." class="input-field w-full px-3 py-2 sm:py-1.5 rounded-lg text-xs" />
+                <datalist id="lines-datalist">${allLines.map(l => `<option value="${esc(l)}"></option>`).join('')}</datalist>
+              </div>
+              <div>
                 <label class="block text-xs font-medium mb-1">Proveedor *</label>
                 <input id="f-supplier" type="text" required value="${esc(pi?.supplier || '')}" placeholder="Nombre del proveedor internacional" class="input-field w-full px-3 py-2 sm:py-1.5 rounded-lg text-xs" />
               </div>
@@ -4394,6 +4428,7 @@
               if (/^(PO|OC)/i.test(m.number)) document.getElementById('f-doc-type').value = 'po';
               detectedTags.push('Nº Doc');
             }
+            if (m.line) { document.getElementById('f-line').value = m.line; detectedTags.push('Línea'); }
             if (m.supplier) { document.getElementById('f-supplier').value = m.supplier; detectedTags.push('Proveedor'); }
             if (m.buyer) { document.getElementById('f-buyer').value = m.buyer; detectedTags.push('Comprador'); }
             if (m.origin) { document.getElementById('f-origin').value = m.origin; detectedTags.push('País'); }
@@ -4633,6 +4668,7 @@
             id: pi ? pi.id : `${selectedDocType}-${Date.now()}`,
             docType: selectedDocType,
             number: document.getElementById('f-number').value.trim(),
+            line: document.getElementById('f-line').value.trim(),
             date: newDate,
             eta: document.getElementById('f-eta').value,
             closedDate: newClosedDate,
@@ -5001,10 +5037,10 @@
           toast('Ejemplos restaurados (Proformas y Órdenes de Compra)');
         });
 
-        // CSV Export (includes Tipo, Peso, CBM, historical & duration fields)
+        // CSV Export (includes Tipo, Línea, Peso, CBM, historical & duration fields)
         document.getElementById('btn-export-csv').addEventListener('click', () => {
           const headers = [
-            'Tipo','Nº Documento','Comprador','Proveedor','País','Incoterm','Estatus','Estatus Pago',
+            'Tipo','Nº Documento','Línea','Comprador','Proveedor','País','Incoterm','Estatus','Estatus Pago',
             'Condiciones','SKUs','Peso Est. (kg)','CBM (m³)','Total USD','Depósito USD','Balance USD',
             'Fecha Emisión','ETA','Fecha Cierre','Duración (días)','Desviación vs ETA (días)','Historial de Estatus'
           ];
@@ -5016,7 +5052,7 @@
               .join(' -> ');
             return [
               pi.docType === 'po' ? 'Orden de Compra' : 'Proforma',
-              pi.number, pi.buyer, pi.supplier, pi.origin || '', pi.incoterm || 'FOB',
+              pi.number, displayLineName(pi), pi.buyer, pi.supplier, pi.origin || '', pi.incoterm || 'FOB',
               pi.status, pi.paymentStatus, pi.paymentTerms,
               (pi.items || []).map(i => `${i.sku} (${i.qty})`).join(' | '),
               (Number(pi.weightKg) || 0).toFixed(1), (Number(pi.cbm) || 0).toFixed(2),
