@@ -233,6 +233,130 @@
       background: rgba(255, 255, 255, 0.34);
     }
 
+    /* Country-Flag Painted Maritime Containers */
+    .container-card.flag-painted {
+      color: #ffffff;
+      box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.55);
+    }
+    .container-card.flag-painted::before {
+      inset: 0 14px 0 0;
+      border-radius: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 4px,
+        rgba(255, 255, 255, 0.13) 4px,
+        rgba(255, 255, 255, 0.13) 6px,
+        transparent 6px,
+        transparent 16px
+      );
+    }
+    .container-card.flag-painted::after {
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.36) 0 1px, rgba(255, 255, 255, 0.18) 1px 4px, rgba(0, 0, 0, 0.42) 4px 6px, rgba(255, 255, 255, 0.16) 6px 9px, rgba(0, 0, 0, 0.42) 9px 11px, transparent 11px);
+    }
+    .container-card.flag-painted .corner-lock {
+      background: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+    .container-flag-rail {
+      background: rgba(13, 16, 23, 0.72);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .container-stencil-plate {
+      background: rgba(13, 16, 23, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Individual National Flag Container Liveries */
+    .flag-in {
+      background: linear-gradient(180deg, #ff9933 0% 33.3%, #ffffff 33.3% 66.6%, #138808 66.6% 100%);
+    }
+    .flag-cn {
+      background: radial-gradient(circle at 14% 26%, rgba(255, 222, 0, 0.55) 0 22px, transparent 23px),
+                  linear-gradient(145deg, #de2910 0%, #c8102e 55%, #991b1b 100%);
+    }
+    .flag-us {
+      background:
+        linear-gradient(135deg, #0a3161 0 100%) left top / 42% 52% no-repeat,
+        repeating-linear-gradient(180deg, #b31942 0 14.28%, #ffffff 14.28% 28.56%);
+    }
+    .flag-pa {
+      background:
+        conic-gradient(from 0deg at 50% 50%, #d21034 0 90deg, #ffffff 90deg 180deg, #005293 180deg 270deg, #ffffff 270deg 360deg);
+    }
+    .flag-co {
+      background: linear-gradient(180deg, #fcd116 0% 50%, #003893 50% 75%, #ce1126 75% 100%);
+    }
+    .flag-nl {
+      background: linear-gradient(180deg, #ae1c28 0% 33.3%, #ffffff 33.3% 66.6%, #21468b 66.6% 100%);
+    }
+    .flag-de {
+      background: linear-gradient(180deg, #141519 0% 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6% 100%);
+    }
+    .flag-es {
+      background: linear-gradient(180deg, #aa151b 0% 25%, #f1bf00 25% 75%, #aa151b 75% 100%);
+    }
+    .flag-it {
+      background: linear-gradient(90deg, #009246 0% 33.3%, #ffffff 33.3% 66.6%, #ce2b37 66.6% 100%);
+    }
+    .flag-br {
+      background: linear-gradient(145deg, #009b3a 0% 34%, #ffdf00 34% 66%, #002776 66% 100%);
+    }
+    .flag-mx {
+      background: linear-gradient(90deg, #006847 0% 33.3%, #ffffff 33.3% 66.6%, #ce1126 66.6% 100%);
+    }
+    .flag-kr {
+      background: radial-gradient(circle at 50% 50%, #cd2e3a 0 18%, #0047a0 18% 36%, #ffffff 36% 100%);
+    }
+    .flag-jp {
+      background: radial-gradient(circle at 50% 50%, #bc002d 0 28%, #ffffff 29% 100%);
+    }
+    .flag-tr {
+      background: linear-gradient(145deg, #e30a17 0%, #b91c1c 100%);
+    }
+    .flag-tw {
+      background:
+        linear-gradient(135deg, #000095 0 100%) left top / 42% 50% no-repeat,
+        linear-gradient(145deg, #fe0000 0%, #c8102e 100%);
+    }
+    .flag-vn {
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 0, 0.55) 0 26px, transparent 27px),
+                  linear-gradient(145deg, #da251d 0%, #991b1b 100%);
+    }
+    .flag-be {
+      background: linear-gradient(90deg, #141519 0% 33.3%, #fae042 33.3% 66.6%, #ed2939 66.6% 100%);
+    }
+    .flag-fr {
+      background: linear-gradient(90deg, #002395 0% 33.3%, #ffffff 33.3% 66.6%, #ed2939 66.6% 100%);
+    }
+    .flag-gb {
+      background: linear-gradient(135deg, #012169 0% 42%, #ffffff 42% 46%, #c8102e 46% 54%, #ffffff 54% 58%, #012169 58% 100%);
+    }
+    .flag-ae {
+      background:
+        linear-gradient(180deg, #ff0000 0 100%) left top / 22% 100% no-repeat,
+        linear-gradient(180deg, #00732f 0% 33.3%, #ffffff 33.3% 66.6%, #141519 66.6% 100%);
+    }
+    .flag-default {
+      background: linear-gradient(150deg, #3b82f6 0%, #4f46e5 55%, #1e3a8a 100%);
+    }
+
+    /* EN PUERTO (Yellow Excel Row Highlight + Big Maritime Stamp) */
+    .container-in-port {
+      box-shadow: 0 0 0 2.5px #ffc000, 0 16px 36px -12px rgba(255, 192, 0, 0.55) !important;
+    }
+    .en-puerto-stamp {
+      background: linear-gradient(135deg, #ffe047 0%, #ffc000 55%, #f59e0b 100%);
+      color: #141519;
+      border: 2px solid #141519;
+      border-radius: 10px;
+      box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      letter-spacing: 0.16em;
+    }
+
     .badge-success {
       background-color: color-mix(in srgb, var(--success) 15%, transparent);
       color: var(--success);
@@ -909,7 +1033,7 @@
             <span id="sh-count-upcoming" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-muted">0</span>
           </button>
           <button type="button" data-shview="arrived" class="px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-            <span>Llegados</span>
+            <span>En Puerto</span>
             <span id="sh-count-arrived" class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums badge-muted">0</span>
           </button>
         </div>
@@ -1530,7 +1654,7 @@
         }
       ];
 
-      const DEFAULT_SHIPMENTS = [{"id":"emb-1","pos":1,"bl":"277728417","fob":"MUNDRA, INDIA","ft20":0,"hc40":2,"tipo":"0282A - 31/32 OC ROYAL","fechaEmbarque":"2026-07-30","etaPuertoCabello":"2026-11-28","ultimoDiaLibre":"2026-12-18","recepcionAlmacen":"Del 1 de Diciembre al 18 de Diciembre","containers":["MRSU5900721","MRSU6942125"],"ocSap":["1000001171"],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1487},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":688},{"code":"20080012","name":"GRASA AZUL FC PARA SERVICIO MULTI 16Kg","qty":540},{"code":"20080000","name":"GRASA CALCIO NLGI 2 (AZUL) 250g","qty":12072},{"code":"20080011","name":"GRASA AZUL FC PARA SERVICIO MÚLTIPLE 3Kg","qty":320}]},{"id":"emb-2","pos":2,"bl":"NGP4235451","fob":"NINGBO, CHINA","ft20":0,"hc40":2,"tipo":"CERRADO","fechaEmbarque":"2026-10-15","etaPuertoCabello":"2026-11-30","ultimoDiaLibre":"2026-12-20","recepcionAlmacen":"Del 3 de Diciembre al 20 de Diciembre","containers":["TCNU5545740","TCLU6710482"],"ocSap":["4800000034","4800000035","4800000027","4800000026","4800000025","4800000029"],"concepts":[{"code":"","name":"Filtros de acite y gasolina STP","qty":0},{"code":"","name":"Amortiguadores STP","qty":0},{"code":"","name":"BOMBILLOS HALOGENOS KYOTO","qty":0},{"code":"","name":"BOMBILLOS LED FC","qty":0},{"code":"","name":"MODULOS DE IGNICION","qty":0},{"code":"","name":"ESTOPERAS","qty":0}]},{"id":"emb-3","pos":3,"bl":"MEDUAFJ39102","fob":"NINGBO, CHINA","ft20":0,"hc40":1,"tipo":"CERRADO","fechaEmbarque":"2026-10-09","etaPuertoCabello":"2026-12-03","ultimoDiaLibre":"2026-12-23","recepcionAlmacen":"Del 6 de Diciembre al 23 de Diciembre","containers":["BMOU6171614"],"ocSap":["4800000030","4800000042","4800000043"],"concepts":[{"code":"","name":"FILTROS DE ACEITE","qty":0},{"code":"","name":"CORREAS POLY V Y MULTICANAL - FC","qty":0},{"code":"","name":"MODULOS DE IGNICION","qty":0},{"code":"","name":"AROMATIZANTES","qty":0},{"code":"","name":"ETIQUETAS TERMICAS","qty":0},{"code":"","name":"POP GORRAS","qty":0}]},{"id":"emb-4","pos":4,"bl":"ZIMUMIA943957","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 7","fechaEmbarque":"2026-11-04","etaPuertoCabello":"2026-12-09","ultimoDiaLibre":"2026-12-29","recepcionAlmacen":"Del 12 de Diciembre al 29 de Diciembre","containers":["JXLU4471591"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-5","pos":5,"bl":"ZIMUMIA943956","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 6","fechaEmbarque":"2026-11-04","etaPuertoCabello":"2026-12-09","ultimoDiaLibre":"2026-12-29","recepcionAlmacen":"Del 12 de Diciembre al 29 de Diciembre","containers":["JXLU6639869"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-6","pos":6,"bl":"279178278","fob":"MANZANILLO, PANAMA","ft20":0,"hc40":1,"tipo":"CERRADO","fechaEmbarque":"2026-12-03","etaPuertoCabello":"2026-12-09","ultimoDiaLibre":"2026-12-29","recepcionAlmacen":"Del 12 de Diciembre al 29 de Diciembre","containers":["TRHU4848811"],"ocSap":["4800000036"],"concepts":[{"code":"","name":"PRODUCTOS BOSCH","qty":0},{"code":"","name":"PRODUCTOS KAZE","qty":0}]},{"id":"emb-7","pos":7,"bl":"BGA0557969","fob":"CARTAGENA, COLOMBIA","ft20":0,"hc40":2,"tipo":"CONTENEDORES #24 - #25","fechaEmbarque":"2026-12-09","etaPuertoCabello":"2026-12-13","ultimoDiaLibre":"2027-01-02","recepcionAlmacen":"Del 16 de Diciembre al 2 de Enero","containers":["CMAU6727481","SEGU4737253"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES MOBIL","qty":0}]},{"id":"emb-8","pos":8,"bl":"NAM8822724","fob":"LOS ANGELES, USA","ft20":0,"hc40":1,"tipo":"CERRADO - OC 4","fechaEmbarque":"2026-11-07","etaPuertoCabello":"2026-12-19","ultimoDiaLibre":"2027-01-08","recepcionAlmacen":"Del 22 de Diciembre al 8 de Enero","containers":["TLLU4476650"],"ocSap":["4800000028"],"concepts":[{"code":"","name":"PRODUCTOS DENSO","qty":0}]},{"id":"emb-9","pos":9,"bl":"277314744","fob":"MUNDRA, INDIA","ft20":2,"hc40":0,"tipo":"0460 - 32 OC ROYAL","fechaEmbarque":"2026-09-30","etaPuertoCabello":"2026-12-21","ultimoDiaLibre":"2027-01-10","recepcionAlmacen":"Del 24 de Diciembre al 10 de Enero","containers":["MRKU8897613","MRKU8451621"],"ocSap":[],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":2782}]},{"id":"emb-10","pos":10,"bl":"ZIMUMIA944115","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 9","fechaEmbarque":"2026-11-24","etaPuertoCabello":"2026-12-21","ultimoDiaLibre":"2027-01-10","recepcionAlmacen":"Del 24 de Diciembre al 10 de Enero","containers":["TCLU6619747"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-11","pos":11,"bl":"ZIMUMIA944095","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 8","fechaEmbarque":"2026-11-10","etaPuertoCabello":"2026-12-21","ultimoDiaLibre":"2027-01-10","recepcionAlmacen":"Del 24 de Diciembre al 10 de Enero","containers":["CAAU5456440"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-12","pos":12,"bl":"POR CONFIRMAR BL","fob":"NORFOLK, VA, USA","ft20":0,"hc40":1,"tipo":"CERRADO - OC 4","fechaEmbarque":"2026-12-13","etaPuertoCabello":"2026-12-30","ultimoDiaLibre":"2027-01-19","recepcionAlmacen":"Del 2 de Enero al 19 de Enero","containers":["POR","CONFIRMAR"],"ocSap":[],"concepts":[{"code":"","name":"PRODUCTOS ARMOR ALL/STP","qty":0}]},{"id":"emb-13","pos":13,"bl":"EID1000847","fob":"MUNDRA, INDIA","ft20":0,"hc40":9,"tipo":"0468 - 31/32/33 OC ROYAL","fechaEmbarque":"2026-10-02","etaPuertoCabello":"2027-01-01","ultimoDiaLibre":"2027-01-18","recepcionAlmacen":"Del 4 de Enero al 18 de Enero","containers":["CAIU8650046","CMAU6628555","ECMU7640706","FCIU9370135","FSCU8990676","TCLU5920421","TCNU5027062","TEMU8475585","TXGU8471469"],"ocSap":[],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20010013","name":"ACEITE DE MOTOR FC FULL SINTETICO 0W-20 SN 946mL","qty":3012},{"code":"20020005","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 946ml","qty":14256},{"code":"20020003","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 3.78L","qty":2568},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20080000","name":"GRASA CALCIO NLGI 2 (AZUL) 250g","qty":24012},{"code":"20080011","name":"GRASA AZUL FC PARA SERVICIO MÚLTIPLE 3Kg","qty":3296},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":26400},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":815},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":12000},{"code":"20080012","name":"GRASA AZUL FC PARA SERVICIO MULTI 16Kg","qty":474},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":965},{"code":"20050008","name":"ACEITE DE TRANSMISION FC API-GL-5 85W140 MINERAL 18.9 L","qty":520},{"code":"20020003","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 3.78L","qty":1038},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":5580},{"code":"20050007","name":"ACEITE DE TRANSMISION FC API-GL-5 85W140 MINERAL 946mL","qty":3048},{"code":"20010015","name":"ACEITE DE MOTOR FC API SN FULL SINTETICO SAE 10W30 946mL","qty":2994},{"code":"20010006","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 15W40 946mL","qty":16044}]},{"id":"emb-14","pos":14,"bl":"NGP4373339","fob":"NINGBO, CHINA","ft20":0,"hc40":1,"tipo":"CERRADO","fechaEmbarque":"2026-11-16","etaPuertoCabello":"2027-01-01","ultimoDiaLibre":"2027-01-21","recepcionAlmacen":"Del 4 de Enero al 21 de Enero","containers":["SEKU6357067"],"ocSap":[],"concepts":[{"code":"","name":"SOPORTE DE CARDAN","qty":0},{"code":"","name":"Cepillos Limpia parabrisas","qty":0},{"code":"","name":"SILICON","qty":0},{"code":"","name":"Televisores","qty":0}]},{"id":"emb-15","pos":15,"bl":"279801596","fob":"ROTTERDAM, PAISES BAJOS","ft20":0,"hc40":1,"tipo":"CONTENEDOR #10","fechaEmbarque":"2026-11-21","etaPuertoCabello":"2027-01-06","ultimoDiaLibre":"2027-01-26","recepcionAlmacen":"Del 9 de Enero al 26 de Enero","containers":["MRSU6524526"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES LIQUI MOLY VARIOS","qty":0}]},{"id":"emb-16","pos":16,"bl":"279802279","fob":"ROTTERDAM, PAISES BAJOS","ft20":0,"hc40":1,"tipo":"CONTENEDOR #1","fechaEmbarque":"2026-11-27","etaPuertoCabello":"2027-01-06","ultimoDiaLibre":"2027-01-26","recepcionAlmacen":"Del 9 de Enero al 26 de Enero","containers":["MRSU9992048"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES LIQUI MOLY VARIOS","qty":0}]},{"id":"emb-17","pos":17,"bl":"280305412","fob":"ROTTERDAM, PAISES BAJOS","ft20":0,"hc40":1,"tipo":"CONTENEDOR #12","fechaEmbarque":"2026-11-27","etaPuertoCabello":"2027-01-06","ultimoDiaLibre":"2027-01-26","recepcionAlmacen":"Del 9 de Enero al 26 de Enero","containers":["CAAU7067936"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES LIQUI MOLY VARIOS","qty":0}]},{"id":"emb-18","pos":18,"bl":"EID1006406","fob":"MUNDRA, INDIA","ft20":0,"hc40":1,"tipo":"0501 - 32 OC ROYAL","fechaEmbarque":"2026-10-26","etaPuertoCabello":"2027-01-09","ultimoDiaLibre":"2027-01-29","recepcionAlmacen":"Del 12 de Enero al 29 de Enero","containers":["ECMU5181418"],"ocSap":[],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1318},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":9420}]},{"id":"emb-19","pos":19,"bl":"281919930","fob":"MUNDRA, INDIA","ft20":0,"hc40":2,"tipo":"0671 - OC 32/33/34 ROYAL","fechaEmbarque":"2026-12-09","etaPuertoCabello":"2027-01-27","ultimoDiaLibre":"2027-02-16","recepcionAlmacen":"Del 30 de Enero al 16 de Febrero","containers":["MRSU5521055","MRSU8871761"],"ocSap":[],"concepts":[{"code":"20040000","name":"ACEITE DE MOTOR FC API-TC-W3 2T 946mL","qty":6024},{"code":"20030001","name":"ACEITE DE MOTOR FC API-TC 2T 946mL","qty":42762},{"code":"20050006","name":"ACEITE DE TRANSMISION FC API-GL-5 80W90 MINERAL 946mL","qty":6948}]},{"id":"emb-20","pos":20,"bl":"EID1015005A","fob":"MUNDRA, INDIA","ft20":0,"hc40":1,"tipo":"0612 - OC 32/33 ROYAL","fechaEmbarque":"2026-11-22","etaPuertoCabello":"2027-02-11","ultimoDiaLibre":"2027-03-03","recepcionAlmacen":"Del 14 de Febrero al 3 de Marzo","containers":["UETU7298584"],"ocSap":[],"concepts":[{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":110},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":2304},{"code":"20010010","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 10W30 946mL","qty":4200}]},{"id":"emb-21","pos":21,"bl":"EID1015005B","fob":"MUNDRA, INDIA","ft20":0,"hc40":4,"tipo":"0611 - OC 33 ROYAL","fechaEmbarque":"2026-11-22","etaPuertoCabello":"2027-02-11","ultimoDiaLibre":"2027-03-03","recepcionAlmacen":"Del 14 de Febrero al 3 de Marzo","containers":["FFAU7645410","CAIU9310544","FFAU4804144","ECMU7237542"],"ocSap":[],"concepts":[{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":135},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":135},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136}]},{"id":"emb-22","pos":22,"bl":"EID1018252","fob":"MUNDRA, INDIA","ft20":0,"hc40":4,"tipo":"0650 - OC 32/33 ROYAL","fechaEmbarque":"2026-11-30","etaPuertoCabello":"2027-02-11","ultimoDiaLibre":"2027-03-03","recepcionAlmacen":"Del 14 de Febrero al 3 de Marzo","containers":["CMAU7544295","UETU9033795","TXGU8297655","CXDU2289927"],"ocSap":[],"concepts":[{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":121},{"code":"20080003","name":"GRASA EXTREMA PRESIÓN MULTIPROP 250G","qty":3024},{"code":"20010010","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 10W30 946mL","qty":2082},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":135},{"code":"20060000","name":"ACEITE HIDRAULICO FC ISO 68 AW 18.9 L","qty":15},{"code":"20010009","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 20W50 3.78L","qty":24},{"code":"20010006","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 15W40 946mL","qty":24},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136}]}];
+      const DEFAULT_SHIPMENTS = [{"id":"emb-1","pos":1,"bl":"277728417","fob":"MUNDRA, INDIA","ft20":0,"hc40":2,"tipo":"0282A - 31/32 OC ROYAL","fechaEmbarque":"2026-07-30","etaPuertoCabello":"2026-11-28","ultimoDiaLibre":"2026-12-18","recepcionAlmacen":"Del 1 de Diciembre al 18 de Diciembre","containers":["MRSU5900721","MRSU6942125"],"ocSap":["1000001171"],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1487},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":688},{"code":"20080012","name":"GRASA AZUL FC PARA SERVICIO MULTI 16Kg","qty":540},{"code":"20080000","name":"GRASA CALCIO NLGI 2 (AZUL) 250g","qty":12072},{"code":"20080011","name":"GRASA AZUL FC PARA SERVICIO MÚLTIPLE 3Kg","qty":320}]},{"id":"emb-2","pos":2,"bl":"NGP4235451","fob":"NINGBO, CHINA","ft20":0,"hc40":2,"tipo":"CERRADO","fechaEmbarque":"2026-10-15","etaPuertoCabello":"2026-11-30","ultimoDiaLibre":"2026-12-20","recepcionAlmacen":"Del 3 de Diciembre al 20 de Diciembre","containers":["TCNU5545740","TCLU6710482"],"ocSap":["4800000034","4800000035","4800000027","4800000026","4800000025","4800000029"],"concepts":[{"code":"","name":"Filtros de acite y gasolina STP","qty":0},{"code":"","name":"Amortiguadores STP","qty":0},{"code":"","name":"BOMBILLOS HALOGENOS KYOTO","qty":0},{"code":"","name":"BOMBILLOS LED FC","qty":0},{"code":"","name":"MODULOS DE IGNICION","qty":0},{"code":"","name":"ESTOPERAS","qty":0}]},{"id":"emb-3","pos":3,"bl":"MEDUAFJ39102","fob":"NINGBO, CHINA","ft20":0,"hc40":1,"tipo":"CERRADO","fechaEmbarque":"2026-10-09","etaPuertoCabello":"2026-12-03","ultimoDiaLibre":"2026-12-23","recepcionAlmacen":"Del 6 de Diciembre al 23 de Diciembre","containers":["BMOU6171614"],"ocSap":["4800000030","4800000042","4800000043"],"concepts":[{"code":"","name":"FILTROS DE ACEITE","qty":0},{"code":"","name":"CORREAS POLY V Y MULTICANAL - FC","qty":0},{"code":"","name":"MODULOS DE IGNICION","qty":0},{"code":"","name":"AROMATIZANTES","qty":0},{"code":"","name":"ETIQUETAS TERMICAS","qty":0},{"code":"","name":"POP GORRAS","qty":0}]},{"id":"emb-4","pos":4,"bl":"ZIMUMIA943957","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 7","fechaEmbarque":"2026-11-04","etaPuertoCabello":"2026-12-09","ultimoDiaLibre":"2026-12-29","recepcionAlmacen":"Del 12 de Diciembre al 29 de Diciembre","containers":["JXLU4471591"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-5","pos":5,"bl":"ZIMUMIA943956","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 6","fechaEmbarque":"2026-11-04","etaPuertoCabello":"2026-12-09","ultimoDiaLibre":"2026-12-29","recepcionAlmacen":"Del 12 de Diciembre al 29 de Diciembre","containers":["JXLU6639869"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-6","pos":6,"bl":"279178278","fob":"MANZANILLO, PANAMA","ft20":0,"hc40":1,"tipo":"CERRADO","fechaEmbarque":"2026-12-03","etaPuertoCabello":"2026-12-09","ultimoDiaLibre":"2026-12-29","recepcionAlmacen":"Del 12 de Diciembre al 29 de Diciembre","containers":["TRHU4848811"],"ocSap":["4800000036"],"concepts":[{"code":"","name":"PRODUCTOS BOSCH","qty":0},{"code":"","name":"PRODUCTOS KAZE","qty":0}]},{"id":"emb-7","pos":7,"bl":"BGA0557969","fob":"CARTAGENA, COLOMBIA","ft20":0,"hc40":2,"tipo":"CONTENEDORES #24 - #25","fechaEmbarque":"2026-12-09","etaPuertoCabello":"2026-12-13","ultimoDiaLibre":"2027-01-02","recepcionAlmacen":"Del 16 de Diciembre al 2 de Enero","containers":["CMAU6727481","SEGU4737253"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES MOBIL","qty":0}]},{"id":"emb-8","pos":8,"bl":"NAM8822724","fob":"LOS ANGELES, USA","ft20":0,"hc40":1,"tipo":"CERRADO - OC 4","fechaEmbarque":"2026-11-07","etaPuertoCabello":"2026-12-19","ultimoDiaLibre":"2027-01-08","recepcionAlmacen":"Del 22 de Diciembre al 8 de Enero","containers":["TLLU4476650"],"ocSap":["4800000028"],"concepts":[{"code":"","name":"PRODUCTOS DENSO","qty":0}]},{"id":"emb-9","pos":9,"bl":"277314744","fob":"MUNDRA, INDIA","ft20":2,"hc40":0,"tipo":"0460 - 32 OC ROYAL","fechaEmbarque":"2026-09-30","etaPuertoCabello":"2026-12-21","ultimoDiaLibre":"2027-01-10","recepcionAlmacen":"Del 24 de Diciembre al 10 de Enero","containers":["MRKU8897613","MRKU8451621"],"ocSap":[],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":2782}]},{"id":"emb-10","pos":10,"bl":"ZIMUMIA944115","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 9","fechaEmbarque":"2026-11-24","etaPuertoCabello":"2026-12-21","ultimoDiaLibre":"2027-01-10","recepcionAlmacen":"Del 24 de Diciembre al 10 de Enero","containers":["TCLU6619747"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-11","pos":11,"bl":"ZIMUMIA944095","fob":"MIAMI, USA","ft20":0,"hc40":1,"tipo":"CERRADO - CONT 8","fechaEmbarque":"2026-11-10","etaPuertoCabello":"2026-12-21","ultimoDiaLibre":"2027-01-10","recepcionAlmacen":"Del 24 de Diciembre al 10 de Enero","containers":["CAAU5456440"],"ocSap":[],"concepts":[{"code":"","name":"Productos Varios","qty":0}]},{"id":"emb-12","pos":12,"bl":"POR CONFIRMAR BL","fob":"NORFOLK, VA, USA","ft20":0,"hc40":1,"tipo":"CERRADO - OC 4","fechaEmbarque":"2026-12-13","etaPuertoCabello":"2026-12-30","ultimoDiaLibre":"2027-01-19","recepcionAlmacen":"Del 2 de Enero al 19 de Enero","containers":["POR","CONFIRMAR"],"ocSap":[],"concepts":[{"code":"","name":"PRODUCTOS ARMOR ALL/STP","qty":0}]},{"id":"emb-13","pos":13,"bl":"EID1000847","fob":"MUNDRA, INDIA","ft20":0,"hc40":9,"tipo":"0468 - 31/32/33 OC ROYAL","fechaEmbarque":"2026-10-02","etaPuertoCabello":"2027-01-01","ultimoDiaLibre":"2027-01-18","recepcionAlmacen":"Del 4 de Enero al 18 de Enero","containers":["CAIU8650046","CMAU6628555","ECMU7640706","FCIU9370135","FSCU8990676","TCLU5920421","TCNU5027062","TEMU8475585","TXGU8471469"],"ocSap":[],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20010013","name":"ACEITE DE MOTOR FC FULL SINTETICO 0W-20 SN 946mL","qty":3012},{"code":"20020005","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 946ml","qty":14256},{"code":"20020003","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 3.78L","qty":2568},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20080000","name":"GRASA CALCIO NLGI 2 (AZUL) 250g","qty":24012},{"code":"20080011","name":"GRASA AZUL FC PARA SERVICIO MÚLTIPLE 3Kg","qty":3296},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":26400},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":815},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":12000},{"code":"20080012","name":"GRASA AZUL FC PARA SERVICIO MULTI 16Kg","qty":474},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1488},{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":965},{"code":"20050008","name":"ACEITE DE TRANSMISION FC API-GL-5 85W140 MINERAL 18.9 L","qty":520},{"code":"20020003","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 3.78L","qty":1038},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":5580},{"code":"20050007","name":"ACEITE DE TRANSMISION FC API-GL-5 85W140 MINERAL 946mL","qty":3048},{"code":"20010015","name":"ACEITE DE MOTOR FC API SN FULL SINTETICO SAE 10W30 946mL","qty":2994},{"code":"20010006","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 15W40 946mL","qty":16044}]},{"id":"emb-14","pos":14,"bl":"NGP4373339","fob":"NINGBO, CHINA","ft20":0,"hc40":1,"tipo":"CERRADO","fechaEmbarque":"2026-11-16","etaPuertoCabello":"2027-01-01","ultimoDiaLibre":"2027-01-21","recepcionAlmacen":"Del 4 de Enero al 21 de Enero","containers":["SEKU6357067"],"ocSap":[],"concepts":[{"code":"","name":"SOPORTE DE CARDAN","qty":0},{"code":"","name":"Cepillos Limpia parabrisas","qty":0},{"code":"","name":"SILICON","qty":0},{"code":"","name":"Televisores","qty":0}]},{"id":"emb-15","pos":15,"bl":"279801596","fob":"ROTTERDAM, PAISES BAJOS","ft20":0,"hc40":1,"tipo":"CONTENEDOR #10","fechaEmbarque":"2026-11-21","etaPuertoCabello":"2027-01-06","ultimoDiaLibre":"2027-01-26","recepcionAlmacen":"Del 9 de Enero al 26 de Enero","containers":["MRSU6524526"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES LIQUI MOLY VARIOS","qty":0}]},{"id":"emb-16","pos":16,"bl":"279802279","fob":"ROTTERDAM, PAISES BAJOS","ft20":0,"hc40":1,"tipo":"CONTENEDOR #1","fechaEmbarque":"2026-11-27","etaPuertoCabello":"2027-01-06","ultimoDiaLibre":"2027-01-26","recepcionAlmacen":"Del 9 de Enero al 26 de Enero","containers":["MRSU9992048"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES LIQUI MOLY VARIOS","qty":0}]},{"id":"emb-17","pos":17,"bl":"280305412","fob":"ROTTERDAM, PAISES BAJOS","ft20":0,"hc40":1,"tipo":"CONTENEDOR #12","fechaEmbarque":"2026-11-27","etaPuertoCabello":"2027-01-06","ultimoDiaLibre":"2027-01-26","recepcionAlmacen":"Del 9 de Enero al 26 de Enero","containers":["CAAU7067936"],"ocSap":[],"concepts":[{"code":"","name":"LUBRICANTES LIQUI MOLY VARIOS","qty":0}]},{"id":"emb-18","pos":18,"bl":"EID1006406","fob":"MUNDRA, INDIA","ft20":0,"hc40":1,"tipo":"0501 - 32 OC ROYAL","fechaEmbarque":"2026-10-26","etaPuertoCabello":"2027-01-09","ultimoDiaLibre":"2027-01-29","recepcionAlmacen":"Del 12 de Enero al 29 de Enero","containers":["ECMU5181418"],"ocSap":[],"concepts":[{"code":"20020000","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 18.9L","qty":1318},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":9420}]},{"id":"emb-19","pos":19,"bl":"281919930","fob":"MUNDRA, INDIA","ft20":0,"hc40":2,"tipo":"0671 - OC 32/33/34 ROYAL","fechaEmbarque":"2026-12-09","etaPuertoCabello":"2027-01-27","ultimoDiaLibre":"2027-02-16","recepcionAlmacen":"Del 30 de Enero al 16 de Febrero","containers":["MRSU5521055","MRSU8871761"],"ocSap":[],"concepts":[{"code":"20040000","name":"ACEITE DE MOTOR FC API-TC-W3 2T 946mL","qty":6024},{"code":"20030001","name":"ACEITE DE MOTOR FC API-TC 2T 946mL","qty":42762},{"code":"20050006","name":"ACEITE DE TRANSMISION FC API-GL-5 80W90 MINERAL 946mL","qty":6948}]},{"id":"emb-20","pos":20,"bl":"EID1015005A","fob":"MUNDRA, INDIA","ft20":0,"hc40":1,"tipo":"0612 - OC 32/33 ROYAL","fechaEmbarque":"2026-11-22","etaPuertoCabello":"2027-02-11","ultimoDiaLibre":"2027-03-03","recepcionAlmacen":"Del 14 de Febrero al 3 de Marzo","containers":["UETU7298584"],"ocSap":[],"concepts":[{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":110},{"code":"20080001","name":"GRASA GRAFITADA 250G","qty":2304},{"code":"20010010","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 10W30 946mL","qty":4200}]},{"id":"emb-21","pos":21,"bl":"EID1015005B","fob":"MUNDRA, INDIA","ft20":0,"hc40":4,"tipo":"0611 - OC 33 ROYAL","fechaEmbarque":"2026-11-22","etaPuertoCabello":"2027-02-11","ultimoDiaLibre":"2027-03-03","recepcionAlmacen":"Del 14 de Febrero al 3 de Marzo","containers":["FFAU7645410","CAIU9310544","FFAU4804144","ECMU7237542"],"ocSap":[],"concepts":[{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":135},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":135},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136}]},{"id":"emb-22","pos":22,"bl":"EID1018252","fob":"MUNDRA, INDIA","ft20":0,"hc40":4,"tipo":"0650 - OC 32/33 ROYAL","fechaEmbarque":"2026-11-30","etaPuertoCabello":"2027-02-11","ultimoDiaLibre":"2027-03-03","recepcionAlmacen":"Del 14 de Febrero al 3 de Marzo","containers":["CMAU7544295","UETU9033795","TXGU8297655","CXDU2289927"],"ocSap":[],"concepts":[{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":121},{"code":"20080003","name":"GRASA EXTREMA PRESIÓN MULTIPROP 250G","qty":3024},{"code":"20010010","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 10W30 946mL","qty":2082},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":135},{"code":"20060000","name":"ACEITE HIDRAULICO FC ISO 68 AW 18.9 L","qty":15},{"code":"20010009","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 20W50 3.78L","qty":24},{"code":"20010006","name":"ACEITE DE MOTOR FC API SN SEMI SINTETICO SAE 15W40 946mL","qty":24},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136},{"code":"20020002","name":"ACEITE DE MOTOR FC API CF-CD MINERAL SAE 50 208L","qty":136}]}].map(s => ({ ...s, inPort: s.pos <= 7 }));
 
       let state = {
         proformas: [],
@@ -1811,7 +1935,16 @@
               qty: Math.max(0, Number(c.qty) || 0)
             })).filter(c => c.name)
           : [];
+        s.inPort = typeof s.inPort === 'boolean' ? s.inPort : null;
+        s.inPortManual = typeof s.inPortManual === 'boolean' ? s.inPortManual : null;
         return s;
+      }
+
+      function isShipmentInPort(sh) {
+        if (!sh) return false;
+        if (typeof sh.inPortManual === 'boolean') return sh.inPortManual;
+        if (typeof sh.inPort === 'boolean') return sh.inPort;
+        return Boolean(sh.etaPuertoCabello && sh.etaPuertoCabello <= todayISO());
       }
 
       function loadData() {
@@ -3198,13 +3331,141 @@
       }
 
       // =====================================================================
-      // DETALLE DE EMBARQUE (CONTAINERS ORDERED BY ETA PUERTO CABELLO)
+      // DETALLE DE EMBARQUE (FLAG-PAINTED CONTAINERS + EN PUERTO STAMP)
       // =====================================================================
+      function getCountryFlagTheme(fob) {
+        const s = String(fob || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+        const wrap = (inner) => `<svg class="w-5 h-3.5 rounded-[3px] shrink-0 shadow-sm ring-1 ring-white/30" viewBox="0 0 24 16" aria-hidden="true">${inner}</svg>`;
+
+        if (/\b(INDIA|MUNDRA|NHAVA|MUMBAI|CHENNAI|KOLKATA|COCHIN|HAZIRA)\b/.test(s)) {
+          return {
+            cls: 'flag-in', label: 'India',
+            svg: wrap('<rect width="24" height="5.33" fill="#FF9933"/><rect y="5.33" width="24" height="5.34" fill="#FFFFFF"/><rect y="10.67" width="24" height="5.33" fill="#138808"/><circle cx="12" cy="8" r="2.1" fill="none" stroke="#000080" stroke-width="0.9"/><circle cx="12" cy="8" r="0.5" fill="#000080"/>')
+          };
+        }
+        if (/\b(CHINA|NINGBO|SHANGHAI|SHENZHEN|QINGDAO|XIAMEN|GUANGZHOU|YANTIAN|TIANJIN|DALIAN|SHEKOU|HONG\s*KONG)\b/.test(s)) {
+          return {
+            cls: 'flag-cn', label: 'China',
+            svg: wrap('<rect width="24" height="16" fill="#DE2910"/><polygon points="5,3 5.7,5.1 7.9,5.1 6.1,6.4 6.8,8.5 5,7.2 3.2,8.5 3.9,6.4 2.1,5.1 4.3,5.1" fill="#FFDE00"/><circle cx="9.5" cy="3.2" r="0.65" fill="#FFDE00"/><circle cx="10.8" cy="4.8" r="0.65" fill="#FFDE00"/><circle cx="10.8" cy="6.8" r="0.65" fill="#FFDE00"/><circle cx="9.5" cy="8.3" r="0.65" fill="#FFDE00"/>')
+          };
+        }
+        if (/\b(PANAMA|COLON|BALBOA|CRISTOBAL)\b/.test(s)) {
+          return {
+            cls: 'flag-pa', label: 'Panamá',
+            svg: wrap('<rect width="12" height="8" fill="#FFFFFF"/><rect x="12" width="12" height="8" fill="#D21034"/><rect y="8" width="12" height="8" fill="#005293"/><rect x="12" y="8" width="12" height="8" fill="#FFFFFF"/><polygon points="6,2.1 6.6,3.7 8.2,3.7 6.9,4.7 7.4,6.2 6,5.3 4.6,6.2 5.1,4.7 3.8,3.7 5.4,3.7" fill="#005293"/><polygon points="18,9.8 18.6,11.4 20.2,11.4 18.9,12.4 19.4,13.9 18,13 16.6,13.9 17.1,12.4 15.8,11.4 17.4,11.4" fill="#D21034"/>')
+          };
+        }
+        if (/\b(USA|U\.S\.A|ESTADOS\s*UNIDOS|EE\.?UU|MIAMI|LOS\s*ANGELES|NORFOLK|HOUSTON|NEW\s*YORK|SAVANNAH|CHARLESTON|SEATTLE|LONG\s*BEACH|JACKSONVILLE|TAMPA)\b/.test(s)) {
+          return {
+            cls: 'flag-us', label: 'USA',
+            svg: wrap('<rect width="24" height="16" fill="#FFFFFF"/><rect width="24" height="2.3" fill="#B31942"/><rect y="4.6" width="24" height="2.3" fill="#B31942"/><rect y="9.2" width="24" height="2.3" fill="#B31942"/><rect y="13.7" width="24" height="2.3" fill="#B31942"/><rect width="10.5" height="9.2" fill="#0A3161"/><circle cx="2.5" cy="2.5" r="0.6" fill="#FFF"/><circle cx="5.2" cy="2.5" r="0.6" fill="#FFF"/><circle cx="8" cy="2.5" r="0.6" fill="#FFF"/><circle cx="3.8" cy="4.6" r="0.6" fill="#FFF"/><circle cx="6.6" cy="4.6" r="0.6" fill="#FFF"/><circle cx="2.5" cy="6.7" r="0.6" fill="#FFF"/><circle cx="5.2" cy="6.7" r="0.6" fill="#FFF"/><circle cx="8" cy="6.7" r="0.6" fill="#FFF"/>')
+          };
+        }
+        if (/\b(COLOMBIA|CARTAGENA|BARRANQUILLA|BUENAVENTURA|SANTA\s*MARTA|BOGOTA|MEDELLIN)\b/.test(s)) {
+          return {
+            cls: 'flag-co', label: 'Colombia',
+            svg: wrap('<rect width="24" height="8" fill="#FCD116"/><rect y="8" width="24" height="4" fill="#003893"/><rect y="12" width="24" height="4" fill="#CE1126"/>')
+          };
+        }
+        if (/\b(PAISES\s*BAJOS|HOLANDA|NETHERLANDS|HOLLAND|ROTTERDAM|AMSTERDAM)\b/.test(s)) {
+          return {
+            cls: 'flag-nl', label: 'Países Bajos',
+            svg: wrap('<rect width="24" height="5.33" fill="#AE1C28"/><rect y="5.33" width="24" height="5.34" fill="#FFFFFF"/><rect y="10.67" width="24" height="5.33" fill="#21468B"/>')
+          };
+        }
+        if (/\b(ALEMANIA|GERMANY|HAMBURG|HAMBURGO|BREMERHAVEN)\b/.test(s)) {
+          return {
+            cls: 'flag-de', label: 'Alemania',
+            svg: wrap('<rect width="24" height="5.33" fill="#141519"/><rect y="5.33" width="24" height="5.34" fill="#DD0000"/><rect y="10.67" width="24" height="5.33" fill="#FFCE00"/>')
+          };
+        }
+        if (/\b(ESPANA|SPAIN|VALENCIA|BARCELONA|ALGECIRAS|BILBAO)\b/.test(s)) {
+          return {
+            cls: 'flag-es', label: 'España',
+            svg: wrap('<rect width="24" height="4" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/><rect y="12" width="24" height="4" fill="#AA151B"/>')
+          };
+        }
+        if (/\b(ITALIA|ITALY|GENOVA|GENOA|LA\s*SPEZIA|NAPOLES|NAPLES|LIVORNO)\b/.test(s)) {
+          return {
+            cls: 'flag-it', label: 'Italia',
+            svg: wrap('<rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#CE2B37"/>')
+          };
+        }
+        if (/\b(BRASIL|BRAZIL|SANTOS|PARANAGUA|ITAJAI|RIO\s*DE\s*JANEIRO)\b/.test(s)) {
+          return {
+            cls: 'flag-br', label: 'Brasil',
+            svg: wrap('<rect width="24" height="16" fill="#009B3A"/><polygon points="12,2 21.5,8 12,14 2.5,8" fill="#FFDF00"/><circle cx="12" cy="8" r="3.2" fill="#002776"/>')
+          };
+        }
+        if (/\b(MEXICO|VERACRUZ|ALTAMIRA|LAZARO\s*CARDENAS)\b/.test(s)) {
+          return {
+            cls: 'flag-mx', label: 'México',
+            svg: wrap('<rect width="8" height="16" fill="#006847"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#CE1126"/><circle cx="12" cy="8" r="1.7" fill="#8B5A2B"/>')
+          };
+        }
+        if (/\b(COREA|KOREA|BUSAN|INCHEON|SEOUL|SEUL)\b/.test(s)) {
+          return {
+            cls: 'flag-kr', label: 'Corea del Sur',
+            svg: wrap('<rect width="24" height="16" fill="#FFFFFF"/><circle cx="12" cy="8" r="4" fill="#CD2E3A"/><path d="M8,8 A4,4 0 0,0 16,8 A2,2 0 0,0 12,8 A2,2 0 0,1 8,8 Z" fill="#0047A0"/>')
+          };
+        }
+        if (/\b(JAPON|JAPAN|TOKYO|TOKIO|YOKOHAMA|KOBE|OSAKA|NAGOYA)\b/.test(s)) {
+          return {
+            cls: 'flag-jp', label: 'Japón',
+            svg: wrap('<rect width="24" height="16" fill="#FFFFFF"/><circle cx="12" cy="8" r="4.5" fill="#BC002D"/>')
+          };
+        }
+        if (/\b(TURQUIA|TURKEY|ISTANBUL|ESTAMBUL|IZMIR|MERSIN)\b/.test(s)) {
+          return {
+            cls: 'flag-tr', label: 'Turquía',
+            svg: wrap('<rect width="24" height="16" fill="#E30A17"/><circle cx="10" cy="8" r="4" fill="#FFFFFF"/><circle cx="11.2" cy="8" r="3.1" fill="#E30A17"/><polygon points="15,6.2 15.6,7.8 17.3,7.8 15.9,8.7 16.4,10.3 15,9.3 13.6,10.3 14.1,8.7 12.7,7.8 14.4,7.8" fill="#FFFFFF"/>')
+          };
+        }
+        if (/\b(TAIWAN|KAOHSIUNG|KEELUNG|TAICHUNG)\b/.test(s)) {
+          return {
+            cls: 'flag-tw', label: 'Taiwán',
+            svg: wrap('<rect width="24" height="16" fill="#FE0000"/><rect width="12" height="8" fill="#000095"/><circle cx="6" cy="4" r="2.2" fill="#FFFFFF"/>')
+          };
+        }
+        if (/\b(VIETNAM|HO\s*CHI\s*MINH|HAIPHONG)\b/.test(s)) {
+          return {
+            cls: 'flag-vn', label: 'Vietnam',
+            svg: wrap('<rect width="24" height="16" fill="#DA251D"/><polygon points="12,3.5 13.2,7 16.9,7 13.9,9.2 15,12.7 12,10.5 9,12.7 10.1,9.2 7.1,7 10.8,7" fill="#FFFF00"/>')
+          };
+        }
+        if (/\b(BELGICA|BELGIUM|ANTWERP|AMBERES)\b/.test(s)) {
+          return {
+            cls: 'flag-be', label: 'Bélgica',
+            svg: wrap('<rect width="8" height="16" fill="#141519"/><rect x="8" width="8" height="16" fill="#FAE042"/><rect x="16" width="8" height="16" fill="#ED2939"/>')
+          };
+        }
+        if (/\b(FRANCIA|FRANCE|LE\s*HAVRE|MARSEILLE|MARSELLA)\b/.test(s)) {
+          return {
+            cls: 'flag-fr', label: 'Francia',
+            svg: wrap('<rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#ED2939"/>')
+          };
+        }
+        if (/\b(REINO\s*UNIDO|UK|UNITED\s*KINGDOM|FELIXSTOWE|SOUTHAMPTON|LONDON)\b/.test(s)) {
+          return {
+            cls: 'flag-gb', label: 'Reino Unido',
+            svg: wrap('<rect width="24" height="16" fill="#012169"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#FFFFFF" stroke-width="3"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#C8102E" stroke-width="1.4"/><path d="M12,0 V16 M0,8 H24" stroke="#FFFFFF" stroke-width="4"/><path d="M12,0 V16 M0,8 H24" stroke="#C8102E" stroke-width="2.2"/>')
+          };
+        }
+        if (/\b(EMIRATOS|UAE|DUBAI|JEBEL\s*ALI|ABU\s*DHABI)\b/.test(s)) {
+          return {
+            cls: 'flag-ae', label: 'Emiratos Árabes',
+            svg: wrap('<rect width="24" height="5.33" fill="#00732F"/><rect y="5.33" width="24" height="5.34" fill="#FFFFFF"/><rect y="10.67" width="24" height="5.33" fill="#141519"/><rect width="6" height="16" fill="#FF0000"/>')
+          };
+        }
+        return {
+          cls: 'flag-default', label: 'Internacional',
+          svg: wrap('<rect width="24" height="16" fill="#1E3A8A"/><circle cx="12" cy="8" r="5" fill="none" stroke="#93C5FD" stroke-width="1.3"/><line x1="7" y1="8" x2="17" y2="8" stroke="#93C5FD" stroke-width="1"/>')
+        };
+      }
+
       function buildContainerCardHTML(sh, rank, idx) {
-        const themes = ['bento-amber', 'bento-white', 'bento-mint', 'bento-iris'];
-        const tone = themes[idx % themes.length];
-        const isIris = tone === 'bento-iris';
-        const chipCls = isIris ? 'bento-chip-light' : 'bento-chip-dark';
+        const flag = getCountryFlagTheme(sh.fob);
+        const inPort = isShipmentInPort(sh);
         const ft20 = Number(sh.ft20) || 0;
         const hc40 = Number(sh.hc40) || 0;
         const etaLbl = sh.etaPuertoCabello ? fmtDate(sh.etaPuertoCabello) : 'Sin fecha';
@@ -3217,50 +3478,60 @@
         }
 
         const pill20Style = ft20 > 0
-          ? 'background: #141519; color: #ffffff;'
-          : (isIris ? 'background: rgba(255,255,255,0.16); color: rgba(255,255,255,0.8);' : 'background: rgba(20,21,25,0.10); color: rgba(20,21,25,0.65);');
+          ? 'background: #ffc000; color: #141519;'
+          : 'background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.72);';
         const pill40Style = hc40 > 0
-          ? 'background: #141519; color: #ffffff;'
-          : (isIris ? 'background: rgba(255,255,255,0.16); color: rgba(255,255,255,0.8);' : 'background: rgba(20,21,25,0.10); color: rgba(20,21,25,0.65);');
+          ? 'background: #34d399; color: #141519;'
+          : 'background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.72);';
 
         return `
-          <article data-open-sh="${esc(sh.id)}" class="container-card ${tone} bento-interactive cursor-pointer flex flex-col justify-between min-h-[192px] pr-3.5">
-            <!-- 4 ISO Container Corner Castings -->
+          <article data-open-sh="${esc(sh.id)}" class="container-card flag-painted ${flag.cls} ${inPort ? 'container-in-port' : ''} bento-interactive cursor-pointer flex flex-col justify-between min-h-[214px] pr-3.5">
+            <!-- ISO Container Corner Castings -->
             <span class="corner-lock top-1.5 left-1.5" aria-hidden="true"></span>
             <span class="corner-lock bottom-1.5 left-1.5" aria-hidden="true"></span>
 
-            <!-- Top Structural Rail: Rank + ETA Puerto Cabello -->
-            <div class="relative z-10 container-rail-top px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+            <!-- Top Structural Rail: Rank + Country Flag + ETA Puerto Cabello -->
+            <div class="relative z-10 container-flag-rail border-b border-white/15 px-3.5 pt-3 pb-2.5 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="bento-icon-dark px-2 py-0.5 rounded-lg font-mono text-[11px] font-bold shrink-0">#${rank}</span>
-                <span class="text-[10px] font-bold uppercase tracking-wider opacity-75 truncate">Pto. Cabello</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-white/15 text-white font-mono text-[11px] font-extrabold shrink-0">#${rank}</span>
+                ${flag.svg}
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-white truncate">${esc(flag.label)}</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <span class="${chipCls} px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums">${esc(etaLbl)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${inPort ? 'bg-[#ffc000] text-[#141519]' : 'bg-white/20 text-white'}">${esc(etaLbl)}</span>
               </div>
             </div>
 
-            <!-- Container Side Wall: BILLING OF LADING + FOB -->
-            <div class="relative z-10 px-4 py-3.5 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-[0.12em] opacity-70">Billing of Lading</span>
-                ${etaRel ? `<span class="text-[10px] font-mono font-bold opacity-75">${esc(etaRel)}</span>` : ''}
-              </div>
-              <div class="font-mono text-lg sm:text-xl font-extrabold tracking-tight leading-tight break-all">${esc(sh.bl)}</div>
-              <div class="flex items-center gap-1.5 text-xs font-bold opacity-85 pt-0.5">
-                <svg class="shrink-0 opacity-80" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/></svg>
-                <span class="truncate">FOB: ${esc(sh.fob || 'Sin puerto FOB')}</span>
+            <!-- Container Side Wall (Flag Paint Visible Around Crisp Maritime Stencil Plate) -->
+            <div class="relative z-10 px-3.5 py-3 space-y-2.5">
+              ${inPort ? `
+                <div class="en-puerto-stamp px-3 py-1.5 flex items-center justify-center gap-2 text-center">
+                  <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>
+                  <span class="text-lg sm:text-xl font-black uppercase leading-none">EN PUERTO</span>
+                </div>
+              ` : ''}
+
+              <div class="container-stencil-plate px-3 py-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-[0.12em] text-white/75">Billing of Lading</span>
+                  ${etaRel ? `<span class="text-[10px] font-mono font-bold ${inPort ? 'text-[#ffe047]' : 'text-white/85'}">${esc(etaRel)}</span>` : ''}
+                </div>
+                <div class="font-mono text-lg sm:text-xl font-extrabold tracking-tight leading-tight break-all text-white">${esc(sh.bl)}</div>
+                <div class="flex items-center gap-1.5 text-xs font-bold text-white/90 pt-0.5">
+                  <svg class="shrink-0 opacity-80" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/></svg>
+                  <span class="truncate">FOB: ${esc(sh.fob || 'Sin puerto FOB')}</span>
+                </div>
               </div>
             </div>
 
             <!-- Bottom Structural Rail: 20 FT & 40 HC + Open Hint -->
-            <div class="relative z-10 container-rail-bottom px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="relative z-10 container-flag-rail border-t border-white/15 px-3.5 py-2.5 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold" style="${pill20Style}">20 FT: ${ft20}</span>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold" style="${pill40Style}">40 HC: ${hc40}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold" style="${pill20Style}">20 FT: ${ft20}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold" style="${pill40Style}">40 HC: ${hc40}</span>
               </div>
-              <span class="text-[11px] font-bold opacity-80 inline-flex items-center gap-0.5 shrink-0">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              <span class="text-[11px] font-bold text-white/90 inline-flex items-center gap-0.5 shrink-0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </span>
             </div>
           </article>
@@ -3269,9 +3540,8 @@
 
       function renderShipmentsScreen() {
         const sortedAll = getSortedShipments();
-        const today = todayISO();
-        const upcoming = sortedAll.filter(s => !s.etaPuertoCabello || s.etaPuertoCabello >= today);
-        const arrived = sortedAll.filter(s => s.etaPuertoCabello && s.etaPuertoCabello < today);
+        const arrived = sortedAll.filter(isShipmentInPort);
+        const upcoming = sortedAll.filter(s => !isShipmentInPort(s));
 
         document.getElementById('sh-count-all').textContent = String(sortedAll.length);
         document.getElementById('sh-count-upcoming').textContent = String(upcoming.length);
@@ -3290,8 +3560,10 @@
         const q = state.shSearch.trim().toLowerCase();
         if (q) {
           scoped = scoped.filter(s => {
+            const flag = getCountryFlagTheme(s.fob);
             const hay = [
-              s.bl, s.fob, s.tipo, s.recepcionAlmacen, s.etaPuertoCabello, s.fechaEmbarque,
+              s.bl, s.fob, flag.label, isShipmentInPort(s) ? 'en puerto' : 'en transito',
+              s.tipo, s.recepcionAlmacen, s.etaPuertoCabello, s.fechaEmbarque,
               ...(s.containers || []), ...(s.ocSap || []),
               ...(s.concepts || []).flatMap(c => [c.code, c.name])
             ].join(' ').toLowerCase();
@@ -3301,8 +3573,9 @@
 
         const tot20 = scoped.reduce((a, s) => a + (Number(s.ft20) || 0), 0);
         const tot40 = scoped.reduce((a, s) => a + (Number(s.hc40) || 0), 0);
+        const inPortCount = scoped.filter(isShipmentInPort).length;
         document.getElementById('sh-summary-pill').textContent =
-          `${scoped.length} BL · ${tot20}× 20FT · ${tot40}× 40HC`;
+          `${scoped.length} BL · ${inPortCount} en puerto · ${tot20}× 20FT · ${tot40}× 40HC`;
 
         const grid = document.getElementById('shipments-grid');
         const empty = document.getElementById('sh-empty-state');
@@ -3326,6 +3599,8 @@
 
         const body = document.getElementById('sheet-body');
         const footer = document.getElementById('sheet-footer');
+        const flag = getCountryFlagTheme(sh.fob);
+        const inPort = isShipmentInPort(sh);
         const transitDays = (sh.fechaEmbarque && sh.etaPuertoCabello) ? diffDays(sh.fechaEmbarque, sh.etaPuertoCabello) : null;
         const ft20 = Number(sh.ft20) || 0;
         const hc40 = Number(sh.hc40) || 0;
@@ -3335,24 +3610,36 @@
 
         body.innerHTML = `
           <div class="space-y-4">
-            <!-- Container Identity Banner -->
-            <div class="container-card bento-iris p-4 sm:p-5 pr-7 space-y-3">
+            <!-- Country-Flag Painted Container Identity Banner -->
+            <div class="container-card flag-painted ${flag.cls} ${inPort ? 'container-in-port' : ''} p-4 sm:p-5 pr-7 space-y-3">
               <span class="corner-lock top-1.5 left-1.5" aria-hidden="true"></span>
               <span class="corner-lock bottom-1.5 left-1.5" aria-hidden="true"></span>
-              <div class="relative z-10 flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <div class="text-[10px] font-bold uppercase tracking-[0.14em] opacity-80">Billing of Lading</div>
-                  <div class="font-mono text-xl sm:text-2xl font-extrabold tracking-tight">${esc(sh.bl)}</div>
-                  <div class="text-xs font-semibold opacity-90 mt-0.5">FOB: ${esc(sh.fob || '—')}</div>
+              ${inPort ? `
+                <div class="relative z-10 en-puerto-stamp px-3.5 py-2 flex items-center justify-center gap-2 text-center">
+                  <svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>
+                  <span class="text-xl sm:text-2xl font-black uppercase leading-none">EN PUERTO</span>
                 </div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-[#141519] text-white">20 FT: ${ft20}</span>
-                  <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-[#141519] text-white">40 HC: ${hc40}</span>
+              ` : ''}
+              <div class="relative z-10 container-stencil-plate p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      ${flag.svg}
+                      <span class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">${esc(flag.label)}</span>
+                    </div>
+                    <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-white/75">Billing of Lading</div>
+                    <div class="font-mono text-xl sm:text-2xl font-extrabold tracking-tight text-white">${esc(sh.bl)}</div>
+                    <div class="text-xs font-semibold text-white/90 mt-0.5">FOB: ${esc(sh.fob || '—')}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold" style="${ft20 > 0 ? 'background: #ffc000; color: #141519;' : 'background: rgba(255,255,255,0.16); color: #fff;'}">20 FT: ${ft20}</span>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold" style="${hc40 > 0 ? 'background: #34d399; color: #141519;' : 'background: rgba(255,255,255,0.16); color: #fff;'}">40 HC: ${hc40}</span>
+                  </div>
                 </div>
-              </div>
-              <div class="relative z-10 pt-2 border-t border-white/20 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="opacity-85">Llegada Est. Puerto Cabello</span>
-                <strong class="font-mono text-sm">${fmtDate(sh.etaPuertoCabello)}</strong>
+                <div class="pt-2 border-t border-white/20 flex flex-wrap items-center justify-between gap-2 text-xs text-white">
+                  <span class="opacity-85">Llegada Est. Puerto Cabello</span>
+                  <strong class="font-mono text-sm">${fmtDate(sh.etaPuertoCabello)}</strong>
+                </div>
               </div>
             </div>
 
@@ -3445,10 +3732,22 @@
         }
 
         footer.innerHTML = `
-          <button id="sh-del-emb" type="button" class="btn-ghost px-3 py-2 rounded-full text-xs font-medium cursor-pointer" style="color: var(--error);">Borrar</button>
+          <div class="flex items-center gap-1.5">
+            <button id="sh-del-emb" type="button" class="btn-ghost px-3 py-2 rounded-full text-xs font-medium cursor-pointer" style="color: var(--error);">Borrar</button>
+            <button id="sh-toggle-port" type="button" class="px-3 py-2 rounded-full text-xs font-bold cursor-pointer transition-colors" style="${inPort ? 'background: #ffc000; color: #141519;' : 'border: 1px solid var(--border); color: var(--foreground);'}">${inPort ? 'EN PUERTO ✓' : 'Marcar En Puerto'}</button>
+          </div>
           <button id="sh-edit-emb" type="button" class="btn-primary px-4 py-2 rounded-full text-xs font-semibold cursor-pointer">Editar embarque</button>
         `;
 
+        document.getElementById('sh-toggle-port').addEventListener('click', () => {
+          const next = !isShipmentInPort(sh);
+          sh.inPort = next;
+          sh.inPortManual = next;
+          syncUpsertShipment(sh);
+          renderAll();
+          renderShipmentDetailSheet();
+          toast(next ? `B/L ${sh.bl} marcado EN PUERTO` : `B/L ${sh.bl} marcado en tránsito`);
+        });
         document.getElementById('sh-edit-emb').addEventListener('click', () => openSheet('shipment-form', sh.id));
         const delBtn = document.getElementById('sh-del-emb');
         let delTimer = null;
@@ -3482,6 +3781,7 @@
         const body = document.getElementById('sheet-body');
         const footer = document.getElementById('sheet-footer');
         const conceptsText = (sh?.concepts || []).map(c => c.name).join('\n');
+        const checkedInPort = sh ? isShipmentInPort(sh) : false;
 
         body.innerHTML = `
           <form id="sh-form" class="space-y-4">
@@ -3514,6 +3814,11 @@
                 <input id="sf-eta" type="date" required value="${esc(sh?.etaPuertoCabello || '')}" class="input-field w-full px-2.5 py-2 rounded-lg text-xs" />
               </div>
             </div>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-[var(--border)] surface-subtle cursor-pointer">
+              <input id="sf-in-port" type="checkbox" ${checkedInPort ? 'checked' : ''} class="w-4 h-4 accent-[#ffc000] cursor-pointer" />
+              <span class="text-xs font-bold text-[var(--foreground)]">EN PUERTO <span class="font-normal text-[var(--muted-foreground)]">(fila amarilla en Excel · ya llegó a Puerto Cabello)</span></span>
+            </label>
 
             <div>
               <label class="block text-xs font-medium mb-1">Concepto o Pro.forma * (uno por línea)</label>
@@ -3560,6 +3865,7 @@
             name,
             qty: oldConcepts[i]?.name === name ? (oldConcepts[i].qty || 0) : 0
           }));
+          const inPortChecked = Boolean(document.getElementById('sf-in-port').checked);
 
           const rec = normalizeShipment({
             id: sh ? sh.id : `emb-${Date.now()}`,
@@ -3575,6 +3881,8 @@
             tipo: document.getElementById('sf-tipo').value.trim(),
             containers: document.getElementById('sf-containers').value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean),
             ocSap: sh?.ocSap || [],
+            inPort: inPortChecked,
+            inPortManual: inPortChecked,
             concepts
           });
 
@@ -3642,7 +3950,50 @@
         return rows;
       }
 
-      function parseShipmentsFromRows(rows) {
+      function isYellowExcelColor(rgb) {
+        let hex = String(rgb || '').replace(/^#/, '').trim().toUpperCase();
+        if (hex.length === 8) hex = hex.slice(2);
+        if (!/^[0-9A-F]{6}$/.test(hex)) return false;
+        const r = parseInt(hex.slice(0, 2), 16);
+        const g = parseInt(hex.slice(2, 4), 16);
+        const b = parseInt(hex.slice(4, 6), 16);
+        // Classic Excel/Sheets yellows & ambers (#FFC000, #FFFF00, #FFD966, #FFE699, #F1C232)
+        if (r >= 200 && g >= 165 && b <= 155 && (r - b) >= 70 && (g - b) >= 45) return true;
+        // Pale / pastel Excel/Sheets yellows (#FFF2CC, #FEF08A, #FCE8B2)
+        if (r >= 235 && g >= 215 && b <= 215 && (r - b) >= 35 && (g - b) >= 25) return true;
+        return false;
+      }
+
+      function detectYellowRowsFromWorksheet(ws) {
+        if (!ws || !ws['!ref'] || !window.XLSX?.utils) return null;
+        const range = window.XLSX.utils.decode_range(ws['!ref']);
+        const maxCol = Math.min(range.e.c, 16);
+        let hasStyleData = false;
+        const yellowCountByRow = {};
+
+        for (let r = range.s.r; r <= range.e.r; r++) {
+          let yCount = 0;
+          for (let c = range.s.c; c <= maxCol; c++) {
+            const addr = window.XLSX.utils.encode_cell({ r, c });
+            const cell = ws[addr];
+            if (!cell || !cell.s) continue;
+            hasStyleData = true;
+            const rgb = cell.s.fgColor?.rgb || cell.s.bgColor?.rgb || cell.s.fill?.fgColor?.rgb || '';
+            if (rgb && isYellowExcelColor(rgb)) yCount++;
+          }
+          yellowCountByRow[r] = yCount;
+        }
+        if (!hasStyleData) return null;
+
+        // Require >= 4 yellow cells in the row (full row painted yellow = EN PUERTO, ignoring single-cell yellow highlights)
+        const flags = {};
+        for (const [r, cnt] of Object.entries(yellowCountByRow)) {
+          flags[Number(r)] = cnt >= 4;
+        }
+        return flags;
+      }
+
+      function parseShipmentsFromRows(rows, rowYellowFlags = null) {
         // Locate header row dynamically
         let hdrIdx = 0;
         const col = { pos: -1, code: -1, concept: -1, qty: -1, cont: -1, fob: -1, ft20: -1, hc40: -1, tipo: -1, bl: -1, oc: -1, emb: -1, eta: -1, udl: -1, rec: -1 };
@@ -3679,7 +4030,7 @@
 
         const out = [];
         const byKey = new Map();
-        let lastPos = 0, lastBl = '', lastFob = '', last20 = 0, last40 = 0, lastTipo = '', lastEmb = '', lastEta = '', lastUdl = '', lastRec = '';
+        let lastPos = 0, lastBl = '', lastFob = '', last20 = 0, last40 = 0, lastTipo = '', lastEmb = '', lastEta = '', lastUdl = '', lastRec = '', lastInPort = null;
 
         for (let r = hdrIdx + 1; r < rows.length; r++) {
           const row = rows[r] || [];
@@ -3701,6 +4052,7 @@
             lastEta = col.eta >= 0 ? parseSmartDate(row[col.eta]) : '';
             lastUdl = col.udl >= 0 ? parseSmartDate(row[col.udl]) : '';
             lastRec = col.rec >= 0 ? String(row[col.rec] ?? '').replace(/\s+/g, ' ').trim() : '';
+            lastInPort = rowYellowFlags ? Boolean(rowYellowFlags[r]) : null;
           }
           if (!lastBl) continue;
 
@@ -3719,12 +4071,15 @@
               etaPuertoCabello: lastEta,
               ultimoDiaLibre: lastUdl,
               recepcionAlmacen: lastRec,
+              inPort: lastInPort,
               containers: [],
               ocSap: [],
               concepts: []
             }, out.length);
             byKey.set(key, sh);
             out.push(sh);
+          } else if (rowYellowFlags && rowYellowFlags[r]) {
+            sh.inPort = true;
           }
 
           if (col.cont >= 0) {
@@ -3748,6 +4103,7 @@
       function parseShipmentsFromWorkbook(wb) {
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
+        const rowYellowFlags = detectYellowRowsFromWorksheet(ws);
         // Propagate merged cell values down/across so multi-row BL shipments stay grouped accurately
         const merges = ws['!merges'] || [];
         for (const m of merges) {
@@ -3760,7 +4116,7 @@
             }
           }
         }
-        return parseShipmentsFromRows(rows);
+        return parseShipmentsFromRows(rows, rowYellowFlags);
       }
 
       async function importShipmentsExcelFile(file) {
@@ -3769,14 +4125,15 @@
         try {
           const XLSX = await ensureXLSX();
           const buf = await file.arrayBuffer();
-          const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+          const wb = XLSX.read(buf, { type: 'array', cellDates: true, cellStyles: true });
           const parsed = parseShipmentsFromWorkbook(wb);
           if (!parsed.length) throw new Error('No se encontraron embarques válidos en el archivo.');
           state.shipments = parsed;
           syncAllShipments();
           renderAll();
-          setShipmentsLiveStatus('live', `Excel cargado · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
-          toast(`${parsed.length} embarques cargados y sincronizados`);
+          const inPortCnt = parsed.filter(isShipmentInPort).length;
+          setShipmentsLiveStatus('live', `Excel cargado · ${inPortCnt} en puerto · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+          toast(`${parsed.length} embarques cargados (${inPortCnt} EN PUERTO)`);
         } catch (err) {
           toast(err?.message || 'No se pudo leer el archivo de embarques', 'error');
         }
@@ -3840,6 +4197,26 @@
         });
       }
 
+      function mergePreservedInPortFlags(freshList, prevList) {
+        const byKey = new Map();
+        (prevList || []).forEach(s => {
+          if (!s) return;
+          byKey.set(`${s.pos}::${s.bl}`, s);
+          if (s.bl && s.bl !== 'POR CONFIRMAR BL') byKey.set(s.bl, s);
+        });
+        return freshList.map(sh => {
+          const prev = byKey.get(`${sh.pos}::${sh.bl}`) || byKey.get(sh.bl);
+          if (prev && typeof prev.inPortManual === 'boolean') {
+            sh.inPortManual = prev.inPortManual;
+            sh.inPort = prev.inPortManual;
+          } else if (sh.inPort === null && prev && typeof prev.inPort === 'boolean') {
+            // Keep previously detected Excel yellow status unless ETA date already passed
+            sh.inPort = prev.inPort || Boolean(sh.etaPuertoCabello && sh.etaPuertoCabello <= todayISO());
+          }
+          return sh;
+        });
+      }
+
       let shSyncInFlight = false;
       async function syncShipmentsFromGoogleSheet({ silent = false } = {}) {
         if (shSyncInFlight) return;
@@ -3851,20 +4228,36 @@
 
         try {
           let parsed = null;
-          // Strategy 1 (Primary, Zero-CORS): Google Visualization JSONP script tag
+          // Strategy 0: Try live XLSX export (preserves yellow fill colors directly when CORS permits)
           try {
-            parsed = await fetchShipmentsViaGvizJSONP();
-          } catch {
-            // Strategy 2 (Fallback): Direct CSV fetch + built-in RFC-4180 CSV parser
-            const url = `https://docs.google.com/spreadsheets/d/${SHIPMENTS_SHEET_ID}/gviz/tq?tqx=out:csv&_t=${Date.now()}`;
-            const res = await fetch(url, { cache: 'no-store' });
-            if (!res.ok) throw new Error('No se pudo leer el archivo de Google Sheets.');
-            const csvText = await res.text();
-            parsed = parseShipmentsFromRows(parseCSVRows(csvText));
+            const ctrl = new AbortController();
+            const tId = setTimeout(() => ctrl.abort(), 3500);
+            const xlsxRes = await fetch(`https://docs.google.com/spreadsheets/d/${SHIPMENTS_SHEET_ID}/export?format=xlsx&_t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+            clearTimeout(tId);
+            if (xlsxRes.ok) {
+              const XLSX = await ensureXLSX();
+              const buf = await xlsxRes.arrayBuffer();
+              const wb = XLSX.read(buf, { type: 'array', cellDates: true, cellStyles: true });
+              parsed = parseShipmentsFromWorkbook(wb);
+            }
+          } catch {}
+
+          // Strategy 1 (Primary Zero-CORS): Google Visualization JSONP script tag
+          if (!parsed || !parsed.length) {
+            try {
+              parsed = await fetchShipmentsViaGvizJSONP();
+            } catch {
+              // Strategy 2 (Fallback): Direct CSV fetch + built-in RFC-4180 CSV parser
+              const url = `https://docs.google.com/spreadsheets/d/${SHIPMENTS_SHEET_ID}/gviz/tq?tqx=out:csv&_t=${Date.now()}`;
+              const res = await fetch(url, { cache: 'no-store' });
+              if (!res.ok) throw new Error('No se pudo leer el archivo de Google Sheets.');
+              const csvText = await res.text();
+              parsed = parseShipmentsFromRows(parseCSVRows(csvText));
+            }
           }
 
           if (!parsed || !parsed.length) throw new Error('No se detectaron embarques en el archivo.');
-          state.shipments = parsed;
+          state.shipments = mergePreservedInPortFlags(parsed, state.shipments);
           syncAllShipments();
           renderAll();
           const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
