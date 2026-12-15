@@ -3988,7 +3988,7 @@
         // Require >= 4 yellow cells in the row (full row painted yellow = EN PUERTO, ignoring single-cell yellow highlights)
         const flags = {};
         for (const [r, cnt] of Object.entries(yellowCountByRow)) {
-          flags[Number(r)] = cnt >= 4;
+          flags[Number(r) - range.s.r] = cnt >= 4;
         }
         return flags;
       }
@@ -4114,17 +4114,32 @@
 
       function parseShipmentsFromWorkbook(wb) {
         const ws = wb.Sheets[wb.SheetNames[0]];
-        // Use raw: true so numeric BL/OC SAP cells with Excel date formatting stay exact numbers instead of Invalid Date
-        const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true, raw: true });
+        if (!ws || !ws['!ref']) return [];
+        const range = window.XLSX.utils.decode_range(ws['!ref']);
+        // Read raw cell values directly (ws[addr].v) instead of sheet_to_json so SheetJS never
+        // corrupts BL/OC SAP strings or large numbers in columns formatted as dates into Invalid Date
+        const rows = [];
+        for (let r = range.s.r; r <= range.e.r; r++) {
+          const row = [];
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            const cell = ws[window.XLSX.utils.encode_cell({ r, c })];
+            row.push(cell && cell.v !== undefined ? cell.v : '');
+          }
+          rows.push(row);
+        }
         const rowYellowFlags = detectYellowRowsFromWorksheet(ws);
         // Propagate merged cell values down/across so multi-row BL shipments stay grouped accurately
         const merges = ws['!merges'] || [];
         for (const m of merges) {
-          const anchor = (rows[m.s.r] || [])[m.s.c];
+          const sr = m.s.r - range.s.r;
+          const er = m.e.r - range.s.r;
+          const sc = m.s.c - range.s.c;
+          const ec = m.e.c - range.s.c;
+          const anchor = (rows[sr] || [])[sc];
           if (anchor === undefined || anchor === '') continue;
-          for (let r = m.s.r; r <= m.e.r; r++) {
+          for (let r = sr; r <= er; r++) {
             if (!rows[r]) rows[r] = [];
-            for (let c = m.s.c; c <= m.e.c; c++) {
+            for (let c = sc; c <= ec; c++) {
               if (rows[r][c] === undefined || rows[r][c] === '') rows[r][c] = anchor;
             }
           }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'proformaflow-v14';
+const CACHE_NAME = 'proformaflow-v15';
 const APP_SHELL = [
   './',
   './index.html',
