@@ -3993,6 +3993,18 @@
         return flags;
       }
 
+      function cellCodeStr(v) {
+        if (v === null || v === undefined) return '';
+        if (typeof v === 'number') {
+          if (!Number.isFinite(v)) return '';
+          return Number.isInteger(v) ? String(v) : String(Math.round(v));
+        }
+        if (v instanceof Date) return '';
+        const s = String(v).trim();
+        if (!s || /^invalid date$/i.test(s)) return '';
+        return s;
+      }
+
       function parseShipmentsFromRows(rows, rowYellowFlags = null) {
         // Locate header row dynamically
         let hdrIdx = 0;
@@ -4034,7 +4046,7 @@
 
         for (let r = hdrIdx + 1; r < rows.length; r++) {
           const row = rows[r] || [];
-          const rawBl = String(row[col.bl] ?? '').trim();
+          const rawBl = cellCodeStr(row[col.bl]);
           const rawConcept = col.concept >= 0 ? String(row[col.concept] ?? '').replace(/\s+/g, ' ').trim() : '';
           const rawPos = col.pos >= 0 ? (parseInt(row[col.pos], 10) || 0) : 0;
           if (!rawBl && !rawConcept && !rawPos) continue;
@@ -4088,11 +4100,11 @@
             });
           }
           if (col.oc >= 0) {
-            const oc = String(row[col.oc] ?? '').trim();
+            const oc = cellCodeStr(row[col.oc]);
             if (oc && !sh.ocSap.includes(oc)) sh.ocSap.push(oc);
           }
           if (rawConcept) {
-            const code = col.code >= 0 ? String(row[col.code] ?? '').trim() : '';
+            const code = col.code >= 0 ? cellCodeStr(row[col.code]) : '';
             const qty = col.qty >= 0 ? (parseSmartNumber(row[col.qty], true) || 0) : 0;
             sh.concepts.push({ code, name: rawConcept, qty });
           }
@@ -4102,7 +4114,8 @@
 
       function parseShipmentsFromWorkbook(wb) {
         const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
+        // Use raw: true so numeric BL/OC SAP cells with Excel date formatting stay exact numbers instead of Invalid Date
+        const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true, raw: true });
         const rowYellowFlags = detectYellowRowsFromWorksheet(ws);
         // Propagate merged cell values down/across so multi-row BL shipments stay grouped accurately
         const merges = ws['!merges'] || [];
@@ -4125,7 +4138,7 @@
         try {
           const XLSX = await ensureXLSX();
           const buf = await file.arrayBuffer();
-          const wb = XLSX.read(buf, { type: 'array', cellDates: true, cellStyles: true });
+          const wb = XLSX.read(buf, { type: 'array', cellDates: false, cellStyles: true });
           const parsed = parseShipmentsFromWorkbook(wb);
           if (!parsed.length) throw new Error('No se encontraron embarques válidos en el archivo.');
           state.shipments = parsed;
@@ -4200,7 +4213,7 @@
       function mergePreservedInPortFlags(freshList, prevList) {
         const byKey = new Map();
         (prevList || []).forEach(s => {
-          if (!s) return;
+          if (!s || /^invalid date$/i.test(String(s.bl || ''))) return;
           byKey.set(`${s.pos}::${s.bl}`, s);
           if (s.bl && s.bl !== 'POR CONFIRMAR BL') byKey.set(s.bl, s);
         });
@@ -4237,7 +4250,7 @@
             if (xlsxRes.ok) {
               const XLSX = await ensureXLSX();
               const buf = await xlsxRes.arrayBuffer();
-              const wb = XLSX.read(buf, { type: 'array', cellDates: true, cellStyles: true });
+              const wb = XLSX.read(buf, { type: 'array', cellDates: false, cellStyles: true });
               parsed = parseShipmentsFromWorkbook(wb);
             }
           } catch {}
@@ -5336,9 +5349,15 @@
         if (val instanceof Date && !Number.isNaN(val.getTime())) {
           return `${val.getFullYear()}-${pad(val.getMonth() + 1)}-${pad(val.getDate())}`;
         }
-        if (typeof val === 'number' && val > 25000 && val < 75000 && window.XLSX?.SSF?.parse_date_code) {
-          const d = window.XLSX.SSF.parse_date_code(val);
-          if (d && d.y && d.m && d.d) return `${d.y}-${pad(d.m)}-${pad(d.d)}`;
+        if (typeof val === 'number' && val > 25000 && val < 75000) {
+          if (window.XLSX?.SSF?.parse_date_code) {
+            const d = window.XLSX.SSF.parse_date_code(val);
+            if (d && d.y && d.m && d.d) return `${d.y}-${pad(d.m)}-${pad(d.d)}`;
+          }
+          const dt = new Date(Date.UTC(1899, 11, 30) + Math.floor(val) * 86400000);
+          if (!Number.isNaN(dt.getTime())) {
+            return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+          }
         }
         const s = String(val).trim();
         if (!s) return '';
